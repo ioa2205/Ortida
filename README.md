@@ -99,6 +99,10 @@ uv run --frozen python manage.py evidence_intake purge-expired
 
 The check moves only clean, valid files into private storage. A scanner outage keeps the file in quarantine. To stage a separately prepared derivative, supply `--parent` with the cleared original's ID and `--redaction-note` with what was removed. The original bytes are preserved and intake files have no HTTP download route.
 
+## Local staff rehearsal
+
+Open [staff sign-in](http://127.0.0.1:8000/en/staff/sign-in) on the local preview. Use an existing synthetic account with an explicit editorial role, a password set with `manage.py changepassword` and one confirmed six-digit TOTP device enrolled by the local operator. The demo seed leaves fixture passwords unusable. Authors can submit their drafts for review from this workspace. [TOTP device setup](https://django-otp-official.readthedocs.io/en/stable/overview.html)
+
 ## Verification
 
 ```powershell

@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 2.4 · Date: 2026-11-06 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
+Version: 2.5 · Date: 2026-11-06 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -579,6 +579,8 @@ No automatic fee estimates, follower-derived influence scores, total advertising
 | Technical administrator | Operational access as necessary | Break-glass only, logged | No editorial approval by default | No publishing authority by default | Infrastructure and role administration with audit |
 
 Roles compose only deliberately. Enforce object-level access in the service and serializer layers, not just hidden buttons. Staff MFA is mandatory; sessions expire and are revocable. Require reauthentication for role grants and sensitive exports. Log break-glass access and review it promptly. Separate contributor identity from public editorial data and avoid exposing reviewer personal names where staff safety requires a public role label.
+
+The local staff rehearsal is under `/{locale}/staff`. Sign-in requires an explicit active editorial role, a password and a code from one confirmed TOTP device. The session rotates at sign-in and expires after one hour. Staff requests recheck the role and device. Preparers see their own drafts, reviewers see submitted drafts and senior-only reviewers see submitted high-risk predicates. A preparer submits an owned draft through the existing domain service and a CSRF-protected form. Private reads and submissions log actor and revision IDs. The rehearsal exposes draft text and keeps evidence bytes on the private intake path.
 
 ### 11.2 Threats and controls
 

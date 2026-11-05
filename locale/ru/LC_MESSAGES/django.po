@@ -59,6 +59,9 @@ msgstr "Сумма"
 msgid "Apply filters"
 msgstr "Применить фильтры"
 
+msgid "Authenticator code"
+msgstr "Код из приложения-аутентификатора"
+
 msgid "Automated source check"
 msgstr "Автоматическая проверка источника"
 
@@ -67,6 +70,9 @@ msgstr "Доступен"
 
 msgid "Awaiting a source check"
 msgstr "Ожидает проверки источника"
+
+msgid "Awaiting review"
+msgstr "На рассмотрении"
 
 msgid "Award listing"
 msgstr "Упоминание в премии"
@@ -130,6 +136,9 @@ msgstr "Проверка не удалась"
 
 msgid "Check interval"
 msgstr "Интервал проверки"
+
+msgid "Check your username, password and authenticator code."
+msgstr "Проверьте имя пользователя, пароль и код аутентификатора."
 
 msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
 msgstr "Проверки выполняются, пока работает локальный процесс обновления. При его остановке сроки остаются видимыми."
@@ -277,6 +286,9 @@ msgstr "Каждая линия объединяет наблюдения одн
 
 msgid "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service."
 msgstr "Результат относится к указанному источнику и периоду. Поиск партнёрств охватывает маркировку, которую зафиксировал сервис."
+
+msgid "Editorial drafts"
+msgstr "Редакционные черновики"
 
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
@@ -647,6 +659,9 @@ msgstr "Лимит запросов"
 msgid "Read the observation before the pattern"
 msgstr "Сначала изучите наблюдение"
 
+msgid "Recent drafts"
+msgstr "Последние черновики"
+
 msgid "Record"
 msgstr "Запись"
 
@@ -725,6 +740,12 @@ msgstr "Показать на карте"
 msgid "Show whole network"
 msgstr "Показать всю сеть"
 
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Sign out"
+msgstr "Выйти"
+
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
 
@@ -758,11 +779,17 @@ msgstr "Источники с ручной проверкой"
 msgid "Spoken cue"
 msgstr "Признак в речи"
 
+msgid "Staff sign-in"
+msgstr "Вход для сотрудников"
+
 msgid "Status"
 msgstr "Статус"
 
 msgid "Subject"
 msgstr "Субъект"
+
+msgid "Submit for review"
+msgstr "Отправить на рассмотрение"
 
 msgid "Submitted"
 msgstr "Отправлено"
@@ -803,11 +830,17 @@ msgstr "Доказательством служат источник и указ
 msgid "The source has changed since its baseline check. Review the original before relying on this record."
 msgstr "Источник изменился с момента исходной проверки. Проверьте оригинал, прежде чем использовать запись."
 
+msgid "There are no drafts for your role."
+msgstr "Для вашей роли нет черновиков."
+
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
 
 msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
 msgstr "Коллекция неполная. Новые кандидаты попадают в очередь проверки, а импортированные наблюдения сохраняют исходные границы. Отсутствие связи не даёт выводов о деятельности за пределами проверенных источников. Изменения источников отмечаются для повторной проверки."
+
+msgid "This draft needs complete evidence before submission."
+msgstr "Перед отправкой добавьте все необходимые доказательства."
 
 msgid "This profile has no sourced connections yet."
 msgstr "Для этого профиля пока нет связей с источниками."

@@ -1,10 +1,10 @@
 # Ortida — Delivery Tracker
 
-Version: 2.6 · Initialized: 2026-11-05 · Updated: 2026-11-06 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
+Version: 2.7 · Initialized: 2026-11-05 · Updated: 2026-11-06 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
 
 **Current state.** The local preview has 34 creator profiles, 92 targets, 154 source-linked observations and 112 source URLs. All 34 creators have a sourced observation. The [map](http://127.0.0.1:8000/en/map), [entity index](http://127.0.0.1:8000/en/index), [evidence ledger](http://127.0.0.1:8000/en/connections), [account coverage](http://127.0.0.1:8000/en/coverage/accounts) and [media-review worklist](http://127.0.0.1:8000/en/coverage/leads?media=needed) are running for owner review. Initial partial checks cover all 26 Instagram profiles. The ledger has 63 scoped reviews and 78 deduplicated leads. The verified local worker has 50 enabled monitors, including four daily channel feeds and supported record sources on a three-day interval. The separate fictional explorer has 20 fictional creators and 26 example records. Hosted verification and formal phase acceptance remain open.
 
-Current inventory: **56 tasks — 9 DONE, 38 TODO, 1 IN_PROGRESS, 3 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
+Current inventory: **56 tasks — 9 DONE, 37 TODO, 2 IN_PROGRESS, 3 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
 
 **Resume point.** The owner will review the current local version before creating and linking a Railway project under [ORT-100](#ort-100). [ORT-103](#ort-103) is in synthetic engineering review. Continue [ORT-024](#ort-024) with `--fewest-commercial-records` and inspect a representative sample when playable Reel access returns. Four profiles have yet to gain a promotion or campaign observation. [ORT-102](#ort-102) has completed synthetic engineering checks and awaits dependency/editorial acceptance. Formal phase status is recorded in the [PH0 ledger](docs/ph0/gate-evidence.json).
 
@@ -254,10 +254,12 @@ Plan gate: [PH1](PLAN.md#phase-ph1). PLAN allows local synthetic implementation 
 <a id="ort-104"></a>
 ### ORT-104 — Implement authentication, authorization, and audit
 
-- [ ] **TODO · P0 · PH1 · Owner: backend/security engineer**
+- [ ] **IN_PROGRESS · P0 · PH1 · Owner: Codex (synthetic engineering)**
 - Dependencies: [ORT-100](#ort-100), [ORT-013](#ort-013).
 - Acceptance: implement DESIGN role/object permissions, staff MFA, secure sessions/CSRF, revocation, private cases/lists, audit events, and logged break-glass access. Automated permission matrix verifies no IDOR and no author self-approval; technical admin alone cannot publish.
-- Evidence: inherited [editorial tests](tests/test_editorial.py) verify independent approval and the lack of implicit publisher rights for technical admins. The synthetic slice also checks receipt ownership and CSRF. Staff MFA, role/object access, revocation and break-glass verification remain pending.
+- The inherited [editorial tests](tests/test_editorial.py) verify independent approval and the lack of implicit publisher rights for technical admins. The synthetic slice also checks receipt ownership and CSRF.
+- The local staff workspace now uses password and TOTP sign-in, a rotated one-hour session, current editorial-role and device checks, scoped draft access, and audited reads and submission. Focused tests cover token replay, CSRF, another author's draft, role and device revocation, technical admin and hosted denial. Private case/list access, role administration and break-glass remain open. [Staff tests](tests/test_staff.py)
+- Full local verification passed 348 PostgreSQL tests and 4 subtests. The isolated container denied staff routes in hosted mode. The refreshed local preview preserved 154 records across 34 creators, and staff sign-in rendered with a CSRF token in English and with localized headings in Uzbek and Russian.
 
 <a id="ort-105"></a>
 ### ORT-105 — Implement the shared query and versioned API contract
@@ -584,3 +586,4 @@ Every phase gate verifies its complete dependency set, not just its final UI. Be
 | 2026-11-06 | ORT-024 | IN_PROGRESS. Owner and verifier Codex. | Added eight observations across three under-covered creators. Verified 148 records, replay, coverage ordering and scoped rechecks. Three newly monitored post URLs were available and one was unavailable. 337 PostgreSQL tests, 4 subtests and isolated container smoke passed. Continue the five remaining coverage gaps and time the Reel sample when playable access is restored. |
 | 2026-11-06 | ORT-024 | IN_PROGRESS. Owner and verifier Codex. | Added six observations across three creators from four exact advertiser posts. Verified captions, replay and the 154-observation map. Four creators still lack promotion or campaign records. Next, advance local secure intake under ORT-103 and hosted readiness under ORT-100 while source backfill continues. |
 | 2026-11-06 | ORT-103 | TODO → IN_REVIEW. Owner and verifier Codex, synthetic engineering. | Implemented private quarantine, malware and format checks, original/derivative storage and expiry. 343 PostgreSQL tests, 4 subtests, the live local scanner rehearsal and the container smoke passed. Next is owner review of the local version before linking Railway under ORT-100. |
+| 2026-11-06 | ORT-104 | TODO → IN_PROGRESS. Owner and verifier Codex, synthetic engineering. | Added local TOTP sign-in, role-scoped draft access and audited submission. 348 PostgreSQL tests, 4 subtests and the container smoke passed. Owner review remains the next step before linking Railway. |

@@ -59,6 +59,9 @@ msgstr "Summa"
 msgid "Apply filters"
 msgstr "Filtrlarni qo‘llash"
 
+msgid "Authenticator code"
+msgstr "Autentifikator kodi"
+
 msgid "Automated source check"
 msgstr "Manbani avtomatik tekshirish"
 
@@ -67,6 +70,9 @@ msgstr "Mavjud"
 
 msgid "Awaiting a source check"
 msgstr "Manba tekshiruvini kutmoqda"
+
+msgid "Awaiting review"
+msgstr "Ko‘rib chiqilmoqda"
 
 msgid "Award listing"
 msgstr "Mukofot ro‘yxati"
@@ -130,6 +136,9 @@ msgstr "Tekshiruv bajarilmadi"
 
 msgid "Check interval"
 msgstr "Tekshirish oralig‘i"
+
+msgid "Check your username, password and authenticator code."
+msgstr "Login, parol va autentifikator kodini tekshiring."
 
 msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
 msgstr "Tekshiruvlar mahalliy yangilash jarayoni ishlayotganida bajariladi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi."
@@ -277,6 +286,9 @@ msgstr "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarn
 
 msgid "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service."
 msgstr "Natija ko‘rsatilgan manba va sanalar oralig‘iga tegishli. Hamkorlik qidiruvi xizmat qayd etgan reklama belgilarini qamrab oladi."
+
+msgid "Editorial drafts"
+msgstr "Tahririyat qoralamalari"
 
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
@@ -647,6 +659,9 @@ msgstr "So‘rovlar cheklangan"
 msgid "Read the observation before the pattern"
 msgstr "Avval qaydni o‘qing"
 
+msgid "Recent drafts"
+msgstr "So‘nggi qoralamalar"
+
 msgid "Record"
 msgstr "Yozuv"
 
@@ -725,6 +740,12 @@ msgstr "Xaritada ko‘rsatish"
 msgid "Show whole network"
 msgstr "Butun tarmoqni ko‘rsatish"
 
+msgid "Sign in"
+msgstr "Kirish"
+
+msgid "Sign out"
+msgstr "Chiqish"
+
 msgid "Skip to main content"
 msgstr "Asosiy mazmunga o‘tish"
 
@@ -758,11 +779,17 @@ msgstr "Qo‘lda tekshiriladigan manbalar"
 msgid "Spoken cue"
 msgstr "Nutqdagi belgi"
 
+msgid "Staff sign-in"
+msgstr "Xodimlar uchun kirish"
+
 msgid "Status"
 msgstr "Holat"
 
 msgid "Subject"
 msgstr "Subyekt"
+
+msgid "Submit for review"
+msgstr "Ko‘rib chiqishga yuborish"
 
 msgid "Submitted"
 msgstr "Yuborilgan"
@@ -803,11 +830,17 @@ msgstr "Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avv
 msgid "The source has changed since its baseline check. Review the original before relying on this record."
 msgstr "Manba dastlabki tekshiruvdan keyin o‘zgargan. Qaydga tayanishdan oldin asl manbani tekshiring."
 
+msgid "There are no drafts for your role."
+msgstr "Sizning rolingiz uchun qoralamalar yo‘q."
+
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas."
 
 msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
 msgstr "Bu to‘plam to‘liq emas. Yangi nomzodlar tekshiruv navbatiga tushadi, kiritilgan qaydlar esa asl doirasini saqlaydi. Aloqaning yo‘qligi tekshirilgan manbalardan tashqaridagi faoliyat haqida xulosa bermaydi. Manba o‘zgarsa, qayta tekshirish belgisi qo‘yiladi."
+
+msgid "This draft needs complete evidence before submission."
+msgstr "Yuborishdan oldin qoralama dalillarini to‘ldiring."
 
 msgid "This profile has no sourced connections yet."
 msgstr "Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q."

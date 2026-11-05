@@ -1,7 +1,7 @@
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
-from ortida.core import api, views
+from ortida.core import api, staff, views
 
 urlpatterns = [
     path("", views.home),
@@ -30,4 +30,9 @@ urlpatterns = [
     path("<str:locale>/coverage/leads", views.creator_content_leads, name="creator_content_leads"),
     path("<str:locale>/methodology", views.methodology, name="methodology"),
     path("<str:locale>/requests/<uuid:case_id>", views.receipt, name="receipt"),
+    path("<str:locale>/staff", staff.staff_home, name="staff_home"),
+    path("<str:locale>/staff/sign-in", staff.StaffLogin.as_view(), name="staff_login"),
+    path("<str:locale>/staff/sign-out", staff.staff_logout, name="staff_logout"),
+    path("<str:locale>/staff/drafts/<uuid:revision_id>", staff.staff_draft, name="staff_draft"),
+    path("<str:locale>/staff/drafts/<uuid:revision_id>/submit", staff.staff_submit, name="staff_submit"),
 ]
