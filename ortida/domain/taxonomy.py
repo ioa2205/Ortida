@@ -18,6 +18,8 @@ PROMOTION_SIGNALS = {"recommendation", "sales_invitation", "discount_code", "aff
 
 def validate_meaning(predicate: str, subject_kind: str, object_kind: str, subject_roles: list[str],
                      object_roles: list[str], details: dict[str, Any]) -> None:
+    if not isinstance(details, dict):
+        raise ValueError("Relationship details must be an object")
     endpoints = PREDICATES.get(predicate)
     if not endpoints or subject_kind not in endpoints[0] or object_kind not in endpoints[1]:
         raise ValueError("Predicate is incompatible with endpoint kinds")
@@ -34,6 +36,23 @@ def validate_meaning(predicate: str, subject_kind: str, object_kind: str, subjec
         raise ValueError("Unknown financial state")
     if basis not in {"direct_observation", "explicit_disclosure", "primary_documentation"}:
         raise ValueError("Invalid evidence basis")
+    if predicate in {"operated_by", "product_of_brand", "public_ad_contract"} and basis != "primary_documentation":
+        raise ValueError("This relationship requires primary documentation")
+    if predicate == "commercial_engagement":
+        if basis == "direct_observation":
+            raise ValueError("A commercial engagement requires disclosure or documentation")
+        if compensation in {"cash", "mixed"} and stage == "not_established":
+            raise ValueError("Cash consideration requires a documented financial stage")
+    if predicate in {"promoted", "commercial_engagement"} and basis == "explicit_disclosure":
+        disclosure = details.get("disclosure")
+        if not isinstance(disclosure, str) or not disclosure.strip():
+            raise ValueError("Record the observed wording of the disclosure")
+    if predicate == "public_ad_contract":
+        contract_id = details.get("contract_id")
+        if not isinstance(contract_id, str) or not 1 <= len(contract_id.strip()) <= 200:
+            raise ValueError("A public advertising contract requires a document or lot identifier")
+        if details.get("procurement_stage") not in {"awarded", "executed", "amended", "cancelled", "payment_recorded"}:
+            raise ValueError("Record the documented procurement stage")
     if stage != "not_established":
         if predicate != "commercial_engagement" or basis != "primary_documentation" or compensation not in {"cash", "mixed"}:
             raise ValueError("Financial documentation belongs to a separately supported engagement")
@@ -50,13 +69,13 @@ def validate_meaning(predicate: str, subject_kind: str, object_kind: str, subjec
             raise ValueError("Cash compensation belongs to a separately supported engagement")
         if compensation != "unknown" and basis != "explicit_disclosure":
             raise ValueError("Promotion compensation needs an explicit disclosure")
-        disclosure = details.get("disclosure")
-        if basis == "explicit_disclosure" and (not isinstance(disclosure, str) or not disclosure.strip()):
-            raise ValueError("Record the observed wording of the disclosure")
     if predicate == "owns_equity_in":
         if details.get("ownership_basis") not in {"registered", "beneficial"} or basis != "primary_documentation":
             raise ValueError("Documented ownership basis required")
         share = details.get("share")
+        share_class = details.get("share_class")
+        if share_class is not None and (not isinstance(share_class, str) or not 1 <= len(share_class.strip()) <= 160):
+            raise ValueError("Share class must be documented text or null")
         if share is not None:
             if not isinstance(share, str):
                 raise ValueError("Share must be decimal text or null")

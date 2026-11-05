@@ -64,7 +64,10 @@ class ExplorerQuery:
                     raw = params[key]
                     if len(raw) != 10:
                         raise ValueError
-                    setattr(result, attr, date.fromisoformat(raw))
+                    parsed = date.fromisoformat(raw)
+                    if parsed.isoformat() != raw:
+                        raise ValueError
+                    setattr(result, attr, parsed)
                 except ValueError:
                     errors[key] = "Use an ISO calendar date."
         if result.start and result.end and result.start > result.end:

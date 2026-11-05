@@ -68,6 +68,22 @@ def test_snapshot_does_not_interpolate_ownership():
     assert not value.matches(date(2026, 9, 2), date(2026, 9, 3))
 
 
+def test_iso_week_date_cannot_masquerade_as_calendar_day():
+    with pytest.raises(ValueError, match="calendar dates"):
+        DateValue.parse(day("2026-W36-1"))
+
+
+@pytest.mark.parametrize("data", [
+    {"kind": "snapshot", "as_of_date": day("2026-09-01"), "observed_as_of": day("2026-09-02")},
+    {"kind": "snapshot", "observed_as_of": day("2026-09-01")},
+    {"kind": "interval", "start_date": day("2026-09-01"), "end_state": "ongoing_as_of", "as_of_date": day("2026-09-02")},
+    {"kind": "unknown", "explanation": "No date supplied", "end_state": "ongoing_as_of"},
+])
+def test_ambiguous_or_misplaced_temporal_fields_are_rejected(data):
+    with pytest.raises(ValueError):
+        TemporalValue.parse(data)
+
+
 def test_uncertain_interval_guaranteed_bounds_differ():
     value = TemporalValue.parse({"kind": "interval", "start_date": {"earliest": "2026-09-01", "latest": "2026-09-10", "precision": "range"}, "end_state": "known", "end_date": {"earliest": "2026-09-20", "latest": "2026-09-30", "precision": "range"}})
     assert value.matches(date(2026, 9, 5), date(2026, 9, 5))

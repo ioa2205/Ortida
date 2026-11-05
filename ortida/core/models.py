@@ -5,7 +5,7 @@ from contextvars import ContextVar
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator, URLValidator
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -384,7 +384,8 @@ class SourcePolicy(SyntheticModel):
         if action not in {"can_fetch", "can_store_original", "can_publish_excerpt", "can_export", "can_derive_analytics", "can_process_with_ml"}:
             return False
         return (self.active and self.review_due > (at or timezone.now()) and bool(getattr(self, action))
-                and all((self.owner_ref, self.terms_ref, self.legal_basis_ref, self.scope, self.refresh_rule, self.deletion_rule)))
+                and all(value.strip() for value in (self.owner_ref, self.terms_ref, self.legal_basis_ref,
+                                                   self.scope, self.refresh_rule, self.deletion_rule)))
 
 
 class SourceItem(SyntheticModel):
@@ -496,9 +497,10 @@ class AssertionRevision(SyntheticModel):
         constraints = [models.UniqueConstraint(fields=["assertion", "number"], name="assertion_revision_number")]
         indexes = [models.Index(fields=["subject", "predicate", "object"]), models.Index(fields=["object", "predicate", "subject"])]
 
+    @transaction.atomic
     def save(self, *args, **kwargs):
         if not _service_write.get():
-            old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
+            old = type(self).objects.select_for_update().filter(pk=self.pk).first() if not self._state.adding else None
             if (old and old.submitted_at) or self.published_at or self.submitted_at or self.editorial_state != "draft":
                 raise ValidationError("Submitted revisions are immutable; use the domain service.")
         super().save(*args, **kwargs)
@@ -523,13 +525,22 @@ class Citation(SyntheticModel):
     public_excerpt = models.BooleanField(default=False)
     objects = SealedQuerySet.as_manager()
 
+    def _has_submitted_revision(self):
+        # Use the database, including the old parent, and serialize with submission.
+        revisions = AssertionRevision.objects.select_for_update(of=("self",)).filter(
+            models.Q(pk=self.revision_id) | models.Q(citations__pk=self.pk),
+        ).only("submitted_at").order_by("pk")
+        return any(revision.submitted_at for revision in revisions)
+
+    @transaction.atomic
     def save(self, *args, **kwargs):
-        if not _service_write.get() and self.revision.submitted_at:
+        if not _service_write.get() and self._has_submitted_revision():
             raise ValidationError("Citations on submitted revisions are immutable.")
         super().save(*args, **kwargs)
 
+    @transaction.atomic
     def delete(self, *args, **kwargs):
-        if not _service_write.get() and self.revision.submitted_at:
+        if not _service_write.get() and self._has_submitted_revision():
             raise ValidationError("Submitted citation deletion requires authorized erasure.")
         return super().delete(*args, **kwargs)
 

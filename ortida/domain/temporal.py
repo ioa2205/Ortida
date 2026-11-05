@@ -41,7 +41,10 @@ class DateValue:
                 return None
             if not isinstance(value, str) or len(value) != 10:
                 raise ValueError("Date bounds must be ISO calendar dates, not timestamps")
-            return date.fromisoformat(value)
+            parsed = date.fromisoformat(value)
+            if parsed.isoformat() != value:
+                raise ValueError("Date bounds must use YYYY-MM-DD calendar dates")
+            return parsed
         if not isinstance(data["precision"], str) or not isinstance(data.get("original_text", ""), str):
             raise ValueError("Date precision and original text must be strings")
         basis = data.get("basis_citation_id")
@@ -86,6 +89,11 @@ class TemporalValue:
     def parse(cls, data: Any) -> "TemporalValue":
         if not isinstance(data, dict) or data.get("kind") not in {"event", "interval", "snapshot", "unknown"}:
             raise ValueError("Invalid temporal kind")
+        if data.get("as_of_date") is not None and data.get("observed_as_of") is not None:
+            raise ValueError("Supply one as-of date field")
+        if (data.get("as_of_date") is not None and data["kind"] != "snapshot"
+                or data.get("observed_as_of") is not None and data["kind"] != "interval"):
+            raise ValueError("As-of date field must match the temporal kind")
         def read(key: str) -> DateValue | None:
             return DateValue.parse(data[key]) if data.get(key) is not None else None
         result = cls(data["kind"], read("event_date"), read("start_date"), read("end_date"),
@@ -95,7 +103,7 @@ class TemporalValue:
 
     def validate(self) -> None:
         if self.kind == "unknown":
-            if any((self.event, self.start, self.end, self.as_of)) or not isinstance(self.explanation, str) or not self.explanation.strip():
+            if any((self.event, self.start, self.end, self.as_of, self.end_state)) or not isinstance(self.explanation, str) or not self.explanation.strip():
                 raise ValueError("Undated assertions require an explanation and no invented dates")
         elif self.kind == "event":
             if self.event is None or self.event.precision == "unknown" or any((self.start, self.end, self.as_of, self.end_state)):

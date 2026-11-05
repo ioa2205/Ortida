@@ -150,6 +150,13 @@
 .record-card, .spotlight, .evidence-quote, .coverage-strip, .coverage-card, .evidence-document,
 .map-entry, .empty-state, .graph-panel, .entity-choices a, .badge { border: 0; border-radius: 2px; }
 .record-card { background: transparent; padding-inline: 0; margin-bottom: 24px; }
+.record-evidence { min-width: 0; overflow-wrap: anywhere; }
+.record-evidence .evidence-document { background: transparent; padding: 0; margin: 28px 0 40px; }
+.record-evidence .evidence-document blockquote { background: transparent; border: 0; padding: 0; font-size: 16px; }
+.record-evidence .fact-list { grid-template-columns: 1fr; gap: 6px; padding: 0; }
+.record-evidence .fact-list dd { margin-bottom: 10px; }
+.record-evidence .fact-list, .record-detail-grid > .prose > .fact-list { border: 0; }
+.record-evidence .text-link { display: inline-flex; align-items: center; min-height: 44px; margin-right: 20px; }
 .intro-illustration { display: none; }
 .map-inspector .evidence-facts { grid-template-columns: 1fr; gap: 17px; padding-block: 12px; }
 .map-inspector .preview-source { font-size: 14px; }

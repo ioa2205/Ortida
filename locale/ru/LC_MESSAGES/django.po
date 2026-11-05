@@ -65,6 +65,9 @@ msgstr "Ожидает проверки источника"
 msgid "Award listing"
 msgstr "Упоминание в премии"
 
+msgid "Award recorded"
+msgstr "Присуждение зафиксировано"
+
 msgid "Back to creators"
 msgstr "К списку авторов"
 
@@ -73,6 +76,9 @@ msgstr "Вернуться к исследованию"
 
 msgid "Back to map"
 msgstr "К карте"
+
+msgid "Beneficial ownership"
+msgstr "Бенефициарное владение"
 
 msgid "Brand"
 msgstr "Бренд"
@@ -100,6 +106,12 @@ msgstr "Участие в кампании"
 
 msgid "Caption"
 msgstr "Подпись к публикации"
+
+msgid "Cash"
+msgstr "Денежное вознаграждение"
+
+msgid "Cash and non-cash"
+msgstr "Денежное и неденежное вознаграждение"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
@@ -134,6 +146,9 @@ msgstr "Указанное сотрудничество"
 msgid "Collection scope"
 msgstr "Охват коллекции"
 
+msgid "Commercial consideration unspecified"
+msgstr "Вид коммерческого вознаграждения не установлен"
+
 msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
 msgstr "Коммерческие ключевые слова выявляют кандидатов. Перед добавлением на карту проверяются авторство и содержание связи."
 
@@ -154,6 +169,24 @@ msgstr "Связи"
 
 msgid "Content leads"
 msgstr "Находки в контенте"
+
+msgid "Context"
+msgstr "Контекст"
+
+msgid "Contract amended"
+msgstr "Договор изменён"
+
+msgid "Contract cancelled"
+msgstr "Договор отменён"
+
+msgid "Contract executed"
+msgstr "Договор заключён"
+
+msgid "Contract or lot identifier"
+msgstr "Идентификатор договора или лота"
+
+msgid "Contradicting evidence"
+msgstr "Противоречащее свидетельство"
 
 msgid "Coverage"
 msgstr "Охват"
@@ -452,6 +485,9 @@ msgstr "Реальные аккаунты не отслеживались"
 msgid "No sourced connections in this view."
 msgstr "Здесь нет связей с источниками."
 
+msgid "Non-cash"
+msgstr "Неденежное вознаграждение"
+
 msgid "Observations"
 msgstr "Наблюдения"
 
@@ -536,6 +572,9 @@ msgstr "Первичный документ"
 msgid "Primary documentation"
 msgstr "Первичная документация"
 
+msgid "Procurement stage"
+msgstr "Стадия закупки"
+
 msgid "Product"
 msgstr "Продукт"
 
@@ -593,6 +632,9 @@ msgstr "Записи"
 msgid "Redirect · manual check"
 msgstr "Перенаправление · ручная проверка"
 
+msgid "Registered shareholder"
+msgstr "Зарегистрированный акционер"
+
 msgid "Relationship"
 msgstr "Связь"
 
@@ -644,6 +686,12 @@ msgstr "Избранные записи"
 msgid "Share"
 msgstr "Доля"
 
+msgid "Share class"
+msgstr "Класс долей или акций"
+
+msgid "Share not established"
+msgstr "Размер доли не установлен"
+
 msgid "Show on map"
 msgstr "Показать на карте"
 
@@ -694,6 +742,9 @@ msgstr "Отправлено"
 
 msgid "Supplied public post references"
 msgstr "Предоставленные ссылки на публичные публикации"
+
+msgid "Supporting evidence"
+msgstr "Подтверждающее свидетельство"
 
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
@@ -757,6 +808,18 @@ msgstr "Без даты"
 
 msgid "Uzbekistan’s creator network"
 msgstr "Сеть авторов Узбекистана"
+
+msgid "VAT excluded"
+msgstr "НДС не включён"
+
+msgid "VAT included"
+msgstr "НДС включён"
+
+msgid "VAT not applicable"
+msgstr "НДС не применяется"
+
+msgid "VAT not established"
+msgstr "Учёт НДС не установлен"
 
 msgid "Video"
 msgstr "Видео"

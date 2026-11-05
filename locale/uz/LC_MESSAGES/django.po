@@ -65,6 +65,9 @@ msgstr "Manba tekshiruvini kutmoqda"
 msgid "Award listing"
 msgstr "Mukofot ro‘yxati"
 
+msgid "Award recorded"
+msgstr "G‘oliblik qayd etilgan"
+
 msgid "Back to creators"
 msgstr "Blogerlar ro‘yxatiga qaytish"
 
@@ -73,6 +76,9 @@ msgstr "O‘rganishga qaytish"
 
 msgid "Back to map"
 msgstr "Xaritaga qaytish"
+
+msgid "Beneficial ownership"
+msgstr "Benefitsiar egalik"
 
 msgid "Brand"
 msgstr "Brend"
@@ -100,6 +106,12 @@ msgstr "Kampaniyadagi ishtirok"
 
 msgid "Caption"
 msgstr "Post izohi"
+
+msgid "Cash"
+msgstr "Pul bilan"
+
+msgid "Cash and non-cash"
+msgstr "Pul va pulsiz manfaat"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi."
@@ -134,6 +146,9 @@ msgstr "Qayd etilgan hamkorlik"
 msgid "Collection scope"
 msgstr "To‘plam qamrovi"
 
+msgid "Commercial consideration unspecified"
+msgstr "Tijoriy manfaat turi aniqlanmagan"
+
 msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
 msgstr "Tijoriy kalit so‘zlar nomzodlarni aniqlaydi. Xaritaga qo‘shishdan oldin manba egasi va aloqa mazmuni tekshiriladi."
 
@@ -154,6 +169,24 @@ msgstr "Aloqalar"
 
 msgid "Content leads"
 msgstr "Kontent bo‘yicha izlar"
+
+msgid "Context"
+msgstr "Kontekst"
+
+msgid "Contract amended"
+msgstr "Shartnoma o‘zgartirilgan"
+
+msgid "Contract cancelled"
+msgstr "Shartnoma bekor qilingan"
+
+msgid "Contract executed"
+msgstr "Shartnoma imzolangan"
+
+msgid "Contract or lot identifier"
+msgstr "Shartnoma yoki lot raqami"
+
+msgid "Contradicting evidence"
+msgstr "Zid dalil"
 
 msgid "Coverage"
 msgstr "Qamrov"
@@ -452,6 +485,9 @@ msgstr "Haqiqiy akkauntlar kuzatilmagan"
 msgid "No sourced connections in this view."
 msgstr "Bu ko‘rinishda manbali aloqalar yo‘q."
 
+msgid "Non-cash"
+msgstr "Pulsiz manfaat"
+
 msgid "Observations"
 msgstr "Qaydlar"
 
@@ -536,6 +572,9 @@ msgstr "Birlamchi hujjat"
 msgid "Primary documentation"
 msgstr "Birlamchi hujjat"
 
+msgid "Procurement stage"
+msgstr "Xarid bosqichi"
+
 msgid "Product"
 msgstr "Mahsulot"
 
@@ -593,6 +632,9 @@ msgstr "Yozuvlar"
 msgid "Redirect · manual check"
 msgstr "Yo‘naltirish · qo‘lda tekshirish"
 
+msgid "Registered shareholder"
+msgstr "Ro‘yxatdan o‘tgan ulush egasi"
+
 msgid "Relationship"
 msgstr "Aloqa"
 
@@ -644,6 +686,12 @@ msgstr "Tanlangan yozuvlar"
 msgid "Share"
 msgstr "Ulush"
 
+msgid "Share class"
+msgstr "Ulush yoki aksiya turi"
+
+msgid "Share not established"
+msgstr "Ulush miqdori aniqlanmagan"
+
 msgid "Show on map"
 msgstr "Xaritada ko‘rsatish"
 
@@ -694,6 +742,9 @@ msgstr "Yuborilgan"
 
 msgid "Supplied public post references"
 msgstr "Taqdim etilgan ochiq post havolalari"
+
+msgid "Supporting evidence"
+msgstr "Tasdiqlovchi dalil"
 
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi."
@@ -757,6 +808,18 @@ msgstr "Sana noma’lum"
 
 msgid "Uzbekistan’s creator network"
 msgstr "O‘zbekiston blogerlari aloqalari"
+
+msgid "VAT excluded"
+msgstr "QQS kiritilmagan"
+
+msgid "VAT included"
+msgstr "QQS kiritilgan"
+
+msgid "VAT not applicable"
+msgstr "QQS qo‘llanilmaydi"
+
+msgid "VAT not established"
+msgstr "QQS holati aniqlanmagan"
 
 msgid "Video"
 msgstr "Video"

@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 1.9 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
+Version: 2.0 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -296,6 +296,8 @@ Deliver interviews, permission/retention matrix, legal decision, editorial handb
 Tasks: [ORT-100](TRACKER.md#ort-100) through [ORT-108](TRACKER.md#ort-108), then [ORT-190](TRACKER.md#ort-190). Phase acceptance depends on PH0 go/no-go. Following the user's 2026-11-05 authorization for autonomous implementation, synthetic-only engineering and local/private technical verification may proceed before external PH0 decisions, including dependent interface work needed to exercise the foundation. Task dependencies and all phase acceptance criteria still apply before DONE; engineering progress cannot establish interviews, professional opinions, independent editorial approvals, source rights or operational commitments. This execution allowance does not narrow the final scope or waive a gate.
 
 Deliver migrations, canonical schema, revisions, permissions, private evidence handling, source policies, API contract, and retry-safe jobs. Gate: 25 domain fixtures demonstrate unknown dates, duplicate evidence, wrong-person ambiguity, compensation distinctions, source-policy denial, supersession, and withdrawal; unauthorized users cannot retrieve originals or drafts; a repeated import produces no duplicate assertion.
+
+ORT-102's synthetic verification covers all nine relationship predicates, per-field support after source loss, current policy and reviewer revocation, sealed citations and concurrent publication. Record pages expose all citations and applicable typed details. The real creator preview remains a separate local corpus; its migration into reviewed canonical records and formal foundation acceptance are still pending.
 
 <a id="phase-ph2"></a>
 ### PH2 — Deliver an evidence-led private alpha (4–5 weeks)

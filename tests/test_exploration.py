@@ -15,7 +15,7 @@ from ortida.core.services import restrict_assertion
 from tests.test_editorial import actors
 
 
-@pytest.mark.parametrize("params", ["date_mode=wrong", "date_match=wrong", "from=2026-13-01", "from=2026-10-01&to=2026-09-01", "focus=wrong", "include_undated=yes", "predicate=connected_to", "dataset_version=999", "limit=101", "q=a&q=b", "timezone=UTC", "secret_filter=x"])
+@pytest.mark.parametrize("params", ["date_mode=wrong", "date_match=wrong", "from=2026-13-01", "from=2026-W36-1", "from=2026-10-01&to=2026-09-01", "focus=wrong", "include_undated=yes", "predicate=connected_to", "dataset_version=999", "limit=101", "q=a&q=b", "timezone=UTC", "secret_filter=x"])
 def test_invalid_filters_fail_explicitly(dataset, client, params):
     response = client.get("/api/v1/assertions?" + params)
     assert response.status_code == 400

@@ -8,6 +8,7 @@ from django.utils import timezone
 from ortida.domain.taxonomy import SENIOR_PREDICATES, validate_meaning
 from ortida.domain.temporal import DateValue
 
+from .evidence import BASE_FIELDS, CitationContainsField, required_field_conditions, required_fields
 from .identity import resolved_id_at, visible_entities
 from .models import (
     Assertion,
@@ -15,6 +16,7 @@ from .models import (
     AuditEvent,
     Citation,
     DatasetPublication,
+    EditorialMembership,
     OutboxEvent,
     PublicationClock,
     ReviewDecision,
@@ -25,8 +27,9 @@ CHECKLIST = {"identity", "meaning", "scope", "dates", "field_support", "contradi
 
 
 def require_role(actor, flag):
-    membership = getattr(actor, "editorial", None)
-    if not actor.is_authenticated or not actor.is_active or not membership or not getattr(membership, flag, False):
+    if not actor.is_authenticated or not EditorialMembership.objects.filter(
+        user_id=actor.pk, user__is_active=True, **{flag: True},
+    ).exists():
         raise PermissionDenied("An explicit editorial role is required.")
 
 
@@ -34,6 +37,8 @@ def validate_revision(revision):
     validate_meaning(revision.predicate, revision.subject.kind, revision.object.kind,
                      revision.subject.roles, revision.object.roles, revision.details)
     revision.time_value.validate()
+    if revision.predicate == "owns_equity_in" and revision.time_value.kind != "snapshot":
+        raise ValidationError("Ownership requires a dated snapshot.")
     subject_id = revision.subject.merged_into_id or revision.subject_id
     object_id = revision.object.merged_into_id or revision.object_id
     if subject_id == object_id or not revision.scope.strip():
@@ -42,23 +47,14 @@ def validate_revision(revision):
     if visible_entities().filter(pk__in=entity_ids).count() != len(entity_ids):
         raise ValidationError("Endpoints must be published, unambiguous and unrestricted.")
     citations = list(revision.citations.select_related("source__policy"))
-    required = {"subject", "object", "predicate", "time", "scope"}
-    if revision.predicate == "promoted" and revision.details.get("evidence_basis") == "explicit_disclosure":
-        required.add("details.disclosure")
-        if revision.details.get("compensation_kind", "unknown") != "unknown":
-            required.add("details.compensation_kind")
-    if revision.details.get("financial_stage", "not_established") != "not_established":
-        required |= {"details.financial_stage", "details.compensation_kind", "details.financial_documentation"}
-        if revision.details.get("money") is not None:
-            required.add("details.money")
-    if revision.predicate == "owns_equity_in":
-        required.add("details.ownership_basis")
-        if revision.details.get("share") is not None:
-            required.add("details.share")
+    required = required_fields(revision.predicate, revision.details)
     supported = set()
     for citation in citations:
         if not citation.locator.strip() or citation.stance not in {"supports", "contradicts", "context"}:
             raise ValidationError("Every citation requires a stance and exact locator.")
+        if (not isinstance(citation.fields, list) or not citation.fields
+                or any(not isinstance(field, str) or not field.strip() for field in citation.fields)):
+            raise ValidationError("A citation needs a list of supported field paths.")
         source, policy = citation.source, citation.source.policy
         DateValue.parse(source.published_date)
         if not policy.permits("can_publish_excerpt"):
@@ -126,7 +122,10 @@ def publish_revision(revision_id, actor, *, reason="Initial publication"):
     if actor.pk == revision.author_id:
         raise PermissionDenied("Author cannot publish their own revision.")
     validate_revision(revision)
-    reviews = revision.reviews.filter(conflict_free=True).exclude(actor_id=revision.author_id)
+    reviews = revision.reviews.filter(conflict_free=True, actor__is_active=True).filter(
+        Q(level="independent", actor__editorial__can_review=True)
+        | Q(level="senior", actor__editorial__can_senior_review=True)
+    ).exclude(actor_id=revision.author_id)
     if not reviews.filter(level="independent").exists():
         raise ValidationError("Independent approval required.")
     if revision.predicate in SENIOR_PREDICATES and not reviews.filter(level="senior").exists():
@@ -173,12 +172,13 @@ def public_revisions(version=None):
     latest = DatasetPublication.objects.filter(revision__assertion_id=OuterRef("assertion_id"), version__lte=version).order_by("-version").values("revision_id")[:1]
     valid_policy = Q(source__policy__active=True, source__policy__can_publish_excerpt=True, source__policy__review_due__gt=timezone.now())
     for field in ("owner_ref", "terms_ref", "legal_basis_ref", "scope", "refresh_rule", "deletion_rule"):
-        valid_policy &= ~Q(**{f"source__policy__{field}": ""})
+        valid_policy &= Q(**{f"source__policy__{field}__regex": r"\S"})
     denied = Citation.objects.filter(revision_id=OuterRef("pk")).filter(~valid_policy)
-    inspectable = Citation.objects.filter(revision_id=OuterRef("pk"), stance="supports").filter(
-        (Q(public_excerpt=True) & ~Q(excerpt="")) | Q(source__original_inspectable=True, source__availability="available", source__url__startswith="https://"))
+    inspectable = Citation.objects.filter(revision_id=OuterRef("pk"), stance="supports", locator__regex=r"\S").filter(
+        Q(public_excerpt=True, excerpt__regex=r"\S")
+        | Q(source__original_inspectable=True, source__availability="available", source__url__startswith="https://"))
     visible = visible_entities()
-    return AssertionRevision.objects.annotate(
+    revisions = AssertionRevision.objects.annotate(
         resolved_subject_id=resolved_id_at(version, "subject_id"),
         resolved_object_id=resolved_id_at(version, "object_id"),
     ).alias(denied_source=Exists(denied), inspectable_support=Exists(inspectable)).filter(
@@ -186,6 +186,15 @@ def public_revisions(version=None):
         subject_id__in=visible, object_id__in=visible, resolved_subject_id__in=visible, resolved_object_id__in=visible,
         is_synthetic=True).select_related("assertion", "subject", "object", "publication").prefetch_related(
             "subject__aliases", "object__aliases", "citations__source__policy")
+    for number, (field, required) in enumerate(required_field_conditions().items()):
+        supported = inspectable.filter(CitationContainsField(field))
+        alias = f"field_support_{number}"
+        revisions = revisions.alias(**{alias: Exists(supported)})
+        if field in BASE_FIELDS:
+            revisions = revisions.filter(**{alias: True})
+        else:
+            revisions = revisions.filter(~required | Q(**{alias: True}))
+    return revisions
 
 
 def project_public_revisions(revisions):

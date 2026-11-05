@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.9 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
+Version: 2.0 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -306,6 +306,8 @@ No public free-form predicates. Taxonomy is versioned and translated. Free-text 
 
 Media reports can be cited as context or contradicting evidence. A sole indirect report does not qualify as documented payment/ownership/contract evidence. If reporting is itself published as context, attribute the report explicitly in narrative; do not generate the stronger semantic edge. Evidence requirements are about what a source supports, not simply whether it is labeled primary.
 
+The foundational ownership attributes are `ownership_basis`, nullable decimal-text `share` and optional `share_class`, attached to a dated snapshot. Public-contract attributes require `contract_id` and `procurement_stage=awarded|executed|amended|cancelled|payment_recorded`. These identify the documented relationship; PH4 still implements the full procurement lifecycle and line items. Product/brand, operator and public-contract assertions require primary documentation. A cash or mixed commercial engagement requires a documented financial stage.
+
 ### 6.3 Independent state dimensions
 
 | Dimension | Values / use |
@@ -326,6 +328,8 @@ Distinguish four clocks: the source's publication time, the observed/captured ti
 
 `DateValue = {earliest: date|null, latest: date|null, precision: day|month|year|range|unknown, original_text, basis_citation_id}`. Bounds are inclusive calendar dates. A month maps to its first/last day for matching, but always displays as a month. Unknown means both bounds null. Validation enforces earliest ≤ latest.
 
+Bounds and date filters accept `YYYY-MM-DD` calendar dates. ISO week dates are rejected. Snapshot `as_of_date` and interval `observed_as_of` cannot be supplied together or used for the wrong temporal kind. Unknown assertions have no interval end state.
+
 Assertion `time_kind` is `event`, `interval`, `snapshot`, or `unknown`:
 
 - Event: one `event_date` DateValue; it never implies an ongoing arrangement.
@@ -343,14 +347,16 @@ The publication service rejects a revision unless all applicable conditions hold
 
 - Allowed endpoint kinds/roles, unambiguous identity attribution, correct predicate and scope.
 - Material fields supported by citations with usable locators; at least one qualifying publicly inspectable original or legally displayable redacted excerpt.
-- A new promotion needs a recognized affirmative signal. A non-cash or unspecified commercial disclosure needs a citation for its observed wording and compensation kind. New submitted revisions require inspectable support for each material field.
+- A new promotion needs a recognized affirmative signal. A non-cash or unspecified commercial disclosure needs a citation for its observed wording and compensation kind. Submission and every current or historical public read require inspectable supporting citations for each material field, including stated money, ownership and procurement attributes. A retained permitted excerpt can preserve support after original-source loss; context and contradiction cannot replace supporting evidence.
 - Temporal fields are consistent and uncertainty is explicit; source date is not substituted for event date without a stated supported basis.
 - Source policy permits the intended storage/display; all public assets scanned and redacted; a restricted private original alone cannot substantiate a strong public claim with no inspectable support.
-- Independent reviewer approval; an additional senior approval for financial documentation, ownership, public contracts, or escalated risk. Author is neither approver.
+- Independent reviewer approval; an additional senior approval for financial documentation, ownership, public contracts, or escalated risk. Author is neither approver. Publication rechecks current active users and editorial roles; a revoked approval cannot authorize a new publication.
 - Conflicts, required response opportunity, translation status, and applicable legal escalation resolved.
 - No unresolved duplicate assertion; financial amount semantics/currency are valid; null is not represented as zero.
 
 The same service controls publication from staff UI, API, imports, and admin. Direct model saves cannot bypass it. Approved record edits create a new submitted revision and new approval; they do not mutate a published body.
+
+Citation writes check the persisted and proposed revision under row locks, so reparenting or a cached draft cannot bypass submission sealing. Draft revision edits serialize with submission. Current source-policy references and citation locators must contain non-whitespace text. Public presentation exposes a predicate-specific attribute allowlist, preserving decimal strings, zero and null; private extra attributes are omitted. Record evidence lists every citation with its stance, exact locator and source availability, alongside the supported fields.
 
 Immutability is the ordinary editorial rule, not an exemption from erasure obligations. An authorized deletion may purge restricted personal/body content from revisions and derivatives, leaving only a lawful minimal tombstone and access-controlled deletion audit. Historical checksums or snapshots must not provide a way to reconstruct erased content.
 
