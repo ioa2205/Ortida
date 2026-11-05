@@ -2,24 +2,21 @@
 {% block title %}{{ creator.display_name }} · Ortida{% endblock %}
 {% block page_banner %}{% endblock %}
 {% block content %}
-<article class="detail-container preview-detail">
-  <a class="back-link" href="{% url 'creators' locale=locale %}">← {{ t.creator_back }}</a>
-  <header>
-    <p class="preview-muted">{{ creator.get_platform_display }} · @{{ creator.handle }}</p>
-    <h1>{{ creator.display_name }}</h1>
+<article class="workspace-page profile-page">
+  <a class="back-link" href="{% url 'creator_index' locale=locale %}?type=creator">← {{ t.index }}</a>
+  <header class="page-heading profile-masthead">
+    <div><p class="map-kicker" data-kind="creator">{{ creator.get_platform_display }} · @{{ creator.handle }}</p>
+    <h1>{{ creator.display_name }}</h1></div>
     <div class="preview-profile-links">
       <a href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }} <span aria-hidden="true">↗</span></a>
       <a href="{{ creator.account_url }}" rel="noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>
     </div>
   </header>
-  <section class="preview-source">
-    <h2>{{ t.map_count }}</h2>
-    <ul class="preview-record-list">{% for record in records %}<li>{% include 'components/preview_record_link.html' with counterpart=record.target.display_name %}</li>{% empty %}<li class="preview-muted">{{ t.map_empty }}</li>{% endfor %}</ul>
-  </section>
-  <section class="preview-source">
+  {% include 'components/preview_profile_stats.html' %}
+  <div class="workspace-columns"><aside class="section-rail">
     <h2>{{ t.creator_source }}</h2>
     <p><a href="{{ creator.source_url }}" rel="noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></p>
     <p class="preview-muted">{{ t.creator_checked }} · <time datetime="{{ creator.checked_on|date:'Y-m-d' }}">{{ creator.checked_on|date:'Y-m-d' }}</time></p>
-  </section>
+  </aside><section>{% if records %}{% include 'components/preview_observations.html' %}{% else %}<p class="empty-copy">{{ t.map_empty }}</p>{% endif %}</section></div>
 </article>
 {% endblock %}

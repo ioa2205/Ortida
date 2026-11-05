@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 1.5 · Research baseline: 2026-11-05 · Status: local map and index with sourced creator connections available for owner review. Phase acceptance remains open.
+Version: 1.6 · Research baseline: 2026-11-05 · Status: local map and index with sourced creator connections available for owner review. Phase acceptance remains open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -279,6 +279,8 @@ Tasks: [ORT-010](TRACKER.md#ort-010) through [ORT-016](TRACKER.md#ort-016). Depe
 The owner authorized [ORT-019](TRACKER.md#ort-019) on 2026-11-05 and reported project approvals held privately. The local UI preview may use public account display names, handles and source links without uploading proof of the interviews or approvals. It runs on loopback with its own directory table. The public relationship release still follows the recorded phase acceptance and uses separately reviewed evidence.
 
 [ORT-020](TRACKER.md#ort-020) applies the owner’s map feedback. The local preview starts on the network and adds dated or explicitly undated public records for promotions, campaigns, collaboration listings, credits, award listings and advertising contacts. The [source notes](docs/ph0/creator-pilot.md#local-map-records) describe the corpus and its scope. The public release continues through the existing phase gates.
+
+[ORT-021](TRACKER.md#ort-021) applies the subsequent product review across the index, profiles, organization pages, evidence ledger, coverage and methodology. It expands the local corpus to 70 dated or explicitly undated observations and preserves shared filter semantics. [ORT-022](TRACKER.md#ort-022) adds bounded local source checks and commercial-candidate discovery at configurable 24–168 hour intervals. The initial schedule uses daily channel checks and three-day record checks. Candidate discovery requires review before it adds a map observation. These are owner-authorized local improvements. Canonical publication, independently reviewed revisions, production intake and hosted operations retain their existing task dependencies. The [product review](docs/product-review.md) records the remaining priorities.
 
 Deliver interviews, permission/retention matrix, legal decision, editorial handbook, synthetic prototype, and a 50-candidate source pilot. At least 30 pilot candidates must be legally usable and independently reviewable across at least two source classes, with recorded rejection reasons and review time. The final go/no-go records achievable cohort size, launch content budget, named staffing, and sustainable cost. If access is insufficient, narrow the sample or keep the service private.
 

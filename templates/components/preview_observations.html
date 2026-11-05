@@ -1,0 +1,9 @@
+<ol class="observation-list" role="list">
+{% for record in records %}
+  <li><a class="observation-row" href="{% url 'creator_connection' locale=locale slug=record.id %}">
+    <time class="observation-date"{% if record.source_date %} datetime="{{ record.source_date|date:'Y-m-d' }}"{% endif %}>{{ record.source_date|date:'Y-m-d'|default:t.undated }}</time>
+    <span class="observation-content"><span class="preview-record-kind" data-relation="{{ record.kind }}">{{ record.kind_label }}</span><strong>{% if creator %}{{ record.target.display_name }}{% elif target %}{{ record.creator.display_name }}{% else %}{{ record.creator.display_name }} <span class="direction-arrow" aria-hidden="true">→</span> {{ record.target.display_name }}{% endif %}</strong><span class="observation-summary" lang="en">{{ record.summary }}</span></span>
+    <span class="observation-arrow" aria-hidden="true">↗</span>
+  </a></li>
+{% empty %}<li class="empty-copy">{{ t.map_filter_empty }}</li>{% endfor %}
+</ol>

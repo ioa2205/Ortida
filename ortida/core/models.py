@@ -124,6 +124,7 @@ class CreatorPreviewProfile(models.Model):
 class CreatorPreviewTarget(models.Model):
     class Kind(models.TextChoices):
         BRAND = "brand", "Brand"
+        ORGANIZATION = "organization", "Organization"
         AGENCY = "agency", "Agency"
         EVENT = "event", "Event"
         MEDIA = "media", "Media"
@@ -146,16 +147,78 @@ class CreatorPreviewConnection(models.Model):
     creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="connections")
     target = models.ForeignKey(CreatorPreviewTarget, on_delete=models.CASCADE, related_name="connections")
     kind = models.CharField(max_length=16, choices=Kind.choices)
-    summary = models.CharField(max_length=420)
+    summary = models.CharField(max_length=1200)
     source_title = models.CharField(max_length=150)
     source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
     source_date = models.DateField(null=True, blank=True)
+    reviewed_on = models.DateField(null=True, blank=True)
+    source_locator = models.CharField(max_length=160, blank=True)
+    evidence_basis = models.CharField(max_length=20, blank=True, choices=[
+        ("post", "Creator post"), ("publisher", "Publisher listing"),
+        ("document", "Primary document"), ("report", "Reported listing"),
+    ])
+    disclosure = models.CharField(max_length=120, blank=True)
+    offer = models.CharField(max_length=240, blank=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
         constraints = [models.UniqueConstraint(
             fields=["creator", "target", "kind", "source_url"], name="preview_connection_source_key",
         )]
+
+
+class CreatorPreviewMonitor(models.Model):
+    """An explicitly configured URL, with bounded checks and a persistent review baseline."""
+
+    url = models.URLField(max_length=500, unique=True, validators=[URLValidator(schemes=["https"])])
+    creator = models.ForeignKey(CreatorPreviewProfile, null=True, blank=True,
+                                on_delete=models.CASCADE, related_name="monitors")
+    is_feed = models.BooleanField(default=False)
+    enabled = models.BooleanField(default=True)
+    interval_hours = models.PositiveSmallIntegerField(default=72)
+    checked_at = models.DateTimeField(null=True, blank=True)
+    succeeded_at = models.DateTimeField(null=True, blank=True)
+    next_check_at = models.DateTimeField(default=timezone.now)
+    status = models.CharField(max_length=24, default="unchecked")
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    baseline_hash = models.CharField(max_length=64, blank=True)
+    latest_hash = models.CharField(max_length=64, blank=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+    lease_token = models.UUIDField(null=True, blank=True)
+    lease_until = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["next_check_at", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(interval_hours__gte=24, interval_hours__lte=168),
+                                   name="preview_monitor_interval"),
+            models.CheckConstraint(condition=models.Q(is_feed=False) | models.Q(creator__isnull=False),
+                                   name="preview_feed_has_creator"),
+        ]
+
+
+class CreatorPreviewCandidate(models.Model):
+    """A commercial post awaiting attribution review. It never creates a graph edge."""
+
+    monitor = models.ForeignKey(CreatorPreviewMonitor, on_delete=models.CASCADE, related_name="candidates")
+    url = models.URLField(max_length=500, unique=True)
+    source_date = models.DateField()
+    matched_terms = models.JSONField(default=list)
+    fingerprint = models.CharField(max_length=64)
+    first_seen_at = models.DateTimeField(default=timezone.now)
+    last_seen_at = models.DateTimeField(default=timezone.now)
+
+
+class CreatorPreviewCheck(models.Model):
+    monitor = models.ForeignKey(CreatorPreviewMonitor, on_delete=models.CASCADE, related_name="checks")
+    checked_at = models.DateTimeField()
+    status = models.CharField(max_length=24)
+    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
+    fingerprint = models.CharField(max_length=64, blank=True)
+    candidates_added = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-checked_at", "-pk"]
 
 
 class Alias(SyntheticModel):

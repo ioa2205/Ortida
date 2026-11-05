@@ -37,3 +37,9 @@ The optional `--connections` manifest uses `schema_version: 1` and arrays for `t
 ## Optional extraction model
 
 Google lists `gemini-3.5-flash-lite` as stable and supports structured output. The published standard paid rate at review was USD 0.30 per million input tokens and USD 2.50 per million output tokens. The unpaid tier's terms prohibit submitting personal information. This batch used deterministic preparation with no API calls. Any future model integration requires an approved provider, source-level ML permission, a reviewed redaction policy and human review of every proposed assertion. [Model documentation](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite), [Pricing](https://ai.google.dev/gemini-api/docs/pricing), [Additional terms](https://ai.google.dev/gemini-api/terms)
+
+## Product-review expansion
+
+ORT-021 expands the local corpus to 70 observations, 39 targets and 48 source URLs. The map groups these into 60 distinct typed connections across 65 nodes. Source research added 36 public commercial observations. Optional manifest fields now include `reviewed_on`, `source_locator`, `evidence_basis`, `disclosure` and `offer`; earlier manifests remain valid. Organization targets distinguish schools and universities from brand identities. The [product audit](../product-review.md) records scope and remaining gaps.
+
+ORT-022 enables 46 explicitly configured local source monitors, with daily checks for four public channel feeds and three-day checks for supported record references. All 46 returned available in actual checks. One new commercial candidate awaits review. Websites and embedded video descriptions remain manually checked. The local worker and restart instructions are in the [README](../../README.md#local-source-refresh). No model API was used.

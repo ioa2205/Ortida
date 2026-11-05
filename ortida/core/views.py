@@ -16,16 +16,26 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from .creator_map import map_context, record_view
+from .creator_map import filter_preview_records, map_context, preview_query, preview_records
 from .graph import graph_data
-from .i18n import LABELS, PREDICATE_LABELS, creator_preview_available, set_locale
+from .i18n import (
+    LABELS,
+    PREDICATE_LABELS,
+    PREVIEW_KINDS,
+    PREVIEW_RELATIONS,
+    PREVIEW_SOURCE_STATES,
+    creator_preview_available,
+    set_locale,
+)
 from .identity import search_key, visible_entities, visible_profiles_at
 from .models import (
     Assertion,
     CorrectionCase,
     CoverageWindow,
-    CreatorPreviewConnection,
+    CreatorPreviewCandidate,
+    CreatorPreviewMonitor,
     CreatorPreviewProfile,
+    CreatorPreviewTarget,
     DatasetPublication,
     PublicationClock,
 )
@@ -52,11 +62,21 @@ def home(request):
 
 
 @require_GET
+def locale_home(request, locale):
+    set_locale(request, locale)
+    return redirect("creator_map" if creator_preview_available(request) else "explore", locale=locale)
+
+
+@require_GET
 def creator_map(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    return render(request, "creator_map.html", map_context())
+    try:
+        query = preview_query(request.GET)
+    except ValidationError as exc:
+        return render(request, "error.html", {"errors": exc.message_dict}, status=400)
+    return render(request, "creator_map.html", {**map_context(), "preview_query": query, "creator_page": True})
 
 
 @require_GET
@@ -64,8 +84,10 @@ def creator_connection(request, locale, slug):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    connection = get_object_or_404(CreatorPreviewConnection.objects.select_related("creator", "target"), pk=slug)
-    return render(request, "creator_connection.html", {"record": record_view(connection), "creator_page": True})
+    record = next((record for record in preview_records() if record["id"] == slug), None)
+    if record is None:
+        raise Http404
+    return render(request, "creator_connection.html", {"record": record, "creator_page": True})
 
 
 @require_GET
@@ -90,8 +112,61 @@ def creator_detail(request, locale, slug):
         raise Http404
     set_locale(request, locale)
     creator = get_object_or_404(CreatorPreviewProfile, pk=slug)
-    records = [record_view(connection) for connection in creator.connections.select_related("creator", "target")]
-    return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True})
+    records = [record for record in preview_records() if record["creator"].pk == creator.pk]
+    return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True,
+        "counterpart_count": len({record["destination"] for record in records}),
+        "dated_records": [record for record in records if record["source_date"]]})
+
+
+@require_GET
+def creator_index(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    term = request.GET.get("q", "")[:120].strip()
+    kind = request.GET.get("type", "")
+    key = search_key(term.removeprefix("@"))
+    profiles = CreatorPreviewProfile.objects.annotate(connection_count=Count("connections"))
+    targets = CreatorPreviewTarget.objects.annotate(connection_count=Count("connections"))
+    entities = [{"name": p.display_name, "kind": "creator", "kind_label": PREVIEW_KINDS["creator"],
+                 "detail": f"@{p.handle}", "count": p.connection_count,
+                 "url": reverse("creator", kwargs={"locale": locale, "slug": p.slug})} for p in profiles]
+    entities.extend({"name": p.display_name, "kind": p.kind, "kind_label": PREVIEW_KINDS[p.kind],
+                     "count": p.connection_count, "url": reverse("creator_organization", kwargs={"locale": locale, "slug": p.slug})}
+                    for p in targets)
+    counts = {value: sum(entity["kind"] == value for entity in entities) for value in PREVIEW_KINDS}
+    results = [entity for entity in entities if (not kind or entity["kind"] == kind)
+               and key in search_key(f"{entity['name']} {entity.get('detail', '')}")]
+    return render(request, "creator_index.html", {"entities": sorted(results, key=lambda e: search_key(e["name"])),
+        "type_counts": [(value, label, counts[value]) for value, label in PREVIEW_KINDS.items()],
+        "total_count": len(entities), "term": term, "entity_kind": kind, "creator_page": True})
+
+
+@require_GET
+def creator_organization(request, locale, slug):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    target = get_object_or_404(CreatorPreviewTarget, pk=slug)
+    records = [record for record in preview_records() if record["target"].pk == target.pk]
+    return render(request, "creator_organization.html", {"target": target, "kind_label": PREVIEW_KINDS[target.kind],
+        "records": records, "creator_page": True,
+        "counterpart_count": len({record["source"] for record in records}),
+        "dated_records": [record for record in records if record["source_date"]]})
+
+
+@require_GET
+def creator_connections(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    try:
+        query = preview_query(request.GET)
+    except ValidationError as exc:
+        return render(request, "error.html", {"errors": exc.message_dict}, status=400)
+    records = filter_preview_records(preview_records(), query)
+    return render(request, "creator_connections.html", {"records": records, "preview_query": query,
+        "relation_options": PREVIEW_RELATIONS, "creator_page": True})
 
 
 @require_GET
@@ -176,6 +251,17 @@ def source_detail(request, locale, source_id):
 @require_GET
 def coverage(request, locale):
     set_locale(request, locale)
+    if creator_preview_available(request):
+        records = preview_records()
+        known = {record["source_url"] for record in records}
+        monitors = list(CreatorPreviewMonitor.objects.filter(enabled=True).select_related("creator"))
+        for monitor in monitors:
+            monitor.status_label = PREVIEW_SOURCE_STATES[monitor.status]
+        return render(request, "creator_coverage.html", {"creator_page": True, "records": records,
+            "creator_count": CreatorPreviewProfile.objects.count(), "target_count": CreatorPreviewTarget.objects.count(),
+            "source_count": len(known), "monitors": monitors,
+            "candidates": CreatorPreviewCandidate.objects.exclude(url__in=known).select_related("monitor__creator").order_by("-source_date"),
+            "manual_records": [record for record in records if not record["monitor"]]})
     windows = CoverageWindow.objects.filter(entity_id__in=visible_entities(), is_synthetic=True).select_related("entity")
     return render(request, "coverage.html", {"windows": windows})
 
@@ -183,6 +269,8 @@ def coverage(request, locale):
 @require_GET
 def methodology(request, locale):
     set_locale(request, locale)
+    if creator_preview_available(request):
+        return render(request, "creator_methodology.html", {"creator_page": True})
     return render(request, "methodology.html")
 
 

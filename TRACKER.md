@@ -1,12 +1,12 @@
 # Ortida — Delivery Tracker
 
-Version: 1.5 · Initialized: 2026-11-05 · Updated: 2026-11-05 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
+Version: 1.6 · Initialized: 2026-11-05 · Updated: 2026-11-05 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
 
-**Current state:** The [local map](http://127.0.0.1:8000/en/map) and [creator index](http://127.0.0.1:8000/en/creators) show 26 public profiles and 34 source-linked connection records for owner review. The separate fictional explorer has 20 fictional creators and 26 example records. Hosted verification and formal phase acceptance remain open.
+**Current state:** The local preview has a consistent dark workspace, 26 creator profiles, 39 targets, 70 source-linked observations and 48 source URLs. The [map](http://127.0.0.1:8000/en/map), [entity index](http://127.0.0.1:8000/en/index), [evidence ledger](http://127.0.0.1:8000/en/connections) and [coverage](http://127.0.0.1:8000/en/coverage) are running for owner review. Four public channel feeds are configured for daily discovery, with supported record sources checked every three days by a local worker. The separate fictional explorer has 20 fictional creators and 26 example records. Hosted verification and formal phase acceptance remain open.
 
-Current inventory: **52 tasks — 6 DONE, 39 TODO, 1 IN_PROGRESS, 1 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
+Current inventory: **54 tasks — 8 DONE, 39 TODO, 1 IN_PROGRESS, 1 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
 
-**Resume point:** Review the map and index from [ORT-020](#ort-020) with the owner before opening a Railway preview under [ORT-100](#ort-100). Continue [ORT-102](#ort-102) with predicate-specific evidence and current support checks, then exercise permission-gated intake for [ORT-103](#ort-103) and [ORT-108](#ort-108). The [PH0 ledger](docs/ph0/gate-evidence.json) tracks formal release acceptance and strict readiness returns `NOT_READY` (exit 2). Review release blockers on 2026-11-12 or on new evidence.
+**Resume point:** [ORT-021](#ort-021) and [ORT-022](#ort-022) are verified complete for the local preview. Continue [ORT-102](#ort-102) with predicate-specific evidence and current support checks. The [product audit](docs/product-review.md) prioritizes canonical record history, production intake and wider coverage. Verify isolated Railway staging under [ORT-100](#ort-100) after the local UI review. The [PH0 ledger](docs/ph0/gate-evidence.json) retains formal acceptance status, and strict readiness remains `NOT_READY`. The owner reports approvals held privately, and public-source local work proceeds under the recorded authorization.
 
 ## 1. How to maintain progress
 
@@ -145,6 +145,26 @@ Plan gate: [PH0](PLAN.md#phase-ph0). The owner authorized local previews of publ
 - Acceptance: use the owner’s reference for the dark network workspace, with map/index navigation, filters, zoom, an in-place source inspector and shareable selection. Replace the bordered directory grid with an index. Import real connections with explicit relationship types, sources and a narrow claim. Verify pointer and keyboard access to records, repeat imports, mobile layouts and local preview isolation.
 - Evidence (2026-11-05): [source notes](docs/ph0/creator-pilot.md#local-map-records), [migration 0008](ortida/core/migrations/0008_creator_preview_connections.py), [map](http://127.0.0.1:8000/en/map) and [route and import tests](tests/test_creator_preview.py). Imported 34 connections twice with 19 linked creators, 16 targets and 12 sources. The map has 42 nodes including 7 creators without an imported connection. Chrome verified canvas point and line selection, hash navigation, filters, search, layouts and zoom across desktop and mobile widths in the three UI languages. Real manifests and browser captures stay in ignored `artifacts/`.
 - Next: use owner review to finish the preview experience and verify isolated Railway staging under ORT-100. Formal release and canonical publication work are tracked separately.
+
+<a id="ort-021"></a>
+### ORT-021 — Unify the preview and deepen sourced connections
+
+- [x] **DONE · P0 · PH0 · Owner and verifier: Codex (local preview)**
+- Dependencies: [ORT-019](#ort-019), [ORT-020](#ort-020).
+- Acceptance: audit the running product, align preview pages with the map design without outlined cards, expose creator and organization profiles in one index, add a filtered evidence ledger, group recurring observations on the graph, preserve date/type/focus filters between views, expand verified public commercial evidence, and correct misleading methodology/coverage content. Verify existing URLs, three-language controls, keyboard and mobile access, graph-to-source navigation and local isolation.
+- Evidence (2026-11-05): [audit](docs/product-review.md), [shared page styles](frontend/workspace.css), [map and ledger representation](ortida/core/creator_map.py), and additive migrations `0009`–`0011`. Imported 70 observations, 39 targets and 26 creator profiles with 48 distinct source URLs. The 36 new observations were checked against public posts, with no model API calls. The corpus still has 19 linked creators and 7 unlinked profiles. Chrome verified 65 nodes, a ten-occurrence grouped connection, keyboard search, focus/reset, date and relationship filters, map/ledger parity for a 12-record query, browser Back, canvas selection, layouts/zoom, and all 70 source links. Desktop and 320/390/768 px layouts were checked in the three UI languages.
+- Verification (Codex, 2026-11-05): full checks passed **237 PostgreSQL tests and 4 subtests**, lock/build/catalog/system/migration checks, Ruff and mypy. The isolated image applied migrations through `0011` and passed readiness, HTTPS, static assets, non-root execution, and 404 checks on all local-preview route families. Final filter normalization received a rebuilt frontend and **23 passing focused PostgreSQL tests**. The graph has 65 nodes and 60 grouped connections. Local manifests/captures remain ignored; native/editorial release acceptance remains open.
+- Next: carry canonical current-source support into ORT-102. The preview's source observations are separate from independently reviewed publication records.
+
+<a id="ort-022"></a>
+### ORT-022 — Refresh configured public sources in the local preview
+
+- [x] **DONE · P1 · PH0 · Owner and verifier: Codex (local preview)**
+- Dependencies: [ORT-019](#ort-019), [ORT-021](#ort-021).
+- Acceptance: run bounded, deterministic checks on explicitly configured public sources, preserve dates and baseline/change status, discover commercial candidates without automatic publication, deduplicate work, handle source and database failures, and show actual check state in coverage. Provide a runnable local schedule and operator controls. This task adds local preview capability and does not replace ORT-108's production acceptance.
+- Evidence (2026-11-05): [refresh command](ortida/core/management/commands/refresh_creator_sources.py), [worker](ortida/core/preview_refresh.py), [bounded fetch/parser](ortida/core/preview_sources.py), [launcher](tools/start_preview_refresh.ps1) and [regression cases](tests/test_preview_refresh.py). Four feeds use 24-hour intervals. Supported post/PDF references use 72 hours. Initial run checked 47 configured URLs and found one new candidate. A 10.5 MB PDF initially exceeded the HTML-sized limit and passed after adding the documented 20 MB PDF bound. One URL whose claims depend on an embedded video description was placed on manual review, leaving 46 enabled monitors. Check history starts with migration `0011`; earlier attempts retain their original monitor timestamps, without invented history rows.
+- Verification (Codex, 2026-11-05): the final suite and 23 focused PostgreSQL tests passed. All **46 enabled monitors** report available after actual bounded checks. Rechecking one known post wrote the first actual `CreatorPreviewCheck` history row and created no duplicate candidate. The local queue holds one candidate. Worker start, stop and repeat-start were exercised; exactly one current worker remains running. The worker requires the computer to be awake and must be relaunched after a computer restart. Latest-message discovery has documented history/media coverage gaps.
+- Next: review discovery candidates and carry the tested approach into permission-scoped production jobs under ORT-103/108.
 
 ## 4. PH1 — Foundation
 
@@ -511,3 +531,7 @@ Every phase gate verifies its complete dependency set, not just its final UI. Be
 | 2026-11-05 | ORT-102 | TODO → IN_PROGRESS. Owner: Codex (synthetic engineering). | Tightened promotion signal, disclosure and public field-support validation. Next: predicate and current source-support audit. |
 | 2026-11-05 | ORT-019 | Added → DONE. Owner and verifier: Codex. | Imported 26 public creator profiles and verified the local directory, repeat import, mobile rendering and isolated container. The user will review the UI before Railway staging. |
 | 2026-11-05 | ORT-020 | Added → DONE. Owner and verifier: Codex. | Made the sourced map the local entry point, replaced directory cards with rows, and verified 34 records and canvas-to-source navigation. Next: owner review and staging verification. |
+
+| 2026-11-05 | ORT-021, ORT-022 | Added → IN_REVIEW. Owner and verifier: Codex. | Audited navigation/data inconsistencies, unified the workspace, expanded sourced observations and implemented periodic local source checks. Browser and initial regression checks passed; final deployment verification is running. |
+
+| 2026-11-05 | ORT-021, ORT-022 | IN_REVIEW → DONE. Owner and verifier: Codex. | 237 tests and 4 subtests, build/lint/type/migration checks and isolated image passed. Final filter adjustments passed 23 focused tests. Browser verified all 70 evidence links, grouping, shared filters and responsive pages. All 46 active source monitors available; worker running with one new review candidate. Next: ORT-102 current source support and canonical record history. |

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.evidence_ledger }} · Ortida{% endblock %}
+{% block content %}
+<div class="workspace-page">
+  <header class="page-heading"><p class="map-kicker">02 / {{ t.map_records }}</p><h1>{{ t.evidence_ledger }}</h1><p class="page-deck">{{ t.ledger_intro }}</p></header>
+  <div class="workspace-columns"><aside class="section-rail">
+    <form class="ledger-filters" method="get">
+      {% if preview_query.focus %}<input type="hidden" name="focus" value="{{ preview_query.focus }}">{% endif %}
+      <label for="ledger-term">{{ t.search }}</label><input id="ledger-term" type="search" name="q" value="{{ preview_query.q }}" maxlength="120" placeholder="{{ t.search_placeholder }}">
+      <label for="ledger-kind">{{ t.relationship }}</label><select id="ledger-kind" name="kind"><option value="">{{ t.all_relationships }}</option>{% for value, label in relation_options.items %}<option value="{{ value }}"{% if preview_query.kind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      <p class="map-kicker filter-subtitle">{{ t.map_date_filter }}</p><label for="ledger-from">{{ t.from }}</label><input id="ledger-from" type="date" name="from" value="{{ preview_query.from }}"><label for="ledger-to">{{ t.to }}</label><input id="ledger-to" type="date" name="to" value="{{ preview_query.to }}">
+      <input type="hidden" name="undated" value="0"><label class="check-label"><input type="checkbox" name="undated" value="1"{% if preview_query.undated %} checked{% endif %}>{{ t.include_undated }}</label>
+      <button class="button button-primary" type="submit">{{ t.apply }}</button><a class="reset-link" href="{% url 'creator_connections' locale=locale %}">{{ t.clear }}</a>
+    </form>
+  </aside><section><div class="section-caption"><p class="result-caption"><strong>{{ records|length }}</strong> {{ t.observations }}</p><a href="{% url 'creator_map' locale=locale %}?{{ request.GET.urlencode }}">{{ t.map_open }} ↗</a></div>{% include 'components/preview_observations.html' %}</section></div>
+</div>
+{% endblock %}

@@ -69,7 +69,8 @@ def test_preview_routes_and_import_are_gated(client, db, settings, tmp_path):
     with pytest.raises(CommandError, match="ORTIDA_CREATOR_PREVIEW"):
         call_command("import_creator_preview", str(manifest_at(tmp_path, SAMPLE)))
     assert client.get("/")["Location"] == "/uz/explore"
-    paths = ("/en/creators", "/en/creators/studio-example", "/en/map", "/en/connections/sample-promo")
+    paths = ("/en/creators", "/en/creators/studio-example", "/en/map", "/en/connections/sample-promo",
+             "/en/index", "/en/connections", "/en/organizations/sample-brand")
     for path in paths:
         assert client.get(path).status_code == 404
     settings.CREATOR_PREVIEW = True
@@ -100,8 +101,11 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
     assert page.status_code == 200
     graph = page.context["graph"]
     assert {node["id"] for node in graph["nodes"]} == {"creator-studio-example", "target-sample-brand"}
-    assert graph["edges"] == [{"id": "record-sample-promo", "source": "creator-studio-example",
-                                "target": "target-sample-brand", "kind": "promotion"}]
+    assert len(graph["edges"]) == 1
+    edge = graph["edges"][0]
+    assert (edge["source"], edge["target"], edge["kind"]) == (
+        "creator-studio-example", "target-sample-brand", "promotion")
+    assert edge["records"][0]["id"] == "sample-promo"
     assert b'data-map-panel="record=sample-promo"' in page.content
     assert b'href="https://example.org/post"' in page.content
     assert b"/en/connections/sample-promo" in client.get("/en/creators/studio-example").content
@@ -110,7 +114,7 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
     assert b'href="https://example.org/post"' in evidence.content
     assert b"Whether compensation was received is not established." in evidence.content
 
-    document["targets"][0]["kind"] = "event"
+    document["targets"][0]["kind"] = "media"
     connection_manifest.write_text(json.dumps(document), encoding="utf-8")
     with pytest.raises(CommandError, match="incompatible target type"):
         call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest))

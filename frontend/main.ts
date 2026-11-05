@@ -1,8 +1,16 @@
 import './styles.css';
 import './creator-map.css';
+import './workspace.css';
 
 document.documentElement.classList.add('has-js');
 document.querySelector<HTMLElement>('[data-error-summary]')?.focus();
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !event.altKey && !event.ctrlKey && !event.metaKey
+      && !document.activeElement?.matches('input, textarea, [contenteditable]')) {
+    const input = document.querySelector<HTMLInputElement>('[data-global-search]');
+    if (input) { event.preventDefault(); input.focus(); }
+  }
+});
 
 document.querySelectorAll<HTMLButtonElement>('[data-toggle-filters]').forEach(button => {
   button.addEventListener('click', () => {

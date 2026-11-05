@@ -41,6 +41,47 @@ LABELS = {
     "map_no_records": _("No sourced connections in this view."),
     "map_summary": _("What the source shows"), "map_panel": _("Record inspector"),
     "map_count": _("Connections"),
+    "entity_index": _("People & organizations"), "evidence_ledger": _("Evidence ledger"),
+    "index_intro": _("Follow a creator, brand or organization through its documented public activity."),
+    "ledger_intro": _("Dated observations with direct links to the material behind each connection."),
+    "all_entities": _("All entities"), "entity_type": _("Entity type"),
+    "entities_shown": _("entities shown"), "organizations": _("Brands & organizations"),
+    "profile": _("Profile"), "profile_overview": _("Profile overview"),
+    "observations": _("Observations"), "counterparts": _("Connected entities"),
+    "source_period": _("Source publication period"), "evidence_checked": _("Evidence checked"),
+    "open_record": _("Open record"), "open_profile": _("Open profile"),
+    "original_source": _("Original source"), "ad_disclosure": _("Disclosure in the source"),
+    "no_disclosure": _("No explicit disclosure recorded"), "offer": _("Offer described in the source"),
+    "offer_note": _("Historical offer. Availability and terms may have changed."),
+    "automated_check": _("Automated source check"), "check_pending": _("Awaiting a source check"),
+    "source_changed": _("The source has changed since its baseline check. Review the original before relying on this record."),
+    "source_problem": _("The latest automatic check could not verify this source. The recorded observation needs a manual check."),
+    "map_connections": _("Distinct connections"), "map_focus": _("Focus this connection"),
+    "map_clear_focus": _("Show whole network"), "map_visible": _("observations in view"),
+    "map_filter_empty": _("No observations match these filters."), "map_date_filter": _("Source dates"),
+    "map_graph_note": _("Each line groups observations of the same relationship. Open it to inspect dates and sources."),
+    "selection_outside": _("This selection is outside the current filters."),
+    "coverage_intro": _("What this collection covers, how recently it was checked, and where gaps remain."),
+    "coverage_scope": _("Collection scope"), "coverage_scope_text": _("Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending."),
+    "coverage_refresh": _("Source refresh"), "refresh_interval": _("Check interval"),
+    "next_check": _("Next check due"), "last_check": _("Last attempt"), "last_success": _("Last successful check"),
+    "hours": _("hours"), "refresh_sources": _("Configured sources"), "refresh_candidates": _("Discovery queue"),
+    "candidates_note": _("Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."),
+    "refresh_scope": _("Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps."),
+    "refresh_running_note": _("Checks run while the local refresh worker is running. Due dates remain visible if it stops."),
+    "no_candidates": _("No new candidates awaiting review."), "manual_sources": _("Sources checked manually"),
+    "manual_sources_note": _("Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."),
+    "needs_review": _("Needs review"), "method_scope_title": _("What is in this network"),
+    "method_scope": _("Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."),
+    "method_read_title": _("Read the observation before the pattern"),
+    "method_read": _("A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."),
+    "method_evidence_title": _("Evidence and uncertainty"),
+    "method_evidence": _("Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence."),
+    "method_dates_title": _("Dates and source checks"),
+    "method_dates": _("Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim."),
+    "method_limits_title": _("Coverage and review"),
+    "method_limits": _("This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."),
+    "method_preview": _("Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."),
     "eyebrow": _("Documented connections. Clear boundaries."),
     "headline": _("Every connection starts with evidence."),
     "intro": _("Explore who promoted what, when it happened, and what the sources actually support."),
@@ -76,10 +117,17 @@ LABELS = {
     "restricted": _("This record is currently unavailable"), "restricted_note": _("Current restrictions also apply to historical revisions and evidence."),
 }
 PREVIEW_KINDS = {"creator": _("Creator"), "brand": LABELS["brand"], "media": _("Media"),
-                 "event": _("Event"), "agency": _("Agency")}
+                 "organization": LABELS["organization"], "event": _("Event"), "agency": _("Agency")}
 PREVIEW_RELATIONS = {
     "promotion": _("Promotion"), "campaign": _("Campaign"), "collaboration": _("Collaboration listed"),
     "credit": _("Episode credit"), "award": _("Award listing"), "contact": _("Advertising contact"),
+}
+PREVIEW_BASES = {"post": _("Creator post"), "publisher": _("Publisher listing"),
+                 "document": _("Primary document"), "report": _("Reported listing")}
+PREVIEW_SOURCE_STATES = {
+    "unchecked": _("Unchecked"), "available": _("Available"), "changed": _("Changed · review needed"),
+    "unavailable": _("Unavailable"), "blocked": _("Access blocked"), "rate_limited": _("Rate limited"),
+    "redirected": _("Redirect · manual check"), "error": _("Check failed"), "manual_check": _("Manual check"),
 }
 PREDICATE_LABELS = {
     "promoted": _("promoted"), "commercial_engagement": _("commercial engagement with"),
@@ -96,7 +144,9 @@ def creator_preview_available(request):
 
 def context(request):
     locale = getattr(request, "locale", "uz")
+    route = request.resolver_match.url_name if request.resolver_match else ""
     return {"locale": locale, "html_lang": LANGUAGES[locale][0], "languages": LANGUAGES, "t": LABELS,
+            "route_name": route,
             "creator_preview_available": creator_preview_available(request),
             "search_params": [(key, value) for key in request.GET if key not in {"q", "cursor", "selected"} for value in request.GET.getlist(key)]}
 

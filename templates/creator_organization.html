@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ target.display_name }} · Ortida{% endblock %}
+{% block content %}
+<article class="workspace-page profile-page">
+  <a class="back-link" href="{% url 'creator_index' locale=locale %}">← {{ t.index }}</a>
+  <header class="page-heading profile-masthead"><div><p class="map-kicker" data-kind="{{ target.kind }}">{{ kind_label }}</p><h1>{{ target.display_name }}</h1></div><a class="text-button" href="{% url 'creator_map' locale=locale %}#node=target-{{ target.slug }}">{{ t.map_open }} ↗</a></header>
+  {% include 'components/preview_profile_stats.html' %}
+  <div class="workspace-columns"><aside class="section-rail"><h2 class="map-kicker">{{ t.observations }}</h2><p class="preview-muted">{{ t.scope_boundary }}</p></aside><section>{% include 'components/preview_observations.html' %}</section></div>
+</article>
+{% endblock %}

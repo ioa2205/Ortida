@@ -13,9 +13,11 @@ from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, 
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
 TARGET_FIELDS = {"slug", "display_name", "kind"}
 CONNECTION_FIELDS = {"slug", "creator_id", "target_id", "kind", "summary", "source_title", "source_url", "source_date"}
+DETAIL_FIELDS = {"reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer"}
 TARGET_KINDS = {
-    "promotion": "brand", "campaign": "brand", "collaboration": "brand",
-    "credit": "media", "award": "event", "contact": "agency",
+    "promotion": {"brand", "agency", "event", "organization"}, "campaign": {"brand", "organization"},
+    "collaboration": {"brand", "organization"},
+    "credit": {"media"}, "award": {"event"}, "contact": {"agency"},
 }
 
 
@@ -84,19 +86,29 @@ def load_connections(path, creator_ids):
     sources = set()
     for number, item in enumerate(manifest["connections"], 1):
         label = f"Connection {number}"
-        values = text_fields(item, CONNECTION_FIELDS, label, optional_date="source_date")
+        if not isinstance(item, dict) or not CONNECTION_FIELDS <= item.keys() or item.keys() - CONNECTION_FIELDS - DETAIL_FIELDS:
+            raise ValueError(f"{label} requires the expected fields.")
+        values = text_fields({key: item[key] for key in CONNECTION_FIELDS}, CONNECTION_FIELDS,
+                             label, optional_date="source_date")
+        details = {key: item[key] for key in DETAIL_FIELDS if key in item}
+        if any(not isinstance(value, str) for value in details.values()):
+            raise ValueError(f"{label} requires text for evidence details.")
+        values.update(details)
         connection = CreatorPreviewConnection(**values)
         connection.full_clean(exclude={"creator", "target"}, validate_unique=False, validate_constraints=False)
         if connection.creator_id not in creator_ids or connection.target_id not in targets:
             raise ValueError(f"{label} must reference a listed creator and target.")
-        if targets[connection.target_id]["kind"] != TARGET_KINDS[connection.kind]:
+        if targets[connection.target_id]["kind"] not in TARGET_KINDS[connection.kind]:
             raise ValueError(f"{label} uses an incompatible target type.")
         check_source(connection.source_url, label, connection.source_date)
+        check_source(connection.source_url, label, connection.reviewed_on)
+        if connection.reviewed_on and connection.source_date and connection.reviewed_on < connection.source_date:
+            raise ValueError(f"{label} cannot have been reviewed before the source was published.")
         source = (connection.creator_id, connection.target_id, connection.kind, connection.source_url)
         if connection.slug in connections or source in sources:
             raise ValueError(f"{label} duplicates a slug or source.")
         sources.add(source)
-        connections[connection.slug] = {key: getattr(connection, key) for key in CONNECTION_FIELDS - {"slug"}}
+        connections[connection.slug] = {key: getattr(connection, key) for key in (CONNECTION_FIELDS - {"slug"}) | details.keys()}
     return targets, connections
 
 

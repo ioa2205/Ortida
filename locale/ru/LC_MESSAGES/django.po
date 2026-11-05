@@ -5,6 +5,12 @@ msgstr "Project-Id-Version: Ortida 0.1\nLanguage: ru\nContent-Type: text/plain; 
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Связь — повод для исследования. Проверка начинается с источника."
 
+msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
+msgstr "Линия объединяет наблюдения с одинаковыми участниками и типом связи. Её положение и длина определяются раскладкой. Общие связи подтверждают только отдельные утверждения в соответствующих записях."
+
+msgid "Access blocked"
+msgstr "Доступ заблокирован"
+
 msgid "Accessed / captured"
 msgstr "Дата доступа / фиксации"
 
@@ -16,6 +22,9 @@ msgstr "Агентство"
 
 msgid "All"
 msgstr "Все"
+
+msgid "All entities"
+msgstr "Все субъекты"
 
 msgid "All evidence"
 msgstr "Все основания"
@@ -32,6 +41,15 @@ msgstr "Сумма"
 msgid "Apply filters"
 msgstr "Применить фильтры"
 
+msgid "Automated source check"
+msgstr "Автоматическая проверка источника"
+
+msgid "Available"
+msgstr "Доступен"
+
+msgid "Awaiting a source check"
+msgstr "Ожидает проверки источника"
+
 msgid "Award listing"
 msgstr "Упоминание в премии"
 
@@ -47,6 +65,9 @@ msgstr "К карте"
 msgid "Brand"
 msgstr "Бренд"
 
+msgid "Brands & organizations"
+msgstr "Бренды и организации"
+
 msgid "Browse all records"
 msgstr "Все записи"
 
@@ -55,6 +76,18 @@ msgstr "Кампания"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
+
+msgid "Changed · review needed"
+msgstr "Изменён · нужна проверка"
+
+msgid "Check failed"
+msgstr "Проверка не удалась"
+
+msgid "Check interval"
+msgstr "Интервал проверки"
+
+msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
+msgstr "Проверки выполняются, пока работает локальный процесс обновления. При его остановке сроки остаются видимыми."
 
 msgid "Choose an entity to explore its connections"
 msgstr "Выберите объект, чтобы изучить его связи"
@@ -68,11 +101,23 @@ msgstr "Закрыть детали"
 msgid "Collaboration listed"
 msgstr "Указанное сотрудничество"
 
+msgid "Collection scope"
+msgstr "Охват коллекции"
+
+msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
+msgstr "Коммерческие ключевые слова выявляют кандидатов. Перед добавлением на карту проверяются авторство и содержание связи."
+
 msgid "Compensation"
 msgstr "Вознаграждение"
 
 msgid "Completion of payment is not established."
 msgstr "Завершение платежа не установлено."
+
+msgid "Configured sources"
+msgstr "Настроенные источники"
+
+msgid "Connected entities"
+msgstr "Связанные субъекты"
 
 msgid "Connections"
 msgstr "Связи"
@@ -80,17 +125,29 @@ msgstr "Связи"
 msgid "Coverage"
 msgstr "Охват"
 
+msgid "Coverage and review"
+msgstr "Охват и проверка"
+
 msgid "Creator"
 msgstr "Автор"
 
 msgid "Creator network"
 msgstr "Сеть авторов"
 
+msgid "Creator post"
+msgstr "Пост автора"
+
+msgid "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence."
+msgstr "Посты авторов, списки издателей, первичные документы и публикации СМИ обозначаются отдельно. Продвижение требует явной рекомендации, предложения или приглашения. Оплата, владение и продолжающиеся деловые отношения требуют собственных доказательств."
+
 msgid "Creators"
 msgstr "Авторы"
 
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Текущие ограничения действуют и для старых версий и доказательств."
+
+msgid "Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps."
+msgstr "Последние публичные посты настроенных каналов проверяются ежедневно. Имеющиеся ссылки на посты проверяются каждые три дня. Старые посты, удалённые материалы и неподдерживаемые страницы создают пробелы."
 
 msgid "Dataset version"
 msgstr "Версия данных"
@@ -104,11 +161,23 @@ msgstr "Временная ось"
 msgid "Date precision"
 msgstr "Точность даты"
 
+msgid "Dated observations with direct links to the material behind each connection."
+msgstr "Датированные наблюдения с прямыми ссылками на источники каждой связи."
+
 msgid "Dates"
 msgstr "Даты"
 
+msgid "Dates and source checks"
+msgstr "Даты и проверки источников"
+
 msgid "Direct observation"
 msgstr "Прямое наблюдение"
+
+msgid "Disclosure in the source"
+msgstr "Раскрытие в источнике"
+
+msgid "Discovery queue"
+msgstr "Очередь новых источников"
 
 msgid "Displayed"
 msgstr "Показано"
@@ -116,14 +185,23 @@ msgstr "Показано"
 msgid "Disputed field"
 msgstr "Оспариваемое поле"
 
+msgid "Distinct connections"
+msgstr "Отдельные связи"
+
 msgid "Documented connections. Clear boundaries."
 msgstr "Документированные связи. Ясные границы."
+
+msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
+msgstr "Каждая линия объединяет наблюдения одной связи. Откройте её, чтобы изучить даты и источники."
 
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
 
 msgid "Entities"
 msgstr "Объекты"
+
+msgid "Entity type"
+msgstr "Тип субъекта"
 
 msgid "Episode credit"
 msgstr "Участие в выпуске"
@@ -143,8 +221,17 @@ msgstr "Каждая связь начинается с доказательст
 msgid "Evidence / rights"
 msgstr "Доказательства / права"
 
+msgid "Evidence and uncertainty"
+msgstr "Свидетельства и неопределённость"
+
 msgid "Evidence basis"
 msgstr "Основание"
+
+msgid "Evidence checked"
+msgstr "Содержание проверено"
+
+msgid "Evidence ledger"
+msgstr "Реестр свидетельств"
 
 msgid "Evidence spotlight"
 msgstr "В центре внимания — источник"
@@ -179,17 +266,29 @@ msgstr "Фильтр связей"
 msgid "Filters"
 msgstr "Фильтры"
 
+msgid "Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim."
+msgstr "Фильтры используют даты публикации источников. Неизвестные даты отображаются, если их не исключить. Дата проверки содержания фиксирует просмотр свидетельства. Автоматические проверки отслеживают доступность и изменения поддерживаемых источников. Успешная загрузка сама по себе не подтверждает утверждение."
+
 msgid "Financial stage"
 msgstr "Финансовый этап"
 
 msgid "Fit selection"
 msgstr "Уместить выбранное"
 
+msgid "Focus this connection"
+msgstr "Выделить эту связь"
+
+msgid "Follow a creator, brand or organization through its documented public activity."
+msgstr "Изучайте подтверждённую источниками публичную деятельность автора, бренда или организации."
+
 msgid "From"
 msgstr "С"
 
 msgid "Highlight a type"
 msgstr "Выделить тип"
+
+msgid "Historical offer. Availability and terms may have changed."
+msgstr "Предложение относится к дате публикации. Доступность и условия могли измениться."
 
 msgid "Identity / account"
 msgstr "Личность / аккаунт"
@@ -209,6 +308,12 @@ msgstr "Основные"
 msgid "Language"
 msgstr "Язык"
 
+msgid "Last attempt"
+msgstr "Последняя попытка"
+
+msgid "Last successful check"
+msgstr "Последняя успешная проверка"
+
 msgid "List"
 msgstr "Список"
 
@@ -217,6 +322,9 @@ msgstr "Локальный просмотр"
 
 msgid "Local preview · Public profile references"
 msgstr "Локальный просмотр · Открытые профили"
+
+msgid "Manual check"
+msgstr "Ручная проверка"
 
 msgid "Map"
 msgstr "Карта"
@@ -236,8 +344,14 @@ msgstr "Названия"
 msgid "Names, brands, products…"
 msgstr "Имена, бренды, продукты…"
 
+msgid "Needs review"
+msgstr "Требует проверки"
+
 msgid "Network"
 msgstr "Сеть"
+
+msgid "Next check due"
+msgstr "Следующая проверка"
 
 msgid "Next page"
 msgstr "Следующая страница"
@@ -248,8 +362,17 @@ msgstr "Более широкая связь за пределами докум�
 msgid "No creators match these filters."
 msgstr "По этим фильтрам авторы не найдены."
 
+msgid "No explicit disclosure recorded"
+msgstr "Явное раскрытие не зафиксировано"
+
 msgid "No matching published records"
 msgstr "Подходящих опубликованных записей нет"
+
+msgid "No new candidates awaiting review."
+msgstr "Новых кандидатов на проверку нет."
+
+msgid "No observations match these filters."
+msgstr "Наблюдений по этим фильтрам нет."
 
 msgid "No real accounts monitored"
 msgstr "Реальные аккаунты не отслеживались"
@@ -257,8 +380,14 @@ msgstr "Реальные аккаунты не отслеживались"
 msgid "No sourced connections in this view."
 msgstr "Здесь нет связей с источниками."
 
+msgid "Observations"
+msgstr "Наблюдения"
+
 msgid "Off"
 msgstr "Скрыть"
+
+msgid "Offer described in the source"
+msgstr "Предложение в источнике"
 
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
@@ -266,11 +395,23 @@ msgstr "По одному шагу. Положение и близость не 
 msgid "Open account"
 msgstr "Открыть аккаунт"
 
+msgid "Open profile"
+msgstr "Открыть профиль"
+
+msgid "Open record"
+msgstr "Открыть запись"
+
 msgid "Orbit"
 msgstr "Орбита"
 
 msgid "Organization"
 msgstr "Организация"
+
+msgid "Original source"
+msgstr "Первоисточник"
+
+msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."
+msgstr "Ortida фиксирует публичную коммерческую деятельность выбранных авторов и организаций. Продвижение, роль в кампании, участие и упоминание в списке наград имеют разные значения. Каждое наблюдение ссылается на конкретный источник."
 
 msgid "Other"
 msgstr "Другое"
@@ -287,6 +428,9 @@ msgstr "Оплата не установлена"
 msgid "Payment recorded"
 msgstr "Платёж зафиксирован"
 
+msgid "People & organizations"
+msgstr "Люди и организации"
+
 msgid "Person"
 msgstr "Человек"
 
@@ -296,11 +440,20 @@ msgstr "Платформа"
 msgid "Please check the filters"
 msgstr "Проверьте фильтры"
 
+msgid "Primary document"
+msgstr "Первичный документ"
+
 msgid "Primary documentation"
 msgstr "Первичная документация"
 
 msgid "Product"
 msgstr "Продукт"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Profile overview"
+msgstr "Обзор профиля"
 
 msgid "Profile reference"
 msgstr "Источник профиля"
@@ -311,8 +464,20 @@ msgstr "Промо"
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
 
+msgid "Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
+msgstr "Публичные записи в этом локальном просмотре проверены при изучении источников. Независимая редакционная проверка и формальная приёмка выпуска ещё предстоят."
+
 msgid "Published in Ortida"
 msgstr "Опубликовано в Ortida"
+
+msgid "Publisher listing"
+msgstr "Список издателя"
+
+msgid "Rate limited"
+msgstr "Лимит запросов"
+
+msgid "Read the observation before the pattern"
+msgstr "Сначала изучите наблюдение"
 
 msgid "Record"
 msgstr "Запись"
@@ -323,11 +488,17 @@ msgstr "Детали записи"
 msgid "Records"
 msgstr "Записи"
 
+msgid "Redirect · manual check"
+msgstr "Перенаправление · ручная проверка"
+
 msgid "Relationship"
 msgstr "Связь"
 
 msgid "Relationship / compensation"
 msgstr "Связь / вознаграждение"
+
+msgid "Reported listing"
+msgstr "Список в публикации СМИ"
 
 msgid "Request correction"
 msgstr "Запросить исправление"
@@ -347,6 +518,9 @@ msgstr "Поиск"
 msgid "Search creators, brands, shows…"
 msgstr "Поиск авторов, брендов, шоу…"
 
+msgid "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending."
+msgstr "Выбранные публичные страницы авторов и издателей. Числа описывают импортированные свидетельства, а не общий объём деятельности или расходов."
+
 msgid "Selected records"
 msgstr "Избранные записи"
 
@@ -355,6 +529,9 @@ msgstr "Доля"
 
 msgid "Show on map"
 msgstr "Показать на карте"
+
+msgid "Show whole network"
+msgstr "Показать всю сеть"
 
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
@@ -365,14 +542,26 @@ msgstr "Источник"
 msgid "Source checked"
 msgstr "Дата проверки источника"
 
+msgid "Source dates"
+msgstr "Даты источников"
+
 msgid "Source publication date"
 msgstr "Дата публикации источника"
+
+msgid "Source publication period"
+msgstr "Период публикации источников"
+
+msgid "Source refresh"
+msgstr "Обновление источников"
 
 msgid "Source text is shown in its original language."
 msgstr "Текст источника приведён на языке оригинала."
 
 msgid "Sources"
 msgstr "Источники"
+
+msgid "Sources checked manually"
+msgstr "Источники с ручной проверкой"
 
 msgid "Status"
 msgstr "Статус"
@@ -395,14 +584,26 @@ msgstr "Объект"
 msgid "The amount is not established."
 msgstr "Сумма не установлена."
 
+msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
+msgstr "Последняя автоматическая проверка не подтвердила доступность источника. Запись требует ручной проверки."
+
+msgid "The source has changed since its baseline check. Review the original before relying on this record."
+msgstr "Источник изменился с момента исходной проверки. Проверьте оригинал, прежде чем использовать запись."
+
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
+
+msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
+msgstr "Коллекция неполная. Новые кандидаты попадают в очередь проверки, а импортированные наблюдения сохраняют исходные границы. Отсутствие связи не даёт выводов о деятельности за пределами проверенных источников. Изменения источников отмечаются для повторной проверки."
 
 msgid "This profile has no sourced connections yet."
 msgstr "Для этого профиля пока нет связей с источниками."
 
 msgid "This record is currently unavailable"
 msgstr "Эта запись сейчас недоступна"
+
+msgid "This selection is outside the current filters."
+msgstr "Выбранная запись находится вне текущих фильтров."
 
 msgid "Timeline"
 msgstr "Хронология"
@@ -413,6 +614,12 @@ msgstr "По"
 msgid "Translation not yet available"
 msgstr "Перевод пока недоступен"
 
+msgid "Unavailable"
+msgstr "Недоступен"
+
+msgid "Unchecked"
+msgstr "Не проверено"
+
 msgid "Undated"
 msgstr "Без даты"
 
@@ -422,11 +629,20 @@ msgstr "Сеть авторов Узбекистана"
 msgid "View evidence"
 msgstr "Открыть доказательство"
 
+msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
+msgstr "Сайты, описания видео и документы, требующие ручного просмотра, сохраняют дату проверки содержания."
+
+msgid "What is in this network"
+msgstr "Что содержит эта сеть"
+
 msgid "What remains unknown"
 msgstr "Что остаётся неизвестным"
 
 msgid "What the source shows"
 msgstr "Что показывает источник"
+
+msgid "What this collection covers, how recently it was checked, and where gaps remain."
+msgstr "Охват коллекции, актуальность проверок и пробелы в данных."
 
 msgid "What this supports"
 msgstr "Что это подтверждает"
@@ -461,8 +677,17 @@ msgstr "коммерческое сотрудничество с"
 msgid "documented equity in"
 msgstr "документированная доля в"
 
+msgid "entities shown"
+msgstr "субъектов показано"
+
+msgid "hours"
+msgstr "ч."
+
 msgid "matching records"
 msgstr "подходящих записей"
+
+msgid "observations in view"
+msgstr "наблюдений в представлении"
 
 msgid "operated by"
 msgstr "оператор"

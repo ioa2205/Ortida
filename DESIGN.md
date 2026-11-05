@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.5 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, a local creator network and a fictional application slice.
+Version: 1.6 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, a local creator network and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -43,6 +43,10 @@ Locale prefixes are `/uz/`, `/ru/`, and `/en/`; `/uz/` emits `lang="uz-Latn"`. O
 Editorial routes under `/staff/` have separate navigation: Inbox, Review, Entities, Sources, Cases, Jobs, and Audit. Robots/noindex are supplementary; authorization protects every route and file. No private resource is made public simply because its ID can be guessed.
 
 The [local creator preview](README.md#local-creator-preview) opens on `/{locale}/map` under ORT-020. `/{locale}/creators` is the flat creator index and `/{locale}/creators/{slug}` links to the account, source and relevant connection records. `/{locale}/connections/{slug}` provides a standalone text version of each map record. The local debug flag, database host and loopback request address gate these routes. The versioned relationship explorer and API use the separate fictional dataset.
+
+ORT-021 adds `/{locale}/index` for creators and organizations, `/{locale}/organizations/{slug}` for target profiles, and `/{locale}/connections` for the evidence ledger. The earlier creator-only URLs continue to work. Every preview page uses the shared dark header, typography, type colors and flat rows. Coverage and methodology render the actual local collection context. Labels are localized; English source summaries carry their language attribute.
+
+ORT-022 adds local `CreatorPreviewMonitor`, `CreatorPreviewCandidate` and `CreatorPreviewCheck` records. Monitors hold an explicit URL/attribution, interval, lease, last attempt/success, next due date and baseline/latest hashes. Checks preserve actual attempt metadata. Candidates keep minimal source identifiers and matched commercial signals, with no automatic graph mutation. Source rechecking and evidence-content review have separate dates. Public host allowlists, DNS pinning, TLS validation, bounds and redirect refusal apply before parsing. The first baseline is retained across changes and failed checks. The local schedule is 24 hours for configured feeds and 72 hours for supported posts/PDFs, with bounded retry backoff. Current feed parsing separates quoted replies and forwards, and ignores view counters. Unsupported pages and embedded video descriptions use manual review. Production adapters continue through ORT-103/108.
 
 ### 2.2 Navigation
 
@@ -114,13 +118,13 @@ Desktop supports sortable columns; mobile uses readable stacked cards. Sort choi
 
 ### 4.4 Map
 
-Open on a bounded network overview. Select an entity to highlight one hop and show its connections in the inspector. The shared query contract has a default budget of 75 nodes and 150 aggregated edges and a hard cap of 200 nodes and 400 edges. A larger dataset shows what was omitted. The local map uses a curated 42-node dataset and opens the inspector in place with `#node=…` or `#record=…` links.
+Open on a bounded network overview. Select an entity to highlight one hop and show its connections in the inspector. The shared query contract has a default budget of 75 nodes and 150 aggregated edges and a hard cap of 200 nodes and 400 edges. A larger dataset shows what was omitted. The local map uses a curated 65-node dataset and opens the inspector in place with `#node=…`, `#connection=…` or `#record=…` links.
 
 Node shape and visible text encode kind: person circle, brand rounded square, product hexagon, organization square. Color supplements these distinctions. Node size is fixed within a kind; no implied power or moral significance. Position reflects layout, not geography. Use directional arrows and plain-language labels on selection. Aggregate only identical subject/type/object edges; expose counts and an occurrence list on selection. Mixed evidence classes receive “Mixed evidence,” never the strongest badge.
 
 Default edges are neutral. A selected edge is emphasized; reported-only context is not promoted into a documented ownership/payment edge. Do not encode payment and review in the same line style. Show status badges in the inspector. In PH5, a multi-step path is a sequence of independently explained assertions, with a notice that it does not establish a direct relationship between endpoints.
 
-The local map uses a full-height dark canvas with type colors, a left filter rail, top search and map/index navigation, and a right inspector. Network and Orbit set stable positions. Zoom, fit and name controls stay on the canvas. Search and the record list provide a keyboard path to the same sources. On phones, filters scroll horizontally and details appear below the canvas. The graph overview uses recorded degree for node size.
+The local map uses a full-height dark canvas with type colors, a left filter rail, top search and map/index navigation, and a right inspector. Network and Orbit set stable positions. Zoom, fit and name controls stay on the canvas. Search and the record list provide a keyboard path to the same sources. On phones, filters scroll horizontally and details appear below the canvas. The graph overview uses distinct neighbor count for node size. Repeated observations of the same source/type/target form one selectable edge with individually dated source records. Date/type/text/focus parameters are shared with the evidence ledger. Source dates remain distinct from event dates. A selected record outside the filters is labeled explicitly.
 
 ### 4.5 Timeline
 

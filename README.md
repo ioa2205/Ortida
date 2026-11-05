@@ -39,7 +39,24 @@ uv run --frozen python manage.py import_creator_preview artifacts/creator-previe
 uv run --frozen python manage.py runserver 127.0.0.1:8000
 ```
 
-Open the map in [Uzbek](http://127.0.0.1:8000/uz/map), [Russian](http://127.0.0.1:8000/ru/map), or [English](http://127.0.0.1:8000/en/map). Select a point or line to see its connections and sources. Use Index to browse creator profiles. The preview requires local debug settings, a local database and a loopback request address.
+Open the map in [Uzbek](http://127.0.0.1:8000/uz/map), [Russian](http://127.0.0.1:8000/ru/map), or [English](http://127.0.0.1:8000/en/map). Select a point or line to inspect dated observations and sources. The [index](http://127.0.0.1:8000/en/index) includes creators and organizations. The [evidence ledger](http://127.0.0.1:8000/en/connections) shares source-date and relationship filters with the map. The preview requires local debug settings, a local database and a loopback request address.
+
+### Local source refresh
+
+The owner-authorized local configuration is `artifacts/creator-preview/refresh.json`. Its schema has `schema_version: 1` and a `feeds` array. Each feed supplies a public `https://t.me/s/channel` URL, an already reviewed `creator_id` and `interval_hours` from 24 to 168. The current four feeds use 24 hours. Supported imported post references and PDFs use 72 hours. The configuration is local and excluded from the image.
+
+```powershell
+$env:ORTIDA_CREATOR_PREVIEW = '1'
+uv run --frozen python manage.py refresh_creator_sources `
+  --configure artifacts/creator-preview/refresh.json
+.\tools\start_preview_refresh.ps1
+```
+
+The first command registers the configured feeds and supported record sources, then checks due URLs. Repeating it preserves the schedule and deduplicates candidates. The launcher starts one hidden local worker and records its PID under `artifacts/local-preview/`. Run `./tools/start_preview_refresh.ps1 -Stop` to stop that worker. Run the launcher again after restarting the computer. It requires the local PostgreSQL service. A terminal can instead run `python manage.py refresh_creator_sources --watch` with the same environment.
+
+The worker checks due jobs each minute and recovers expired five-minute leases. It uses fixed permitted hosts, public DNS addresses pinned to the connection, TLS hostname validation, 15-second socket timeouts, 2 MB HTML and 20 MB PDF bounds, and refuses redirects. HTTP denials and rate limits remain visible with bounded retry backoff. Successful reads preserve a first-check baseline and record subsequent changes. Check history stores outcomes and hashes. New commercial candidates store a post URL, date, matched keywords and fingerprint. The worker does not retain full feed text or publish candidates. A changed source remains flagged against its initial baseline until reviewed.
+
+The [coverage page](http://127.0.0.1:8000/en/coverage) shows source state, next due dates and discovery candidates. Automatic availability checks and manual content review have different dates. Websites, video descriptions and unsupported evidence stay on manual review. The [product review](docs/product-review.md) records known coverage and release gaps.
 
 ## Verification
 

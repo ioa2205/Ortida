@@ -5,6 +5,12 @@ msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; 
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
 
+msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
+msgstr "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtiradi. Uning joylashuvi va uzunligi maketga bog‘liq. Umumiy aloqalar faqat o‘z qaydlarida ko‘rsatilgan da’volarni tasdiqlaydi."
+
+msgid "Access blocked"
+msgstr "Kirish cheklangan"
+
 msgid "Accessed / captured"
 msgstr "Ko‘rilgan / saqlangan vaqt"
 
@@ -16,6 +22,9 @@ msgstr "Agentlik"
 
 msgid "All"
 msgstr "Barchasi"
+
+msgid "All entities"
+msgstr "Barcha subyektlar"
 
 msgid "All evidence"
 msgstr "Barcha dalillar"
@@ -32,6 +41,15 @@ msgstr "Summa"
 msgid "Apply filters"
 msgstr "Filtrlarni qo‘llash"
 
+msgid "Automated source check"
+msgstr "Manbani avtomatik tekshirish"
+
+msgid "Available"
+msgstr "Mavjud"
+
+msgid "Awaiting a source check"
+msgstr "Manba tekshiruvini kutmoqda"
+
 msgid "Award listing"
 msgstr "Mukofot ro‘yxati"
 
@@ -47,6 +65,9 @@ msgstr "Xaritaga qaytish"
 msgid "Brand"
 msgstr "Brend"
 
+msgid "Brands & organizations"
+msgstr "Brendlar va tashkilotlar"
+
 msgid "Browse all records"
 msgstr "Barcha yozuvlarni ko‘rish"
 
@@ -55,6 +76,18 @@ msgstr "Kampaniya"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi."
+
+msgid "Changed · review needed"
+msgstr "O‘zgargan · tekshirish kerak"
+
+msgid "Check failed"
+msgstr "Tekshiruv bajarilmadi"
+
+msgid "Check interval"
+msgstr "Tekshirish oralig‘i"
+
+msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
+msgstr "Tekshiruvlar mahalliy yangilash jarayoni ishlayotganida bajariladi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi."
 
 msgid "Choose an entity to explore its connections"
 msgstr "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang"
@@ -68,11 +101,23 @@ msgstr "Tafsilotlarni yopish"
 msgid "Collaboration listed"
 msgstr "Qayd etilgan hamkorlik"
 
+msgid "Collection scope"
+msgstr "To‘plam qamrovi"
+
+msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
+msgstr "Tijoriy kalit so‘zlar nomzodlarni aniqlaydi. Xaritaga qo‘shishdan oldin manba egasi va aloqa mazmuni tekshiriladi."
+
 msgid "Compensation"
 msgstr "Haq turi"
 
 msgid "Completion of payment is not established."
 msgstr "To‘lov yakunlangani tasdiqlanmagan."
+
+msgid "Configured sources"
+msgstr "Sozlangan manbalar"
+
+msgid "Connected entities"
+msgstr "Bog‘langan subyektlar"
 
 msgid "Connections"
 msgstr "Aloqalar"
@@ -80,17 +125,29 @@ msgstr "Aloqalar"
 msgid "Coverage"
 msgstr "Qamrov"
 
+msgid "Coverage and review"
+msgstr "Qamrov va ko‘rib chiqish"
+
 msgid "Creator"
 msgstr "Bloger"
 
 msgid "Creator network"
 msgstr "Blogerlar aloqalari"
 
+msgid "Creator post"
+msgstr "Ijodkor posti"
+
+msgid "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence."
+msgstr "Ijodkor postlari, noshir ro‘yxatlari, birlamchi hujjatlar va xabarlar alohida belgilanadi. Targ‘ibot uchun aniq tavsiya, taklif yoki chaqiriq bo‘lishi kerak. To‘lov, egalik va davom etayotgan biznes aloqasi alohida dalil talab qiladi."
+
 msgid "Creators"
 msgstr "Blogerlar"
 
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli."
+
+msgid "Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps."
+msgstr "Sozlangan kanallardagi eng yangi ochiq postlar har kuni tekshiriladi. Mavjud post havolalari har uch kunda tekshiriladi. Eski postlar, o‘chirilgan materiallar va qo‘llab-quvvatlanmaydigan sahifalar qamrovda bo‘shliq qoldiradi."
 
 msgid "Dataset version"
 msgstr "Ma’lumotlar versiyasi"
@@ -104,11 +161,23 @@ msgstr "Sana turi"
 msgid "Date precision"
 msgstr "Sananing aniqligi"
 
+msgid "Dated observations with direct links to the material behind each connection."
+msgstr "Har bir aloqa uchun sanali qaydlar va asl manbalarga bevosita havolalar."
+
 msgid "Dates"
 msgstr "Sanalar"
 
+msgid "Dates and source checks"
+msgstr "Sanalar va manba tekshiruvlari"
+
 msgid "Direct observation"
 msgstr "Bevosita kuzatuv"
+
+msgid "Disclosure in the source"
+msgstr "Manbadagi oshkor qilish matni"
+
+msgid "Discovery queue"
+msgstr "Yangi manbalar navbati"
 
 msgid "Displayed"
 msgstr "Ko‘rsatilgan"
@@ -116,14 +185,23 @@ msgstr "Ko‘rsatilgan"
 msgid "Disputed field"
 msgstr "Bahsli maydon"
 
+msgid "Distinct connections"
+msgstr "Alohida aloqalar"
+
 msgid "Documented connections. Clear boundaries."
 msgstr "Hujjatli aloqalar. Aniq chegaralar."
+
+msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
+msgstr "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarni ko‘rish uchun uni oching."
 
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
 
 msgid "Entities"
 msgstr "Subyektlar"
+
+msgid "Entity type"
+msgstr "Subyekt turi"
 
 msgid "Episode credit"
 msgstr "Ko‘rsatuv ishtiroki"
@@ -143,8 +221,17 @@ msgstr "Har bir aloqa dalildan boshlanadi."
 msgid "Evidence / rights"
 msgstr "Dalil / huquqlar"
 
+msgid "Evidence and uncertainty"
+msgstr "Dalillar va noaniqlik"
+
 msgid "Evidence basis"
 msgstr "Dalil asosi"
+
+msgid "Evidence checked"
+msgstr "Dalil tekshirilgan"
+
+msgid "Evidence ledger"
+msgstr "Dalillar ro‘yxati"
 
 msgid "Evidence spotlight"
 msgstr "Dalilga nazar"
@@ -179,17 +266,29 @@ msgstr "Aloqalarni filtrlash"
 msgid "Filters"
 msgstr "Filtrlar"
 
+msgid "Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim."
+msgstr "Filtrlar manba e’lon qilingan sanaga tayanadi. Sanasi noma’lum qaydlar chiqarib tashlanmaguncha ko‘rinadi. Dalil tekshirilgan sana mazmun ko‘rib chiqilganini bildiradi. Avtomatik tekshiruv manbaning mavjudligi va o‘zgarishini qayd etadi. Muvaffaqiyatli yuklashning o‘zi da’voni tasdiqlamaydi."
+
 msgid "Financial stage"
 msgstr "Moliyaviy bosqich"
 
 msgid "Fit selection"
 msgstr "Tanlovni sig‘dirish"
 
+msgid "Focus this connection"
+msgstr "Ushbu aloqaga e’tibor"
+
+msgid "Follow a creator, brand or organization through its documented public activity."
+msgstr "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faoliyatini kuzating."
+
 msgid "From"
 msgstr "Boshlanish"
 
 msgid "Highlight a type"
 msgstr "Turni ajratish"
+
+msgid "Historical offer. Availability and terms may have changed."
+msgstr "Bu avvalgi taklif. Amal qilishi va shartlari o‘zgargan bo‘lishi mumkin."
 
 msgid "Identity / account"
 msgstr "Shaxs / akkaunt"
@@ -209,6 +308,12 @@ msgstr "Asosiy"
 msgid "Language"
 msgstr "Til"
 
+msgid "Last attempt"
+msgstr "Oxirgi urinish"
+
+msgid "Last successful check"
+msgstr "Oxirgi muvaffaqiyatli tekshiruv"
+
 msgid "List"
 msgstr "Ro‘yxat"
 
@@ -217,6 +322,9 @@ msgstr "Mahalliy namuna"
 
 msgid "Local preview · Public profile references"
 msgstr "Mahalliy namuna · Ochiq profillar"
+
+msgid "Manual check"
+msgstr "Qo‘lda tekshirish"
 
 msgid "Map"
 msgstr "Xarita"
@@ -236,8 +344,14 @@ msgstr "Nomlar"
 msgid "Names, brands, products…"
 msgstr "Ismlar, brendlar, mahsulotlar…"
 
+msgid "Needs review"
+msgstr "Tekshirish kerak"
+
 msgid "Network"
 msgstr "Tarmoq"
+
+msgid "Next check due"
+msgstr "Keyingi tekshiruv muddati"
 
 msgid "Next page"
 msgstr "Keyingi sahifa"
@@ -248,8 +362,17 @@ msgstr "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan."
 msgid "No creators match these filters."
 msgstr "Bu filtrlarga mos blogerlar topilmadi."
 
+msgid "No explicit disclosure recorded"
+msgstr "Aniq oshkor qilish matni qayd etilmagan"
+
 msgid "No matching published records"
 msgstr "Mos e’lon qilingan yozuvlar yo‘q"
+
+msgid "No new candidates awaiting review."
+msgstr "Tekshiruvni kutayotgan yangi nomzodlar yo‘q."
+
+msgid "No observations match these filters."
+msgstr "Bu filtrlarga mos qaydlar topilmadi."
 
 msgid "No real accounts monitored"
 msgstr "Haqiqiy akkauntlar kuzatilmagan"
@@ -257,8 +380,14 @@ msgstr "Haqiqiy akkauntlar kuzatilmagan"
 msgid "No sourced connections in this view."
 msgstr "Bu ko‘rinishda manbali aloqalar yo‘q."
 
+msgid "Observations"
+msgstr "Qaydlar"
+
 msgid "Off"
 msgstr "Yashirish"
+
+msgid "Offer described in the source"
+msgstr "Manbada tavsiflangan taklif"
 
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi."
@@ -266,11 +395,23 @@ msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunb
 msgid "Open account"
 msgstr "Profilni ochish"
 
+msgid "Open profile"
+msgstr "Profilni ochish"
+
+msgid "Open record"
+msgstr "Qaydni ochish"
+
 msgid "Orbit"
 msgstr "Orbita"
 
 msgid "Organization"
 msgstr "Tashkilot"
+
+msgid "Original source"
+msgstr "Asl manba"
+
+msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."
+msgstr "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini qayd etadi. Targ‘ibot, kampaniyadagi rol, ishtirok qaydi va mukofot ro‘yxati turlicha ma’noga ega. Har bir qayd muayyan manbaga bog‘langan."
 
 msgid "Other"
 msgstr "Boshqa"
@@ -287,6 +428,9 @@ msgstr "To‘lov tasdiqlanmagan"
 msgid "Payment recorded"
 msgstr "To‘lov hujjatda qayd etilgan"
 
+msgid "People & organizations"
+msgstr "Odamlar va tashkilotlar"
+
 msgid "Person"
 msgstr "Shaxs"
 
@@ -296,11 +440,20 @@ msgstr "Platforma"
 msgid "Please check the filters"
 msgstr "Filtrlarni tekshiring"
 
+msgid "Primary document"
+msgstr "Birlamchi hujjat"
+
 msgid "Primary documentation"
 msgstr "Birlamchi hujjat"
 
 msgid "Product"
 msgstr "Mahsulot"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Profile overview"
+msgstr "Profil haqida"
 
 msgid "Profile reference"
 msgstr "Profil manbasi"
@@ -311,8 +464,20 @@ msgstr "Targ‘ibot"
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang."
 
+msgid "Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
+msgstr "Ushbu mahalliy ko‘rinishdagi ochiq qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan."
+
 msgid "Published in Ortida"
 msgstr "Ortida’da e’lon qilingan"
+
+msgid "Publisher listing"
+msgstr "Noshir ro‘yxati"
+
+msgid "Rate limited"
+msgstr "So‘rovlar cheklangan"
+
+msgid "Read the observation before the pattern"
+msgstr "Avval qaydni o‘qing"
 
 msgid "Record"
 msgstr "Yozuv"
@@ -323,11 +488,17 @@ msgstr "Yozuv tafsilotlari"
 msgid "Records"
 msgstr "Yozuvlar"
 
+msgid "Redirect · manual check"
+msgstr "Yo‘naltirish · qo‘lda tekshirish"
+
 msgid "Relationship"
 msgstr "Aloqa"
 
 msgid "Relationship / compensation"
 msgstr "Aloqa / haq"
+
+msgid "Reported listing"
+msgstr "Xabardagi ro‘yxat"
 
 msgid "Request correction"
 msgstr "Tuzatish so‘rash"
@@ -347,6 +518,9 @@ msgstr "Qidirish"
 msgid "Search creators, brands, shows…"
 msgstr "Bloger, brend yoki ko‘rsatuvni izlash…"
 
+msgid "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending."
+msgstr "Tanlangan ochiq ijodkor va noshir sahifalari. Sonlar kiritilgan dalillarni ifodalaydi, umumiy faoliyat yoki xarajatlarni o‘lchamaydi."
+
 msgid "Selected records"
 msgstr "Tanlangan yozuvlar"
 
@@ -355,6 +529,9 @@ msgstr "Ulush"
 
 msgid "Show on map"
 msgstr "Xaritada ko‘rsatish"
+
+msgid "Show whole network"
+msgstr "Butun tarmoqni ko‘rsatish"
 
 msgid "Skip to main content"
 msgstr "Asosiy mazmunga o‘tish"
@@ -365,14 +542,26 @@ msgstr "Manba"
 msgid "Source checked"
 msgstr "Manba tekshirilgan sana"
 
+msgid "Source dates"
+msgstr "Manba sanalari"
+
 msgid "Source publication date"
 msgstr "Manba e’lon qilingan sana"
+
+msgid "Source publication period"
+msgstr "Manbalar e’lon qilingan davr"
+
+msgid "Source refresh"
+msgstr "Manbalarni yangilash"
 
 msgid "Source text is shown in its original language."
 msgstr "Manba matni asl tilida berilgan."
 
 msgid "Sources"
 msgstr "Manbalar"
+
+msgid "Sources checked manually"
+msgstr "Qo‘lda tekshiriladigan manbalar"
 
 msgid "Status"
 msgstr "Holat"
@@ -395,14 +584,26 @@ msgstr "Obyekt"
 msgid "The amount is not established."
 msgstr "Summa tasdiqlanmagan."
 
+msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
+msgstr "Oxirgi avtomatik tekshiruv manbani tasdiqlay olmadi. Qaydni qo‘lda tekshirish kerak."
+
+msgid "The source has changed since its baseline check. Review the original before relying on this record."
+msgstr "Manba dastlabki tekshiruvdan keyin o‘zgargan. Qaydga tayanishdan oldin asl manbani tekshiring."
+
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas."
+
+msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
+msgstr "Bu to‘plam to‘liq emas. Yangi nomzodlar tekshiruv navbatiga tushadi, kiritilgan qaydlar esa asl doirasini saqlaydi. Aloqaning yo‘qligi tekshirilgan manbalardan tashqaridagi faoliyat haqida xulosa bermaydi. Manba o‘zgarsa, qayta tekshirish belgisi qo‘yiladi."
 
 msgid "This profile has no sourced connections yet."
 msgstr "Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q."
 
 msgid "This record is currently unavailable"
 msgstr "Bu yozuv hozir mavjud emas"
+
+msgid "This selection is outside the current filters."
+msgstr "Tanlangan qayd joriy filtrlardan tashqarida."
 
 msgid "Timeline"
 msgstr "Vaqt chizig‘i"
@@ -413,6 +614,12 @@ msgstr "Tugash"
 msgid "Translation not yet available"
 msgstr "Tarjima hali mavjud emas"
 
+msgid "Unavailable"
+msgstr "Mavjud emas"
+
+msgid "Unchecked"
+msgstr "Tekshirilmagan"
+
 msgid "Undated"
 msgstr "Sana noma’lum"
 
@@ -422,11 +629,20 @@ msgstr "O‘zbekiston blogerlari aloqalari"
 msgid "View evidence"
 msgstr "Dalilni ko‘rish"
 
+msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
+msgstr "Qo‘lda ko‘rib chiqishni talab qiladigan saytlar, video tavsiflari va hujjatlar dalil tekshirilgan sanani saqlaydi."
+
+msgid "What is in this network"
+msgstr "Ushbu tarmoqda nimalar bor"
+
 msgid "What remains unknown"
 msgstr "Nima noma’lum qolmoqda"
 
 msgid "What the source shows"
 msgstr "Manba nimani ko‘rsatadi"
+
+msgid "What this collection covers, how recently it was checked, and where gaps remain."
+msgstr "To‘plam qamrovi, oxirgi tekshiruvlar va mavjud bo‘shliqlar."
 
 msgid "What this supports"
 msgstr "Bu nimani tasdiqlaydi"
@@ -461,8 +677,17 @@ msgstr "bilan tijoriy kelishuv"
 msgid "documented equity in"
 msgstr "hujjatli ulushga ega"
 
+msgid "entities shown"
+msgstr "subyekt ko‘rsatilgan"
+
+msgid "hours"
+msgstr "soat"
+
 msgid "matching records"
 msgstr "mos yozuv"
+
+msgid "observations in view"
+msgstr "qayd ko‘rsatilmoqda"
 
 msgid "operated by"
 msgstr "operatori"
