@@ -1,11 +1,17 @@
 import json
+from datetime import timedelta
 from io import StringIO
 
 import pytest
 from django.core.management import CommandError, call_command
 from django.utils import timezone
 
-from ortida.core.models import CreatorPreviewProfile, CreatorPreviewSourceReview
+from ortida.core.models import (
+    CreatorPreviewConnection,
+    CreatorPreviewProfile,
+    CreatorPreviewSourceReview,
+    CreatorPreviewTarget,
+)
 
 
 @pytest.fixture
@@ -114,3 +120,55 @@ def test_partial_check_keeps_missing_history_in_the_due_worklist(profile, tmp_pa
     work = json.loads(output.getvalue())["accounts"]
     assert len(work) == 1 and work[0]["backfill_needed"]
     assert work[0]["next_due_on"] == today
+
+
+def test_due_dates_follow_the_end_of_covered_history(profile, tmp_path):
+    today = timezone.localdate()
+    start = (today - timedelta(days=89)).isoformat()
+    earlier = (today - timedelta(days=7)).isoformat()
+    due = (today - timedelta(days=4)).isoformat()
+    fresh = branded_review(surface="instagram", source_url=profile.account_url, from_on=start,
+                           through_on=today.isoformat(), checked_on=today.isoformat())
+    ad = {**fresh, "surface": "instagram_ads", "source_url": "https://www.instagram.com/example.ads/",
+          "through_on": earlier, "note": "The primary profile links to this advertising account."}
+    call_command("review_creator_sources", manifest=review_file(tmp_path, fresh, ad), stdout=StringIO())
+    output = StringIO()
+    call_command("review_creator_sources", due=True, stdout=output)
+    account, = json.loads(output.getvalue())["accounts"]
+    assert account["advertising_accounts"][0]["next_due_on"] == due
+    assert account["next_due_on"] == (today + timedelta(days=3)).isoformat()
+
+    ad["through_on"] = today.isoformat()
+    call_command("review_creator_sources", manifest=review_file(tmp_path, ad), stdout=StringIO())
+    output = StringIO()
+    call_command("review_creator_sources", due=True, stdout=output)
+    assert json.loads(output.getvalue())["accounts"] == []
+
+    CreatorPreviewSourceReview.objects.filter(surface="instagram").update(through_on=earlier)
+    output = StringIO()
+    call_command("review_creator_sources", due=True, stdout=output)
+    account, = json.loads(output.getvalue())["accounts"]
+    assert account["last_checked_on"] == today.isoformat()
+    assert account["next_due_on"] == due
+
+
+def test_worklist_can_prioritize_creators_with_fewest_promotion_and_campaign_records(profile):
+    other = CreatorPreviewProfile.objects.create(
+        slug="zulu", display_name="Zulu Studio", platform="youtube", handle="zulu.studio",
+        source_title="Fixture", source_url="https://example.org/zulu", checked_on="2025-01-01",
+    )
+    target = CreatorPreviewTarget.objects.create(slug="fixture", display_name="Fixture", kind="brand")
+    for creator, kind in [(profile, "campaign"), (profile, "promotion"), (other, "founding")]:
+        CreatorPreviewConnection.objects.create(
+            slug=kind, creator=creator, target=target, kind=kind, summary="Fixture",
+            source_title="Fixture", source_url=f"https://example.org/{kind}",
+        )
+
+    output = StringIO()
+    call_command("review_creator_sources", due=True, fewest_commercial_records=True, stdout=output)
+    accounts = json.loads(output.getvalue())["accounts"]
+    assert [(a["creator_id"], a["promotion_campaign_records"]) for a in accounts] == [("zulu", 0), ("example", 2)]
+
+    output = StringIO()
+    call_command("review_creator_sources", stdout=output)
+    assert [a["creator_id"] for a in json.loads(output.getvalue())["accounts"]] == ["example", "zulu"]

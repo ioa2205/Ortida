@@ -60,11 +60,11 @@ The [coverage page](http://127.0.0.1:8000/en/coverage) shows source state, next 
 
 ### Creator account coverage
 
-The [account roster](http://127.0.0.1:8000/en/coverage/accounts) and creator profiles show which sources were reviewed and their date windows. The worklist includes every profile and the public source for its identity. With `--due`, it includes unresolved backfills and accounts whose next repeat check is due after three days. A partial check stays on the worklist until the requested history is reviewed. A verified advertising account has its own due date.
+The [account roster](http://127.0.0.1:8000/en/coverage/accounts) and creator profiles show which sources were reviewed and their date windows. The worklist includes every profile and the public source for its identity. `--due` includes unresolved backfills and accounts due for a repeat check three days after the last covered date. A verified advertising account has its own date. Add `--fewest-commercial-records` to start with profiles that have fewer promotion and campaign observations in Ortida. Each worklist row includes that local count.
 
 ```powershell
 $env:ORTIDA_CREATOR_PREVIEW = '1'
-uv run --frozen python manage.py review_creator_sources --days 90 --due
+uv run --frozen python manage.py review_creator_sources --days 90 --due --fewest-commercial-records
 uv run --frozen python manage.py review_creator_sources --import artifacts/creator-preview/source-reviews.json
 ```
 
