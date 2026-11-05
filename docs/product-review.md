@@ -1,6 +1,6 @@
 # Ortida product review
 
-Reviewed by Codex on 2026-11-05 against the running local application, public sources and the repository. The owner requested a coherent design, richer commercial evidence and periodic updates. The existing map supplied the visual baseline.
+Reviewed by Codex on 2026-11-05, with a coverage continuation on 2026-11-06, against the running local application, public sources and the repository. The owner requested a coherent design, richer commercial evidence and periodic updates. The existing map supplied the visual baseline.
 
 ## Findings and implementation
 
@@ -19,7 +19,7 @@ Reviewed by Codex on 2026-11-05 against the running local application, public so
 
 ## Collection
 
-The local corpus contains **34 creator profiles, 71 targets, 122 observations and 84 distinct source URLs**. Thirty-three profiles have an imported connection. The first expansion focused on posts from Texnoplov, Axror Alixonov, Xushnudbek and Abdukarim Mirzayev. Subsequent work added campaign credits, publisher sponsorships and original Instagram evidence. Coverage varies by account and time period. [Earlier research evidence](ph0/creator-pilot.md#commercial-content-review), [direct Instagram pilot](#direct-instagram-pilot)
+The local corpus contains **34 creator profiles, 77 targets, 128 observations and 89 distinct source URLs**. All 34 profiles have an imported connection. The first expansion focused on posts from Texnoplov, Axror Alixonov, Xushnudbek and Abdukarim Mirzayev. Subsequent work added campaign credits, publisher sponsorships and original Instagram evidence. Coverage varies by account and time period. [Earlier research evidence](ph0/creator-pilot.md#commercial-content-review), [direct Instagram pilot](#direct-instagram-pilot)
 
 Examples include Texnoplov's explicitly labeled Yandex Lavka advertisement, a Wolt discount code, a declared TAFU collaboration, Xushnudbek's labeled Ucell offer and Abdukarim Mirzayev's Rahimov School enrollment advertisement. Each local record identifies its publication date and exact post. Third-party allegations, inferred payments, personal contact details and unrelated sensitive content were excluded from this batch. [Yandex Lavka post](https://t.me/s/texnoplov/5872), [Wolt post](https://t.me/s/texnoplov/5290), [TAFU announcement](https://t.me/s/texnoplov/5456), [Ucell post](https://t.me/s/xushnudbek/34621), [Rahimov School post](https://t.me/s/abdukarim_mirzayev_tv/6913)
 
@@ -53,6 +53,16 @@ The award article displays `@seraphena`, but its hyperlink points to `@seraphena
 Founder and management disclosures now enter the cue queue, including the ONE23 reference on Bek Vines's profile and the named businesses on Abdurashid Iminov's profile. New targets can enter review through a literal account mention. The queue also preserves co-author headers and account links. Filters provide access to each creator's research. The partial checks leave all 34 account histories on the backfill worklist. This pass made zero Gemini requests. A broader hand-reviewed sample and repeat checks remain open. [Bek Vines bio](https://www.instagram.com/bek_vines/), [Abdurashid Iminov bio](https://www.instagram.com/abdurashid_iminov/), [Research queue](http://127.0.0.1:8000/en/coverage/leads)
 
 The full suite passed 264 PostgreSQL tests and 4 subtests. Browser review verified the creator and priority form at 390 px, query preservation across the three locales, the corrected account link and a 105-node map with 106 typed edges and 122 observations. The container smoke test passed readiness, migrations and hosted isolation for the local review routes.
+
+### Caption and media coverage
+
+The 2026-11-06 pass checked selected captions on nine primary accounts plus the advertising account linked in Azimchik's bio. It accepted six observations from five original posts, added six targets and retained 29 supplied materials for cue review. Seraphena's caption explicitly labels a Dr. Althea product post as advertising. Azimchik invites downloads of BLACK RUSSIA with his code. Bek Vines announces an iTV film premiere, and the expanded co-author list confirms iTV's account. Fees and payment remain unestablished. [Dr. Althea Reel](https://www.instagram.com/seraphena____/reel/DfMYCBRszT7/), [BLACK RUSSIA Reel](https://www.instagram.com/azimchik.vines/reel/Del_R1WCrGU/), [iTV Reel](https://www.instagram.com/bek_vines/reel/DfMxgmNIRw8/)
+
+The separate co-publication records name ONE23 with Bek Vines, and Yunga and Belbal with Seviwa. The expanded collaborator modal supplies the exact businesses behind “2 others.” These records establish co-publication only. ONE23's profile thumbnail says September 4 while its post footer says September 5; the imported source date follows the post footer and the locator retains the discrepancy. Unconfirmed dates on other cue inputs remain null. [ONE23 post](https://www.instagram.com/one23_uz/reel/Dc5LjBGNzmT/), [Yunga/Belbal post](https://www.instagram.com/seviwa/reel/DeuG6ldt3Ep/)
+
+The queue has 78 deduplicated leads and the source ledger has 40 scoped reviews. Caption checks and submitted clips leave media pending. Observed image tags and frame or speech notes count as partial review. A separate scoped decision records completion. A changed input invalidates the prior review state. Current states are 40 pending, one partial, 22 unrecorded and 15 text sources. Lola's business image tags remain leads. The pass used zero media downloads and zero paid model calls.
+
+The rules now handle Uzbek case endings attached to known names, including `iTVda`, in both scripts. Cross-target collisions remain unresolved. The three selected caption-supported promotions all reach “Review first.” This checks those inputs only: full-media labeling and a representative recall estimate remain pending. Public pages exposed selected recent tiles and captions rather than a complete 90-day history; no account window is marked complete by this pass.
 
 ## Remaining priorities
 

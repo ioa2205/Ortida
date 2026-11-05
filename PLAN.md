@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 2.0 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
+Version: 2.1 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -287,6 +287,8 @@ The owner authorized [ORT-019](TRACKER.md#ort-019) on 2026-11-05 and reported pr
 [ORT-024](TRACKER.md#ort-024) tracks a local pilot across the creator directory. The local worklist and source review ledger record account-level query windows and gaps. Direct post review includes creator-linked advertising accounts when the profiles establish attribution. The pilot will compare direct post evidence with public advertiser and agency credits, then measure evidence yield and review cost before expanding paid analysis. [Cohort coverage](docs/product-review.md#cohort-coverage)
 
 The first pass now records a partial check for all 26 Instagram profiles. Original hyperlinks remain authoritative for handle attribution, including suffixes omitted from display labels. The local cue queue accepts bio roles, co-author credits and linked accounts, and supports creator and priority filters. Partial checks keep the missing history on the worklist. [ORT-024 second pass](docs/product-review.md#directory-review-and-identity-correction)
+
+The next pass links all 34 preview profiles to sourced observations and gives caption-only visual posts their own media review worklist. Reviews record the scope reached. Broader recall measurement requires a sample of independently labeled post media, including posts the text rules did not flag. [Caption and media coverage](docs/product-review.md#caption-and-media-coverage)
 
 Deliver interviews, permission/retention matrix, legal decision, editorial handbook, synthetic prototype, and a 50-candidate source pilot. At least 30 pilot candidates must be legally usable and independently reviewable across at least two source classes, with recorded rejection reasons and review time. The final go/no-go records achievable cohort size, launch content budget, named staffing, and sustainable cost. If access is insufficient, narrow the sample or keep the service private.
 

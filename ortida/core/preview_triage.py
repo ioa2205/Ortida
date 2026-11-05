@@ -18,8 +18,9 @@ SIGNALS = {
     "promo_code": r"\b(?:promo[\s-]*kod\w*|promo[\s-]*code\w*|promotional code|промокод\w*)\b",
     "offer": r"\b(?:chegirma\w*|чегирма\w*|discount\w*|скидк\w*|cashback|к[еэ]шб[еэ]к)\b",
     "action": r"\b(?:buyurtma bering|буюртма беринг|ro'yxatdan o't\w*|рўйхатдан ўт\w*|"
-              r"havola orqali|yuklab oling\w*|kanaliga kir(?:ing|ila)|xarid qiling|харид қилинг|"
-              r"ishtirok et\w*|иштирок эт\w*|ссылка в профиле|по ссылке|"
+              r"havola orqali|yuklab ol(?:ing\w*)?|kanaliga kir(?:ing|ila)|xarid qiling|харид қилинг|"
+              r"ishtirok et\w*|иштирок эт\w*|tomosha qiling|томоша қилинг|ko'rishi mum(?:kin|kun)|"
+              r"кўриши мумкин|ссылка в профиле|по ссылке|"
               r"закаж\w*|скачайте|shop now|link in bio|use (?:my|the) code)\b",
     "campaign_credit": r"\b(?:ambassador\w*|амбассадор\w*|brend elchisi|бренд элчиси|"
                        r"campaign partner|партн[её]р кампании|integration with|интеграция с)\b",
@@ -28,6 +29,7 @@ SIGNALS = {
 }
 RULES = {kind: re.compile(pattern, re.IGNORECASE) for kind, pattern in SIGNALS.items()}
 AMBIGUOUS_NAMES = {"click", "frame", "honor", "visa"}
+UZBEK_CASE_SUFFIXES = ("da", "dan", "ga", "dagi", "ning", "ni", "да", "дан", "га", "даги", "нинг", "ни")
 CONTACTS = re.compile(
     r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d(?:[ ()-]*\d){8,}|\bhttps?://\S+",
     re.IGNORECASE,
@@ -109,7 +111,11 @@ def target_patterns(names, aliases):
         for alias in (name, *aliases.get(slug, ())):
             key = normalize(alias)
             if len(key) >= 3 and key not in AMBIGUOUS_NAMES:
-                by_name.setdefault(key, set()).add(slug)
+                variants = {key}
+                if key[-1].isalpha():
+                    variants.update(key + suffix for suffix in UZBEK_CASE_SUFFIXES)
+                for variant in variants:
+                    by_name.setdefault(variant, set()).add(slug)
     return [
         (re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)"), next(iter(slugs)))
         for key, slugs in by_name.items() if len(slugs) == 1

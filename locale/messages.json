@@ -302,5 +302,13 @@
   "Procurement stage": ["Xarid bosqichi", "Стадия закупки"],
   "Supporting evidence": ["Tasdiqlovchi dalil", "Подтверждающее свидетельство"],
   "Contradicting evidence": ["Zid dalil", "Противоречащее свидетельство"],
-  "Context": ["Kontekst", "Контекст"]
+  "Context": ["Kontekst", "Контекст"],
+  "Media review": ["Media tekshiruvi", "Проверка медиа"],
+  "Media review not recorded": ["Media tekshiruvi qayd etilmagan", "Проверка медиа не зафиксирована"],
+  "Media not reviewed": ["Media tekshirilmagan", "Медиа не просмотрены"],
+  "Media partly reviewed": ["Media qisman tekshirilgan", "Медиа просмотрены частично"],
+  "Media review recorded": ["Media tekshiruvi qayd etilgan", "Проверка медиа зафиксирована"],
+  "Text source": ["Matnli manba", "Текстовый источник"],
+  "Media review needed": ["Media tekshiruvi kerak", "Нужна проверка медиа"],
+  "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied.": ["Izohni tekshirish rasm va videoni tekshirish hisoblanmaydi. Qayd etilgan media tekshiruvi faqat taqdim etilgan material va ko‘lamga tegishli.", "Проверка подписи не означает просмотр изображений и видео. Зафиксированная проверка медиа относится только к представленному материалу и указанному объёму."]
 }

@@ -6,10 +6,12 @@ import os
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 from django.utils import timezone
 
 from ortida.core import preview_gemini as gemini
@@ -32,7 +34,41 @@ from ortida.core.preview_triage import (
 )
 
 MAX_MANIFEST_BYTES = 1_000_000
-POST_FIELDS = {"creator_id", "source_url", "source_date", "caption", "notes", "media", "origin", "permission_ref"}
+POST_FIELDS = {"creator_id", "source_url", "source_date", "caption", "notes", "media", "origin", "permission_ref",
+               "media_review", "media_review_note"}
+
+
+def media_review_state(post, url, inputs, media):
+    parsed = urlsplit(url)
+    visual = (parsed.hostname == "www.instagram.com" and parsed.path.startswith(("/reel/", "/p/", "/tv/"))) or (
+        parsed.hostname in {"www.youtube.com", "youtube.com", "youtu.be"}
+        and (parsed.path.startswith(("/watch", "/shorts/")) or parsed.hostname == "youtu.be")
+    )
+    channels = {unit.channel for unit in inputs}
+    if channels & {"on_screen", "speech"}:
+        state = "partial"
+    elif visual or media:
+        state = "pending"
+    elif channels and channels <= {"bio", "profile_link"}:
+        state = "none"
+    else:
+        state = "unknown"
+    explicit = post.get("media_review")
+    note = post.get("media_review_note", "")
+    if not isinstance(note, str) or len(note) > 280:
+        raise ValueError("Keep the media review scope note under 280 characters.")
+    note = clean_text(note)
+    if "media_review" in post:
+        if not isinstance(explicit, str) or explicit not in CreatorPreviewLead.MediaReview.values:
+            raise ValueError("Choose a supported media review state.")
+        if explicit == "none" and (visual or media or channels & {"on_screen", "speech"}):
+            raise ValueError("An image or video source cannot be marked text-only.")
+        if explicit in {"partial", "complete", "none"} and not note:
+            raise ValueError("Describe the material and scope actually reviewed.")
+        state = explicit
+    elif note:
+        raise ValueError("A media review note requires an explicit review state.")
+    return state, note
 
 
 def load_manifest(path, targets):
@@ -64,6 +100,8 @@ def load_post(post, directory):
         if not isinstance(source_date, str) or len(source_date) != 10:
             raise ValueError("Use YYYY-MM-DD or null for source_date.")
         source_date = date.fromisoformat(source_date)
+        if source_date.isoformat() != post["source_date"]:
+            raise ValueError("Use YYYY-MM-DD or null for source_date.")
         if source_date > timezone.localdate():
             raise ValueError("The source date cannot be in the future.")
     caption = post.get("caption", "")
@@ -93,7 +131,8 @@ def load_post(post, directory):
     media = load_media(post.get("media", []), directory)
     if not inputs and not media:
         raise ValueError("Supply caption text, source notes or cleared local media.")
-    return url, source_date, inputs, media, cleared
+    review_state, review_note = media_review_state(post, url, inputs, media)
+    return url, source_date, inputs, media, cleared, review_state, review_note
 
 
 class Command(BaseCommand):
@@ -125,7 +164,7 @@ class Command(BaseCommand):
         saved = attempted = reused = rejected = 0
         for number, post in enumerate(posts, start=1):
             try:
-                url, source_date, inputs, media, cleared = load_post(post, manifest.parent)
+                url, source_date, inputs, media, cleared, review_state, review_note = load_post(post, manifest.parent)
                 creator_id = post["creator_id"]
                 if creator_id not in creators:
                     raise ValueError("Import the referenced creator before analyzing their sources.")
@@ -161,10 +200,21 @@ class Command(BaseCommand):
             }, ensure_ascii=False).encode()).hexdigest()
             channels = {unit.channel for unit in inputs}
             channels.update("video" if asset.duration else "image" for asset in media)
-            CreatorPreviewLead.objects.update_or_create(creator_id=creator_id, source_url=url, defaults={
+            defaults = {
                 "source_date": source_date, "input_hash": input_hash, "channels": sorted(channels),
                 "cues": cues, "priority": priority_for(cues), "inference": inference, "checked_at": timezone.now(),
-            })
+                "media_review": review_state, "media_review_note": review_note,
+            }
+            with transaction.atomic():
+                lead, created = CreatorPreviewLead.objects.select_for_update().get_or_create(
+                    creator_id=creator_id, source_url=url, defaults=defaults,
+                )
+                if not created:
+                    if lead.input_hash == input_hash and "media_review" not in post:
+                        defaults["media_review"], defaults["media_review_note"] = lead.media_review, lead.media_review_note
+                    for field, value in defaults.items():
+                        setattr(lead, field, value)
+                    lead.save(update_fields=list(defaults))
             saved += 1
 
         self.stdout.write(f"Saved {saved} lead(s). Gemini attempts: {attempted}. Cached results reused: {reused}.")

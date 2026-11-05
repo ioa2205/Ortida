@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
+msgid "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied."
+msgstr "Izohni tekshirish rasm va videoni tekshirish hisoblanmaydi. Qayd etilgan media tekshiruvi faqat taqdim etilgan material va ko‘lamga tegishli."
+
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
 
@@ -428,6 +431,24 @@ msgstr "Media"
 msgid "Media needs inspection"
 msgstr "Media tekshirilishi kerak"
 
+msgid "Media not reviewed"
+msgstr "Media tekshirilmagan"
+
+msgid "Media partly reviewed"
+msgstr "Media qisman tekshirilgan"
+
+msgid "Media review"
+msgstr "Media tekshiruvi"
+
+msgid "Media review needed"
+msgstr "Media tekshiruvi kerak"
+
+msgid "Media review not recorded"
+msgstr "Media tekshiruvi qayd etilmagan"
+
+msgid "Media review recorded"
+msgstr "Media tekshiruvi qayd etilgan"
+
 msgid "Meta branded content search"
 msgstr "Meta hamkorlik qidiruvi"
 
@@ -760,6 +781,9 @@ msgstr "Telegram kanali"
 
 msgid "Text rules"
 msgstr "Matn qoidalari"
+
+msgid "Text source"
+msgstr "Matnli manba"
 
 msgid "The amount is not established."
 msgstr "Summa tasdiqlanmagan."

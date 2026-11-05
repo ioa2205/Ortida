@@ -123,6 +123,84 @@ def test_handle_prefixed_instagram_reel_and_uzbek_app_promotion():
     caption = "Sample App billing tizimida yangi xizmatlar. Hoziroq Play market yoki Appstore dan yuklab oling!"
     cues = local_cues([TextInput("caption", "", caption)], patterns)
     assert any(cue["kind"] == "action" and cue["targets"] == ["sample-app"] for cue in cues)
+    direct = local_cues([TextInput("caption", "", "Sample App o'yinini yuklab ol va boshlang!")], patterns)
+    assert any(cue["kind"] == "action" and cue["targets"] == ["sample-app"] for cue in direct)
+    screening = local_cues([TextInput("caption", "", "Sample App: endi hamma kinoni ko'rishi mumkun!")], patterns)
+    assert priority_for(screening) == "review_first"
+    assert any(cue["kind"] == "action" and cue["targets"] == ["sample-app"] for cue in screening)
+
+
+def test_uzbek_brand_case_endings_work_in_both_scripts_and_collisions_stay_unresolved():
+    patterns = target_patterns({"lamp": "Sample Lamp", "kino": "Намуна", "click": "Click"}, {})
+    for caption, target in [("Sample Lampdan xarid qiling", "lamp"), ("Намунада томоша қилинг", "kino")]:
+        cues = local_cues([TextInput("caption", "", caption)], patterns)
+        assert priority_for(cues) == "review_first"
+        assert any(cue["kind"] == "action" and cue["targets"] == [target] for cue in cues)
+    assert not local_cues([TextInput("caption", "", "Clickda yangi xabar bor")], patterns)
+    ambiguous = target_patterns({"one": "Fixture", "other": "Fixtureda"}, {})
+    assert not local_cues([TextInput("caption", "", "Fixtureda xarid qiling")], ambiguous)[0]["targets"]
+
+
+def test_caption_without_cues_still_enters_the_media_review_worklist(client, tmp_path, preview_source):
+    post = {**preview_source, "caption": "A new clip."}
+    call_command("analyze_creator_posts", manifest(tmp_path, post), stdout=StringIO())
+    lead = CreatorPreviewLead.objects.get()
+    assert lead.priority == "no_signal" and lead.media_review == "pending"
+    response = client.get("/en/coverage/leads", {"creator": lead.creator_id, "media": "needed"})
+    assert list(response.context["page"]) == [lead]
+    assert b"Media not reviewed" in response.content
+    assert b'name="media"' in response.content
+    assert client.get("/en/coverage/leads", {"media": "paid"}).status_code == 400
+    assert not CreatorPreviewConnection.objects.exists() and not CreatorPreviewInference.objects.exists()
+
+
+def test_scoped_media_review_survives_same_input_and_resets_for_changed_material(client, tmp_path, preview_source):
+    post = {**preview_source, "caption": "Fictional clip with no named commercial cue."}
+    reviewed = {**post, "media_review": "complete", "media_review_note": "Watched the full fictional ten-second clip and checked its audio."}
+    call_command("analyze_creator_posts", manifest(tmp_path, reviewed), stdout=StringIO())
+    call_command("analyze_creator_posts", manifest(tmp_path, post), stdout=StringIO())
+    lead = CreatorPreviewLead.objects.get()
+    assert lead.media_review == "complete" and "ten-second" in lead.media_review_note
+    assert not client.get("/en/coverage/leads", {"media": "needed"}).context["page"]
+    assert list(client.get("/en/coverage/leads", {"media": "complete"}).context["page"]) == [lead]
+    call_command("analyze_creator_posts", manifest(tmp_path, {**post, "caption": "Changed supplied material"}), stdout=StringIO())
+    lead.refresh_from_db()
+    assert lead.media_review == "pending" and lead.media_review_note == ""
+    assert not CreatorPreviewInference.objects.exists()
+
+
+@pytest.mark.parametrize("review", [
+    {"media_review": "complete"}, {"media_review": "partial"},
+    {"media_review": "none", "media_review_note": "Pretend this Reel is text-only"},
+    {"media_review": "automatically_verified"}, {"media_review_note": "Missing review state"},
+    {"media_review": None},
+])
+def test_media_review_cannot_silently_claim_an_unscoped_completion(tmp_path, preview_source, review):
+    post = {**preview_source, "caption": "A fictional public caption", **review}
+    with pytest.raises(CommandError, match="Rejected"):
+        call_command("analyze_creator_posts", manifest(tmp_path, post), stdout=StringIO(), stderr=StringIO())
+    assert not CreatorPreviewLead.objects.exists()
+
+
+def test_observed_image_tag_is_partial_media_review_without_an_ad_claim(tmp_path, preview_source):
+    post = {**preview_source, "source_url": "https://www.instagram.com/p/IMAGE_ONLY/", "caption": "A portrait.",
+            "notes": [{"channel": "on_screen", "locator": "Photo 1 tag overlay", "text": "@fixture_shop"}]}
+    call_command("analyze_creator_posts", manifest(tmp_path, post), stdout=StringIO())
+    lead = CreatorPreviewLead.objects.get()
+    assert lead.media_review == "partial" and lead.priority == "possible"
+    assert {cue["kind"] for cue in lead.cues} == {"account_mention"}
+    assert not CreatorPreviewConnection.objects.exists()
+
+
+def test_supplied_media_without_observations_stays_pending(tmp_path, preview_source):
+    # The local reader only needs the file signature when no model is requested.
+    (tmp_path / "fixture.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+    post = {**preview_source, "source_url": "https://example.org/source", "origin": "creator_original",
+            "permission_ref": "fixture-authority", "media": [{"file": "fixture.png"}]}
+    call_command("analyze_creator_posts", manifest(tmp_path, post), stdout=StringIO())
+    lead = CreatorPreviewLead.objects.get()
+    assert lead.channels == ["image"]
+    assert lead.media_review == "pending" and not lead.media_review_note
 
 
 def test_model_requires_cleared_input_and_reuses_response_across_sources(tmp_path, preview_source, monkeypatch):

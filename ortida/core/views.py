@@ -24,6 +24,7 @@ from .i18n import (
     LEAD_CHANNELS,
     LEAD_CUES,
     LEAD_PRIORITY,
+    MEDIA_REVIEW_FILTERS,
     PREDICATE_LABELS,
     PREVIEW_KINDS,
     PREVIEW_RELATIONS,
@@ -295,8 +296,10 @@ def creator_content_leads(request, locale):
     set_locale(request, locale)
     creator_id = request.GET.get("creator", "")
     priority = request.GET.get("priority", "")
+    media_review = request.GET.get("media", "")
     profiles = CreatorPreviewProfile.objects.all()
-    if (creator_id and not profiles.filter(pk=creator_id).exists()) or (priority and priority not in LEAD_PRIORITY):
+    if ((creator_id and not profiles.filter(pk=creator_id).exists()) or (priority and priority not in LEAD_PRIORITY)
+            or (media_review and media_review not in MEDIA_REVIEW_FILTERS)):
         return render(request, "error.html", {"errors": {LABELS["filters"]: [LABELS["error"]]},
                                               "creator_page": True,
                                               "recovery_url": reverse("creator_content_leads", kwargs={"locale": locale})},
@@ -309,6 +312,10 @@ def creator_content_leads(request, locale):
         queue = queue.filter(creator_id=creator_id)
     if priority:
         queue = queue.filter(priority=priority)
+    if media_review == "needed":
+        queue = queue.filter(media_review__in=["unknown", "pending", "partial"])
+    elif media_review:
+        queue = queue.filter(media_review=media_review)
     page = Paginator(queue, 25).get_page(request.GET.get("page"))
     slugs = {slug for lead in page for cue in lead.cues for slug in cue["targets"]}
     targets = CreatorPreviewTarget.objects.in_bulk(slugs)
@@ -321,6 +328,7 @@ def creator_content_leads(request, locale):
             cue["matched_targets"] = [targets[slug] for slug in cue["targets"] if slug in targets]
     return render(request, "creator_content_leads.html", {"creator_page": True, "page": page,
         "profiles": profiles, "selected_creator": creator_id, "selected_priority": priority,
+        "selected_media": media_review, "media_filters": MEDIA_REVIEW_FILTERS.items(),
         "priorities": LEAD_PRIORITY.items()})
 
 

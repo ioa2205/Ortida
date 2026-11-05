@@ -235,6 +235,13 @@ class CreatorPreviewInference(models.Model):
 class CreatorPreviewLead(models.Model):
     """Private preview research, separate from sourced map observations."""
 
+    class MediaReview(models.TextChoices):
+        UNKNOWN = "unknown", _("Media review not recorded")
+        PENDING = "pending", _("Media not reviewed")
+        PARTIAL = "partial", _("Media partly reviewed")
+        COMPLETE = "complete", _("Media review recorded")
+        NOT_APPLICABLE = "none", _("Text source")
+
     creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="leads")
     source_url = models.URLField(max_length=500)
     source_date = models.DateField(null=True, blank=True)
@@ -243,6 +250,8 @@ class CreatorPreviewLead(models.Model):
     cues = models.JSONField(default=list)
     priority = models.CharField(max_length=20)
     inference = models.ForeignKey(CreatorPreviewInference, on_delete=models.SET_NULL, null=True, blank=True)
+    media_review = models.CharField(max_length=12, choices=MediaReview.choices, default=MediaReview.UNKNOWN)
+    media_review_note = models.CharField(max_length=280, blank=True)
     checked_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

@@ -2,6 +2,9 @@
 msgid ""
 msgstr "Project-Id-Version: Ortida 0.1\nLanguage: ru\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
+msgid "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied."
+msgstr "Проверка подписи не означает просмотр изображений и видео. Зафиксированная проверка медиа относится только к представленному материалу и указанному объёму."
+
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Связь — повод для исследования. Проверка начинается с источника."
 
@@ -428,6 +431,24 @@ msgstr "Медиа"
 msgid "Media needs inspection"
 msgstr "Медиа требует просмотра"
 
+msgid "Media not reviewed"
+msgstr "Медиа не просмотрены"
+
+msgid "Media partly reviewed"
+msgstr "Медиа просмотрены частично"
+
+msgid "Media review"
+msgstr "Проверка медиа"
+
+msgid "Media review needed"
+msgstr "Нужна проверка медиа"
+
+msgid "Media review not recorded"
+msgstr "Проверка медиа не зафиксирована"
+
+msgid "Media review recorded"
+msgstr "Проверка медиа зафиксирована"
+
 msgid "Meta branded content search"
 msgstr "Поиск партнёрств Meta"
 
@@ -760,6 +781,9 @@ msgstr "Канал Telegram"
 
 msgid "Text rules"
 msgstr "Правила анализа текста"
+
+msgid "Text source"
+msgstr "Текстовый источник"
 
 msgid "The amount is not established."
 msgstr "Сумма не установлена."

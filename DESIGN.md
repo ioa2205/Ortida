@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 2.0 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
+Version: 2.1 · Date: 2026-11-06 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -53,6 +53,10 @@ ORT-023 adds a loopback-only `/{locale}/coverage/leads` view. A `CreatorPreviewL
 ORT-024 adds `CreatorPreviewSourceReview` and the loopback-only `/{locale}/coverage/accounts` roster. A review records an exact surface and URL, query dates, actual check date, outcome and observed count when available. Profile attribution and source availability retain their own dates. The creator's primary account, a linked advertising account and the Meta disclosure library can each have distinct review windows. A limited source stores a gap with an unknown count. A successful empty query stores zero. The worklist and imports operate on local metadata, and a covered query supplies no automatic map assertion. A record retains the original Reel link. The importer compares the same Reel's short and account-prefixed links as one source.
 
 Source-note channels also distinguish profile bios, post co-authors and linked accounts. The rules retain literal account mentions and stated founder or management roles even when the referenced target is new. These cues remain in the local review queue. Creator and priority filters persist through pagination and language changes, and each profile links to its own cues. The worklist includes incomplete backfills immediately and exposes a `backfill_needed` flag alongside the next check date.
+
+Each lead also has a separate `media_review=unknown|pending|partial|complete|none` and a bounded scope note. Caption analysis of a known visual post leaves its media pending, including when the rules find no cue. Supplied media alone also stays pending. Notes from observed frames or speech establish partial review. Explicit partial, complete and text-only decisions require a scope note. Known visual posts cannot become text-only. Model output leaves the review state unchanged. Reimporting identical material preserves a recorded review. Changed input resets it unless a new scoped decision accompanies it. Migration `0015` classifies existing inputs conservatively. The queue combines media, creator and cue priority filters and retains them through navigation. The review state describes the supplied material and the recorded scope.
+
+Candidate matching recognizes common Uzbek case endings attached to known names in Latin and Cyrillic, such as `iTVda`. Expanded forms shared by different targets remain ambiguous, and common ambiguous words retain their exclusions. Post co-author lists and image tags can yield review cues independently of captions. Co-publication and promotion use distinct relationship types. Image tags enter the review queue as cues. Source dates come from the post's publication footer, and conflicting thumbnail dates are recorded in the locator.
 
 ### 2.2 Navigation
 

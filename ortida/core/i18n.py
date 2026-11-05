@@ -76,6 +76,8 @@ LABELS = {
     "content_leads_intro": _("Review commercial cues from captions, source notes, images and clips before adding a connection."),
     "lead_priority": _("Review first"),
     "lead_priority_filter": _("Review priority"),
+    "lead_media_review": _("Media review"),
+    "lead_media_note": _("A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied."),
     "lead_possible": _("Possible cue"),
     "lead_no_signal": _("No cue in supplied material"),
     "lead_rules": _("Text rules"),
@@ -169,6 +171,8 @@ LEAD_CUES = {
 LEAD_PRIORITY = {
     "review_first": LABELS["lead_priority"], "possible": LABELS["lead_possible"], "no_signal": LABELS["lead_no_signal"],
 }
+MEDIA_REVIEW_FILTERS = {"needed": _("Media review needed"), "complete": _("Media review recorded"),
+                        "none": _("Text source")}
 
 PREVIEW_KINDS = {"creator": _("Creator"), "brand": LABELS["brand"], "media": _("Media"),
                  "organization": LABELS["organization"], "event": _("Event"), "agency": _("Agency")}
