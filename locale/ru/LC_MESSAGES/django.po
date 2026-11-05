@@ -65,14 +65,26 @@ msgstr "К карте"
 msgid "Brand"
 msgstr "Бренд"
 
+msgid "Brand mention"
+msgstr "Упоминание бренда"
+
 msgid "Brands & organizations"
 msgstr "Бренды и организации"
 
 msgid "Browse all records"
 msgstr "Все записи"
 
+msgid "Call to action"
+msgstr "Призыв к действию"
+
 msgid "Campaign"
 msgstr "Кампания"
+
+msgid "Campaign credit"
+msgstr "Участие в кампании"
+
+msgid "Caption"
+msgstr "Подпись к публикации"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
@@ -121,6 +133,9 @@ msgstr "Связанные субъекты"
 
 msgid "Connections"
 msgstr "Связи"
+
+msgid "Content leads"
+msgstr "Находки в контенте"
 
 msgid "Coverage"
 msgstr "Охват"
@@ -172,6 +187,9 @@ msgstr "Даты и проверки источников"
 
 msgid "Direct observation"
 msgstr "Прямое наблюдение"
+
+msgid "Disclosure"
+msgstr "Маркировка рекламы"
 
 msgid "Disclosure in the source"
 msgstr "Раскрытие в источнике"
@@ -284,6 +302,9 @@ msgstr "Изучайте подтверждённую источниками п�
 msgid "From"
 msgstr "С"
 
+msgid "Gemini suggestion"
+msgstr "Подсказка Gemini"
+
 msgid "Highlight a type"
 msgstr "Выделить тип"
 
@@ -292,6 +313,9 @@ msgstr "Предложение относится к дате публикаци
 
 msgid "Identity / account"
 msgstr "Личность / аккаунт"
+
+msgid "Image"
+msgstr "Изображение"
 
 msgid "Include undated records"
 msgstr "Включить записи без даты"
@@ -332,8 +356,14 @@ msgstr "Карта"
 msgid "Media"
 msgstr "Медиа"
 
+msgid "Media needs inspection"
+msgstr "Медиа требует просмотра"
+
 msgid "Methodology"
 msgstr "Методология"
+
+msgid "Model check needs attention"
+msgstr "Проверка моделью требует внимания"
 
 msgid "Name or @handle"
 msgstr "Имя или @аккаунт"
@@ -362,6 +392,9 @@ msgstr "Более широкая связь за пределами докум�
 msgid "No creators match these filters."
 msgstr "По этим фильтрам авторы не найдены."
 
+msgid "No cue in supplied material"
+msgstr "В предоставленном материале признаки не найдены"
+
 msgid "No explicit disclosure recorded"
 msgstr "Явное раскрытие не зафиксировано"
 
@@ -388,6 +421,9 @@ msgstr "Скрыть"
 
 msgid "Offer described in the source"
 msgstr "Предложение в источнике"
+
+msgid "On-screen text or visual"
+msgstr "Текст или изображение на экране"
 
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
@@ -440,6 +476,15 @@ msgstr "Платформа"
 msgid "Please check the filters"
 msgstr "Проверьте фильтры"
 
+msgid "Possible cue"
+msgstr "Возможный признак"
+
+msgid "Possible match"
+msgstr "Возможное совпадение"
+
+msgid "Previous page"
+msgstr "Предыдущая страница"
+
 msgid "Primary document"
 msgstr "Первичный документ"
 
@@ -449,6 +494,9 @@ msgstr "Первичная документация"
 msgid "Product"
 msgstr "Продукт"
 
+msgid "Product placement"
+msgstr "Появление продукта в кадре"
+
 msgid "Profile"
 msgstr "Профиль"
 
@@ -457,6 +505,9 @@ msgstr "Обзор профиля"
 
 msgid "Profile reference"
 msgstr "Источник профиля"
+
+msgid "Promo code"
+msgstr "Промокод"
 
 msgid "Promotion"
 msgstr "Промо"
@@ -469,6 +520,9 @@ msgstr "Публичные записи в этом локальном прос�
 
 msgid "Published in Ortida"
 msgstr "Опубликовано в Ortida"
+
+msgid "Publisher evidence"
+msgstr "Свидетельство издателя"
 
 msgid "Publisher listing"
 msgstr "Список издателя"
@@ -505,6 +559,12 @@ msgstr "Запросить исправление"
 
 msgid "Request received"
 msgstr "Запрос получен"
+
+msgid "Review commercial cues from captions, source notes, images and clips before adding a connection."
+msgstr "Перед добавлением связи проверьте коммерческие признаки в подписях, заметках, изображениях и видео."
+
+msgid "Review first"
+msgstr "Проверить в первую очередь"
 
 msgid "Revision history"
 msgstr "История изменений"
@@ -563,6 +623,9 @@ msgstr "Источники"
 msgid "Sources checked manually"
 msgstr "Источники с ручной проверкой"
 
+msgid "Spoken cue"
+msgstr "Признак в речи"
+
 msgid "Status"
 msgstr "Статус"
 
@@ -581,11 +644,17 @@ msgstr "Учебный пример. Эта личная квитанция до
 msgid "Target"
 msgstr "Объект"
 
+msgid "Text rules"
+msgstr "Правила анализа текста"
+
 msgid "The amount is not established."
 msgstr "Сумма не установлена."
 
 msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
 msgstr "Последняя автоматическая проверка не подтвердила доступность источника. Запись требует ручной проверки."
+
+msgid "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."
+msgstr "Доказательством служат источник и указанный момент. Проверьте аккаунт, коммерческий признак и вторую сторону перед записью связи."
 
 msgid "The source has changed since its baseline check. Review the original before relying on this record."
 msgstr "Источник изменился с момента исходной проверки. Проверьте оригинал, прежде чем использовать запись."
@@ -625,6 +694,9 @@ msgstr "Без даты"
 
 msgid "Uzbekistan’s creator network"
 msgstr "Сеть авторов Узбекистана"
+
+msgid "Video"
+msgstr "Видео"
 
 msgid "View evidence"
 msgstr "Открыть доказательство"

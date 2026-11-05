@@ -6,8 +6,9 @@ from django import forms
 from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
+from django.core.paginator import Paginator
 from django.db import DatabaseError
-from django.db.models import Count, F
+from django.db.models import Case, Count, F, Value, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -20,6 +21,9 @@ from .creator_map import filter_preview_records, map_context, preview_query, pre
 from .graph import graph_data
 from .i18n import (
     LABELS,
+    LEAD_CHANNELS,
+    LEAD_CUES,
+    LEAD_PRIORITY,
     PREDICATE_LABELS,
     PREVIEW_KINDS,
     PREVIEW_RELATIONS,
@@ -33,6 +37,7 @@ from .models import (
     CorrectionCase,
     CoverageWindow,
     CreatorPreviewCandidate,
+    CreatorPreviewLead,
     CreatorPreviewMonitor,
     CreatorPreviewProfile,
     CreatorPreviewTarget,
@@ -261,9 +266,33 @@ def coverage(request, locale):
             "creator_count": CreatorPreviewProfile.objects.count(), "target_count": CreatorPreviewTarget.objects.count(),
             "source_count": len(known), "monitors": monitors,
             "candidates": CreatorPreviewCandidate.objects.exclude(url__in=known).select_related("monitor__creator").order_by("-source_date"),
+            "content_lead_count": CreatorPreviewLead.objects.count(),
             "manual_records": [record for record in records if not record["monitor"]]})
     windows = CoverageWindow.objects.filter(entity_id__in=visible_entities(), is_synthetic=True).select_related("entity")
     return render(request, "coverage.html", {"windows": windows})
+
+
+@never_cache
+@require_GET
+def creator_content_leads(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    queue = CreatorPreviewLead.objects.select_related("creator", "inference").order_by(
+        Case(When(priority="review_first", then=Value(0)), When(priority="possible", then=Value(1)), default=Value(2)),
+        "-checked_at", "-pk",
+    )
+    page = Paginator(queue, 25).get_page(request.GET.get("page"))
+    slugs = {slug for lead in page for cue in lead.cues for slug in cue["targets"]}
+    targets = CreatorPreviewTarget.objects.in_bulk(slugs)
+    for lead in page:
+        lead.channel_labels = [LEAD_CHANNELS[channel] for channel in lead.channels]
+        lead.priority_label = LEAD_PRIORITY[lead.priority]
+        for cue in lead.cues:
+            cue["label"] = LEAD_CUES[cue["kind"]]
+            cue["channel_label"] = LEAD_CHANNELS[cue["channel"]]
+            cue["matched_targets"] = [targets[slug] for slug in cue["targets"] if slug in targets]
+    return render(request, "creator_content_leads.html", {"creator_page": True, "page": page})
 
 
 @require_GET

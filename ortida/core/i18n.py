@@ -66,6 +66,31 @@ LABELS = {
     "coverage_refresh": _("Source refresh"), "refresh_interval": _("Check interval"),
     "next_check": _("Next check due"), "last_check": _("Last attempt"), "last_success": _("Last successful check"),
     "hours": _("hours"), "refresh_sources": _("Configured sources"), "refresh_candidates": _("Discovery queue"),
+    "content_leads": _("Content leads"),
+    "content_leads_intro": _("Review commercial cues from captions, source notes, images and clips before adding a connection."),
+    "lead_priority": _("Review first"),
+    "lead_possible": _("Possible cue"),
+    "lead_no_signal": _("No cue in supplied material"),
+    "lead_rules": _("Text rules"),
+    "lead_model": _("Gemini suggestion"),
+    "lead_model_failed": _("Model check needs attention"),
+    "lead_model_pending": _("Media needs inspection"),
+    "lead_caption": _("Caption"),
+    "lead_disclosure": _("Disclosure"),
+    "lead_on_screen": _("On-screen text or visual"),
+    "lead_speech": _("Spoken cue"),
+    "lead_publisher": _("Publisher evidence"),
+    "lead_image": _("Image"),
+    "lead_video": _("Video"),
+    "lead_code": _("Promo code"),
+    "lead_action": _("Call to action"),
+    "lead_credit": _("Campaign credit"),
+    "lead_brand": _("Brand mention"),
+    "lead_placement": _("Product placement"),
+    "lead_target": _("Possible match"),
+    "lead_coverage_note": _("The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."),
+    "lead_previous": _("Previous page"),
+    "lead_next": _("Next page"),
     "candidates_note": _("Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."),
     "refresh_scope": _("Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps."),
     "refresh_running_note": _("Checks run while the local refresh worker is running. Due dates remain visible if it stops."),
@@ -116,6 +141,20 @@ LABELS = {
     "record": _("Record"), "scope": _("Scope"), "precision_note": _("Event dates and capture dates are separate."),
     "restricted": _("This record is currently unavailable"), "restricted_note": _("Current restrictions also apply to historical revisions and evidence."),
 }
+LEAD_CHANNELS = {
+    "caption": LABELS["lead_caption"], "disclosure": LABELS["lead_disclosure"],
+    "on_screen": LABELS["lead_on_screen"], "speech": LABELS["lead_speech"],
+    "publisher": LABELS["lead_publisher"], "image": LABELS["lead_image"], "video": LABELS["lead_video"],
+}
+LEAD_CUES = {
+    "disclosure": LABELS["lead_disclosure"], "promo_code": LABELS["lead_code"], "offer": LABELS["offer"],
+    "action": LABELS["lead_action"], "campaign_credit": LABELS["lead_credit"],
+    "brand_mention": LABELS["lead_brand"], "product_placement": LABELS["lead_placement"],
+}
+LEAD_PRIORITY = {
+    "review_first": LABELS["lead_priority"], "possible": LABELS["lead_possible"], "no_signal": LABELS["lead_no_signal"],
+}
+
 PREVIEW_KINDS = {"creator": _("Creator"), "brand": LABELS["brand"], "media": _("Media"),
                  "organization": LABELS["organization"], "event": _("Event"), "agency": _("Agency")}
 PREVIEW_RELATIONS = {

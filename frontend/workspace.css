@@ -121,6 +121,14 @@
 .monitor-meta dd { margin: 3px 0 0; font: 11px/1.5 var(--mono); }
 .candidate-list li { display: flex; flex-wrap: wrap; gap: 15px; padding: 12px 0; font: 12px/1.6 var(--mono); }
 .candidate-list time, .candidate-list span { color: var(--muted); }
+.content-lead { padding: 12px 0 18px; }
+.content-lead summary { cursor: pointer; padding-block: 8px; }
+.content-lead summary > span { font-size: 19px; padding-inline: 6px 12px; }
+.content-lead time { margin-inline-start: 12px; color: var(--muted); font: 11px var(--mono); }
+.lead-body { padding: 4px 0 6px 20px; }
+.lead-original { font: 12px var(--mono); color: var(--teal); }
+.lead-cue { padding-block: 12px; overflow-wrap: anywhere; }
+.lead-cue p { margin-bottom: 5px; }
 .site-footer { border: 0; padding-top: 26px; margin-inline: auto; width: min(1280px, calc(100% - 112px)); font-size: 12px; gap: 32px; }
 .site-footer p { margin-left: auto; max-width: 430px; }
 .footer-brand { color: var(--ink); }

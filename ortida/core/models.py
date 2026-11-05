@@ -221,6 +221,34 @@ class CreatorPreviewCheck(models.Model):
         ordering = ["-checked_at", "-pk"]
 
 
+class CreatorPreviewInference(models.Model):
+    """A single reserved model request for a versioned, byte-identical input."""
+
+    key = models.CharField(max_length=64, primary_key=True)
+    model = models.CharField(max_length=40)
+    status = models.CharField(max_length=20, default="attempted")
+    cues = models.JSONField(default=list)
+    attempted_at = models.DateTimeField(default=timezone.now)
+
+
+class CreatorPreviewLead(models.Model):
+    """Private preview research, separate from sourced map observations."""
+
+    creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="leads")
+    source_url = models.URLField(max_length=500)
+    source_date = models.DateField(null=True, blank=True)
+    input_hash = models.CharField(max_length=64)
+    channels = models.JSONField(default=list)
+    cues = models.JSONField(default=list)
+    priority = models.CharField(max_length=20)
+    inference = models.ForeignKey(CreatorPreviewInference, on_delete=models.SET_NULL, null=True, blank=True)
+    checked_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-checked_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["creator", "source_url"], name="preview_lead_source")]
+
+
 class Alias(SyntheticModel):
     entity = models.ForeignKey(Entity, related_name="aliases", on_delete=models.PROTECT)
     value = models.CharField(max_length=240)

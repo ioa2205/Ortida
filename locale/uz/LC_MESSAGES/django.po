@@ -65,14 +65,26 @@ msgstr "Xaritaga qaytish"
 msgid "Brand"
 msgstr "Brend"
 
+msgid "Brand mention"
+msgstr "Brend tilga olingan"
+
 msgid "Brands & organizations"
 msgstr "Brendlar va tashkilotlar"
 
 msgid "Browse all records"
 msgstr "Barcha yozuvlarni ko‘rish"
 
+msgid "Call to action"
+msgstr "Harakatga chaqiriq"
+
 msgid "Campaign"
 msgstr "Kampaniya"
+
+msgid "Campaign credit"
+msgstr "Kampaniyadagi ishtirok"
+
+msgid "Caption"
+msgstr "Post izohi"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi."
@@ -121,6 +133,9 @@ msgstr "Bog‘langan subyektlar"
 
 msgid "Connections"
 msgstr "Aloqalar"
+
+msgid "Content leads"
+msgstr "Kontent bo‘yicha izlar"
 
 msgid "Coverage"
 msgstr "Qamrov"
@@ -172,6 +187,9 @@ msgstr "Sanalar va manba tekshiruvlari"
 
 msgid "Direct observation"
 msgstr "Bevosita kuzatuv"
+
+msgid "Disclosure"
+msgstr "Reklama belgisi"
 
 msgid "Disclosure in the source"
 msgstr "Manbadagi oshkor qilish matni"
@@ -284,6 +302,9 @@ msgstr "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faol
 msgid "From"
 msgstr "Boshlanish"
 
+msgid "Gemini suggestion"
+msgstr "Gemini taklifi"
+
 msgid "Highlight a type"
 msgstr "Turni ajratish"
 
@@ -292,6 +313,9 @@ msgstr "Bu avvalgi taklif. Amal qilishi va shartlari o‘zgargan bo‘lishi mumk
 
 msgid "Identity / account"
 msgstr "Shaxs / akkaunt"
+
+msgid "Image"
+msgstr "Rasm"
 
 msgid "Include undated records"
 msgstr "Sanasi noma’lum yozuvlar ham"
@@ -332,8 +356,14 @@ msgstr "Xarita"
 msgid "Media"
 msgstr "Media"
 
+msgid "Media needs inspection"
+msgstr "Media tekshirilishi kerak"
+
 msgid "Methodology"
 msgstr "Metodologiya"
+
+msgid "Model check needs attention"
+msgstr "Model tekshiruvini ko‘rib chiqing"
 
 msgid "Name or @handle"
 msgstr "Ism yoki @foydalanuvchi"
@@ -362,6 +392,9 @@ msgstr "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan."
 msgid "No creators match these filters."
 msgstr "Bu filtrlarga mos blogerlar topilmadi."
 
+msgid "No cue in supplied material"
+msgstr "Taqdim etilgan materialda belgi topilmadi"
+
 msgid "No explicit disclosure recorded"
 msgstr "Aniq oshkor qilish matni qayd etilmagan"
 
@@ -388,6 +421,9 @@ msgstr "Yashirish"
 
 msgid "Offer described in the source"
 msgstr "Manbada tavsiflangan taklif"
+
+msgid "On-screen text or visual"
+msgstr "Ekrandagi matn yoki tasvir"
 
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi."
@@ -440,6 +476,15 @@ msgstr "Platforma"
 msgid "Please check the filters"
 msgstr "Filtrlarni tekshiring"
 
+msgid "Possible cue"
+msgstr "Ehtimoliy belgi"
+
+msgid "Possible match"
+msgstr "Ehtimoliy moslik"
+
+msgid "Previous page"
+msgstr "Oldingi sahifa"
+
 msgid "Primary document"
 msgstr "Birlamchi hujjat"
 
@@ -449,6 +494,9 @@ msgstr "Birlamchi hujjat"
 msgid "Product"
 msgstr "Mahsulot"
 
+msgid "Product placement"
+msgstr "Mahsulot tasviri"
+
 msgid "Profile"
 msgstr "Profil"
 
@@ -457,6 +505,9 @@ msgstr "Profil haqida"
 
 msgid "Profile reference"
 msgstr "Profil manbasi"
+
+msgid "Promo code"
+msgstr "Promokod"
 
 msgid "Promotion"
 msgstr "Targ‘ibot"
@@ -469,6 +520,9 @@ msgstr "Ushbu mahalliy ko‘rinishdagi ochiq qaydlar manbalar tadqiqotida tekshi
 
 msgid "Published in Ortida"
 msgstr "Ortida’da e’lon qilingan"
+
+msgid "Publisher evidence"
+msgstr "Noshir dalili"
 
 msgid "Publisher listing"
 msgstr "Noshir ro‘yxati"
@@ -505,6 +559,12 @@ msgstr "Tuzatish so‘rash"
 
 msgid "Request received"
 msgstr "So‘rov qabul qilindi"
+
+msgid "Review commercial cues from captions, source notes, images and clips before adding a connection."
+msgstr "Aloqa qo‘shishdan avval izohlar, manba qaydlari, rasmlar va videolardagi tijoriy belgilarni tekshiring."
+
+msgid "Review first"
+msgstr "Avval tekshiring"
 
 msgid "Revision history"
 msgstr "O‘zgarishlar tarixi"
@@ -563,6 +623,9 @@ msgstr "Manbalar"
 msgid "Sources checked manually"
 msgstr "Qo‘lda tekshiriladigan manbalar"
 
+msgid "Spoken cue"
+msgstr "Nutqdagi belgi"
+
 msgid "Status"
 msgstr "Holat"
 
@@ -581,11 +644,17 @@ msgstr "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer
 msgid "Target"
 msgstr "Obyekt"
 
+msgid "Text rules"
+msgstr "Matn qoidalari"
+
 msgid "The amount is not established."
 msgstr "Summa tasdiqlanmagan."
 
 msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
 msgstr "Oxirgi avtomatik tekshiruv manbani tasdiqlay olmadi. Qaydni qo‘lda tekshirish kerak."
+
+msgid "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."
+msgstr "Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avval akkaunt, tijoriy belgi va ikkinchi tomonni tasdiqlang."
 
 msgid "The source has changed since its baseline check. Review the original before relying on this record."
 msgstr "Manba dastlabki tekshiruvdan keyin o‘zgargan. Qaydga tayanishdan oldin asl manbani tekshiring."
@@ -625,6 +694,9 @@ msgstr "Sana noma’lum"
 
 msgid "Uzbekistan’s creator network"
 msgstr "O‘zbekiston blogerlari aloqalari"
+
+msgid "Video"
+msgstr "Video"
 
 msgid "View evidence"
 msgstr "Dalilni ko‘rish"

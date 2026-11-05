@@ -54,7 +54,7 @@ HTTP_PROBE = dedent("""
         assert get(path, "unknown.invalid")[0] == 400, "Unrecognized Host accepted"
         assert get("/en/explore", "ortida.invalid")[0] == 301, "Explorer allowed plain HTTP"
         for local_preview_path in ("/en/creators", "/en/map", "/en/connections/example", "/en/index",
-                                   "/en/connections", "/en/organizations/example"):
+                                   "/en/connections", "/en/organizations/example", "/en/coverage/leads"):
             assert get(local_preview_path, "ortida.invalid", https=True)[0] == 404, "Local preview exposed on Railway"
         status, headers, page = get(f"/ru/explore?q={query_marker}", "ortida.invalid", https=True)
         assert status == 200 and b'<html lang="ru"' in page, status

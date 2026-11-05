@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.6 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, a local creator network and a fictional application slice.
+Version: 1.7 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -47,6 +47,8 @@ The [local creator preview](README.md#local-creator-preview) opens on `/{locale}
 ORT-021 adds `/{locale}/index` for creators and organizations, `/{locale}/organizations/{slug}` for target profiles, and `/{locale}/connections` for the evidence ledger. The earlier creator-only URLs continue to work. Every preview page uses the shared dark header, typography, type colors and flat rows. Coverage and methodology render the actual local collection context. Labels are localized; English source summaries carry their language attribute.
 
 ORT-022 adds local `CreatorPreviewMonitor`, `CreatorPreviewCandidate` and `CreatorPreviewCheck` records. Monitors hold an explicit URL/attribution, interval, lease, last attempt/success, next due date and baseline/latest hashes. Checks preserve actual attempt metadata. Candidates keep minimal source identifiers and matched commercial signals, with no automatic graph mutation. Source rechecking and evidence-content review have separate dates. Public host allowlists, DNS pinning, TLS validation, bounds and redirect refusal apply before parsing. The first baseline is retained across changes and failed checks. The local schedule is 24 hours for configured feeds and 72 hours for supported posts/PDFs, with bounded retry backoff. Current feed parsing separates quoted replies and forwards, and ignores view counters. Unsupported pages and embedded video descriptions use manual review. Production adapters continue through ORT-103/108.
+
+ORT-023 adds a loopback-only `/{locale}/coverage/leads` view. A `CreatorPreviewLead` keeps a creator, normalized source URL, date when supplied, input fingerprint and cues with channel and locator. Rules surface disclosures, codes, offers, calls to action, named campaign roles and known brand mentions. `CreatorPreviewInference` reserves a request by model and payload hash so concurrent runs share the same attempt. The optional Gemini pass takes bounded text, image or short video inputs from a permission-scoped operator manifest. Text findings must point to supplied text, and media findings must point to a supplied asset and in-range time. Reviewers can see which pass produced each cue. Source media and full captions stay outside the database. The queue has no write path to preview or canonical relationships.
 
 ### 2.2 Navigation
 

@@ -58,6 +58,21 @@ The worker checks due jobs each minute and recovers expired five-minute leases. 
 
 The [coverage page](http://127.0.0.1:8000/en/coverage) shows source state, next due dates and discovery candidates. Automatic availability checks and manual content review have different dates. Websites, video descriptions and unsupported evidence stay on manual review. The [product review](docs/product-review.md) records known coverage and release gaps.
 
+### Local commercial content review
+
+Collect the original post link, caption or short notes from a named source. Record where each cue appears, such as a timestamp, a disclosure label or a campaign-deck page. The manifest uses `schema_version: 1` and a `posts` array with `creator_id`, `source_url`, optional `source_date`, `caption` and `notes`. A note has `channel` (`disclosure`, `on_screen`, `speech` or `publisher`), `locator` and `text`. The optional `aliases` object maps existing target slugs to literal names. Put input manifests in ignored `artifacts/`.
+
+```powershell
+$env:ORTIDA_CREATOR_PREVIEW = '1'
+uv run --frozen --env-file .env python manage.py analyze_creator_posts artifacts/creator-preview/review.json
+```
+
+The default pass uses deterministic rules and known names. It puts source-linked cues in [Content review](http://127.0.0.1:8000/en/coverage/leads). A mention or visible product is a lead. Verify the exact relationship and its evidence before importing a map record.
+
+For creator-supplied originals cleared for this use, set `origin` to `creator_original` and supply a `permission_ref` in the manifest. Keep the permission reference with the operator's source materials. Media entries use `file` and optional `offset_seconds` relative to the original video. Supply up to four local JPEGs, PNGs or MP4 clips, at most 8 MB and 45 total video seconds per post. FFprobe checks video inputs. The command reads files alongside the manifest and makes no media downloads.
+
+Put `GEMINI_API_KEY` in the same ignored `.env` as the other local credentials. Set `ORTIDA_GEMINI_PAID=1` for an enabled billing project before sending cleared originals. Add `--gemini --max-calls 1` to the command to allow one new Gemini 3.1 Flash-Lite request. The command skips clear text matches, caches exact requests, reserves each request before sending it and stops new calls after a provider error. Check model timestamps against the original. Keep the key out of hosted web settings for this preview. [Gemini model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite), [Gemini terms](https://ai.google.dev/gemini-api/terms)
+
 ## Verification
 
 ```powershell

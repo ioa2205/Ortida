@@ -1,0 +1,157 @@
+"""Conservative, explainable commercial signals from supplied public-source material."""
+
+import ipaddress
+import re
+import unicodedata
+from dataclasses import dataclass
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+from django.core.validators import URLValidator
+
+CHANNELS = ("caption", "disclosure", "on_screen", "speech", "publisher")
+MAX_EXCERPT_LENGTH = 160
+SIGNALS = {
+    "disclosure": r"(?<!\w)(?:#(?:ad|sponsored|reklama|реклама)|paid partnership|"
+                  r"оплачиваемое партн[её]рство|pullik hamkorlik|reklama huquqi asosida|"
+                  r"реклама ҳуқуқи асосида)(?!\w)",
+    "promo_code": r"\b(?:promo[\s-]*kod\w*|promo[\s-]*code\w*|promotional code|промокод\w*)\b",
+    "offer": r"\b(?:chegirma\w*|чегирма\w*|discount\w*|скидк\w*|cashback|к[еэ]шб[еэ]к)\b",
+    "action": r"\b(?:buyurtma bering|буюртма беринг|ro'yxatdan o't\w*|рўйхатдан ўт\w*|"
+              r"havola orqali|ссылка в профиле|по ссылке|закаж\w*|shop now|link in bio|use (?:my|the) code)\b",
+    "campaign_credit": r"\b(?:ambassador\w*|амбассадор\w*|brend elchisi|бренд элчиси|"
+                       r"campaign partner|партн[её]р кампании|integration with|интеграция с)\b",
+}
+RULES = {kind: re.compile(pattern, re.IGNORECASE) for kind, pattern in SIGNALS.items()}
+AMBIGUOUS_NAMES = {"click", "frame", "honor", "visa"}
+CONTACTS = re.compile(
+    r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d(?:[ ()-]*\d){8,}|\bhttps?://\S+",
+    re.IGNORECASE,
+)
+APOSTROPHES = str.maketrans("‘’ʻʼ\u0060´", "''''''")
+
+
+@dataclass(frozen=True)
+class TextInput:
+    channel: str
+    locator: str
+    text: str
+
+
+def normalize(text):
+    return " ".join(unicodedata.normalize("NFKC", text).translate(APOSTROPHES).casefold().split())
+
+
+def excerpt(text):
+    return clean_text(text)[:MAX_EXCERPT_LENGTH].strip()
+
+
+def clean_text(text):
+    return CONTACTS.sub("…", " ".join(text.split()))
+
+
+def canonical_post_url(url):
+    if not isinstance(url, str) or len(url) > 500 or "\\" in url or any(c.isspace() for c in url):
+        raise ValueError("Use a public HTTPS source URL.")
+    URLValidator(schemes=["https"])(url)
+    parts = urlsplit(url)
+    host = parts.hostname
+    if not host or "." not in host or parts.port not in {None, 443} or parts.username is not None:
+        raise ValueError("Use a public HTTPS source URL without credentials or a custom port.")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        address = None
+    if (address and not address.is_global) or host.endswith((".local", ".internal", ".localhost")):
+        raise ValueError("Use a public source hostname.")
+
+    if host in {"instagram.com", "www.instagram.com"}:
+        post = re.fullmatch(r"/(p|reel|reels|tv)/([A-Za-z0-9_-]{4,32})/?", parts.path)
+        if not post:
+            raise ValueError("Use an Instagram post or Reel permalink.")
+        route = "reel" if post[1] in {"reel", "reels"} else post[1]
+        return f"https://www.instagram.com/{route}/{post[2]}/"
+    if host == "t.me":
+        post = re.fullmatch(r"/(?:s/)?([A-Za-z0-9_]+)/([1-9]\d*)/?", parts.path)
+        if not post:
+            raise ValueError("Use a Telegram post permalink.")
+        return f"https://t.me/s/{post[1].lower()}/{post[2]}"
+
+    pairs = parse_qsl(parts.query, keep_blank_values=True)
+    if any(re.search(r"(token|signature|password|credential|^key$|^x-amz-)", key, re.I) for key, _ in pairs):
+        raise ValueError("Use a public permalink without access tokens or signatures.")
+    query = [(key, value) for key, value in pairs
+             if not key.lower().startswith("utm_") and key.lower() not in {"fbclid", "gclid", "si"}]
+    return urlunsplit(("https", host, parts.path or "/", urlencode(query), parts.fragment))
+
+
+def target_patterns(names, aliases):
+    by_name = {}
+    for slug, name in names.items():
+        for alias in (name, *aliases.get(slug, ())):
+            key = normalize(alias)
+            if len(key) >= 3 and key not in AMBIGUOUS_NAMES:
+                by_name.setdefault(key, set()).add(slug)
+    return [
+        (re.compile(r"(?<!\w)" + re.escape(key) + r"(?!\w)"), next(iter(slugs)))
+        for key, slugs in by_name.items() if len(slugs) == 1
+    ]
+
+
+def target_spans(text, patterns):
+    matches = [(match.start(), match.end(), slug) for pattern, slug in patterns for match in pattern.finditer(text)]
+    selected = []
+    for start, end, slug in sorted(matches, key=lambda item: item[0] - item[1]):
+        if all(end <= left or start >= right for left, right, _ in selected):
+            selected.append((start, end, slug))
+    return sorted(selected)
+
+
+def matching_targets(text, patterns):
+    return sorted({slug for _, _, slug in target_spans(text, patterns)})
+
+
+def make_cue(kind, channel, locator, text, targets, *, model=False):
+    return {"kind": kind, "channel": channel, "locator": locator, "text": excerpt(text),
+            "targets": targets, "model": model}
+
+
+def local_cues(inputs, patterns):
+    cues = []
+    for unit in inputs:
+        text = clean_text(unicodedata.normalize("NFKC", unit.text))
+        searchable = text.translate(APOSTROPHES)
+        spans = target_spans(searchable.casefold(), patterns)
+        hits = [(kind, match) for kind, pattern in RULES.items() if (match := pattern.search(searchable))]
+        if unit.channel == "disclosure" and text and not any(kind == "disclosure" for kind, _ in hits):
+            cues.append(make_cue("disclosure", unit.channel, unit.locator, text,
+                                 matching_targets(normalize(text[:MAX_EXCERPT_LENGTH]), patterns)))
+        for kind, match in hits:
+            start = max(0, match.start() - 30)
+            stop = match.end() + 90
+            cues.append(make_cue(kind, unit.channel, unit.locator, text[start:stop],
+                                 matching_targets(normalize(text[start:stop]), patterns)))
+        if spans:
+            # Case folding can expand characters, so map matches back to the original casing.
+            positions = [index for index, char in enumerate(searchable) for _ in char.casefold()]
+            seen = set()
+            for start, _, slug in spans:
+                if slug in seen:
+                    continue
+                seen.add(slug)
+                left = max(0, min(positions[start] - 25, len(text) - MAX_EXCERPT_LENGTH))
+                cues.append(make_cue("brand_mention", unit.channel, unit.locator, text[left:], [slug]))
+    return cues
+
+
+def priority_for(cues):
+    if any(cue["kind"] in {"disclosure", "campaign_credit", "promo_code"}
+           or (cue["kind"] in {"offer", "action"} and cue["targets"]) for cue in cues):
+        return "review_first"
+    return "possible" if cues else "no_signal"
+
+
+def resolved_locally(cues):
+    targets = {slug for cue in cues for slug in cue["targets"]}
+    return len(targets) == 1 and any(
+        cue["targets"] and cue["kind"] in {"disclosure", "campaign_credit", "promo_code", "offer"} for cue in cues
+    )
