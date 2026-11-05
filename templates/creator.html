@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ creator.display_name }} · Ortida{% endblock %}
+{% block content %}
+<div class="detail-container">
+  <a class="back-link" href="{% url 'creators' locale=locale %}">← {{ t.creator_back }}</a>
+  <header class="profile-header">
+    <span class="entity-avatar" aria-hidden="true">{{ creator.display_name|first|upper }}</span>
+    <div>
+      <span class="eyebrow">{{ creator.get_platform_display }}</span>
+      <h1>{{ creator.display_name }}</h1>
+      <p>@{{ creator.handle }}</p>
+      <a class="button button-primary" href="{{ creator.account_url }}" rel="noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <section class="evidence-document">
+    <h2>{{ t.creator_source }}</h2>
+    <dl class="fact-list">
+      <dt>{{ t.source }}</dt><dd><a href="{{ creator.source_url }}" rel="noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></dd>
+      <dt>{{ t.creator_checked }}</dt><dd><time datetime="{{ creator.checked_on|date:'Y-m-d' }}">{{ creator.checked_on|date:'Y-m-d' }}</time></dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

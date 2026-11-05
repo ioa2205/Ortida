@@ -5,11 +5,17 @@ msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; 
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
 
+msgid "A selection from public channels, awards and audience lists. Every profile links to a source."
+msgstr "Ochiq kanallar, mukofotlar va auditoriya ro‘yxatlari asosida tanlandi. Har bir profilda manbaga havola bor."
+
 msgid "Accessed / captured"
 msgstr "Ko‘rilgan / saqlangan vaqt"
 
 msgid "All evidence"
 msgstr "Barcha dalillar"
+
+msgid "All platforms"
+msgstr "Barcha platformalar"
 
 msgid "All relationships"
 msgstr "Barcha aloqalar"
@@ -19,6 +25,9 @@ msgstr "Summa"
 
 msgid "Apply filters"
 msgstr "Filtrlarni qo‘llash"
+
+msgid "Back to creators"
+msgstr "Blogerlar ro‘yxatiga qaytish"
 
 msgid "Back to exploration"
 msgstr "O‘rganishga qaytish"
@@ -43,6 +52,12 @@ msgstr "To‘lov yakunlangani tasdiqlanmagan."
 
 msgid "Coverage"
 msgstr "Qamrov"
+
+msgid "Creators"
+msgstr "Blogerlar"
+
+msgid "Creators in Uzbekistan"
+msgstr "O‘zbekiston blogerlari"
 
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli."
@@ -110,6 +125,9 @@ msgstr "O‘rganish"
 msgid "Explore connections"
 msgstr "Aloqalarni o‘rganish"
 
+msgid "Explore fictional relationships"
+msgstr "To‘qima aloqalarni ko‘rish"
+
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing."
 
@@ -146,11 +164,17 @@ msgstr "Til"
 msgid "List"
 msgstr "Ro‘yxat"
 
+msgid "Local preview · Public profile references"
+msgstr "Mahalliy namuna · Ochiq profillar"
+
 msgid "Map"
 msgstr "Xarita"
 
 msgid "Methodology"
 msgstr "Metodologiya"
+
+msgid "Name or @handle"
+msgstr "Ism yoki @foydalanuvchi"
 
 msgid "Names, brands, products…"
 msgstr "Ismlar, brendlar, mahsulotlar…"
@@ -161,6 +185,9 @@ msgstr "Keyingi sahifa"
 msgid "No broader relationship is established beyond this documented scope."
 msgstr "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan."
 
+msgid "No creators match these filters."
+msgstr "Bu filtrlarga mos blogerlar topilmadi."
+
 msgid "No matching published records"
 msgstr "Mos e’lon qilingan yozuvlar yo‘q"
 
@@ -169,6 +196,9 @@ msgstr "Haqiqiy akkauntlar kuzatilmagan"
 
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi."
+
+msgid "Open account"
+msgstr "Profilni ochish"
 
 msgid "Organization"
 msgstr "Tashkilot"
@@ -188,6 +218,9 @@ msgstr "To‘lov hujjatda qayd etilgan"
 msgid "Person"
 msgstr "Shaxs"
 
+msgid "Platform"
+msgstr "Platforma"
+
 msgid "Please check the filters"
 msgstr "Filtrlarni tekshiring"
 
@@ -196,6 +229,9 @@ msgstr "Birlamchi hujjat"
 
 msgid "Product"
 msgstr "Mahsulot"
+
+msgid "Profile reference"
+msgstr "Profil manbasi"
 
 msgid "Published in Ortida"
 msgstr "Ortida’da e’lon qilingan"
@@ -232,6 +268,9 @@ msgstr "Asosiy mazmunga o‘tish"
 
 msgid "Source"
 msgstr "Manba"
+
+msgid "Source checked"
+msgstr "Manba tekshirilgan sana"
 
 msgid "Source publication date"
 msgstr "Manba e’lon qilingan sana"
@@ -325,6 +364,9 @@ msgstr "operatori"
 
 msgid "product of"
 msgstr "brendiga tegishli mahsulot"
+
+msgid "profiles shown"
+msgstr "ta profil ko‘rsatildi"
 
 msgid "promoted"
 msgstr "targ‘ib qilgan"

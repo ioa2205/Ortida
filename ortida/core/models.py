@@ -4,7 +4,9 @@ from contextvars import ContextVar
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator, URLValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 from ortida.domain.taxonomy import PREDICATES
@@ -87,6 +89,36 @@ class Entity(SyntheticModel):
 
     def __str__(self):
         return self.original_name
+
+
+class CreatorPreviewProfile(models.Model):
+    """A public account reference for the local directory, separate from published assertions."""
+
+    class Platform(models.TextChoices):
+        INSTAGRAM = "instagram", "Instagram"
+        TELEGRAM = "telegram", "Telegram"
+        YOUTUBE = "youtube", "YouTube"
+
+    slug = models.SlugField(max_length=80, primary_key=True)
+    display_name = models.CharField(max_length=120)
+    platform = models.CharField(max_length=12, choices=Platform.choices)
+    handle = models.CharField(max_length=64, validators=[RegexValidator(r"\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\Z")])
+    source_title = models.CharField(max_length=150)
+    source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
+    checked_on = models.DateField()
+
+    class Meta:
+        ordering = [Lower("display_name"), "slug"]
+        constraints = [models.UniqueConstraint(Lower("handle"), "platform", name="preview_platform_handle")]
+
+    @property
+    def account_url(self):
+        prefixes = {
+            self.Platform.INSTAGRAM: "https://www.instagram.com/",
+            self.Platform.TELEGRAM: "https://t.me/",
+            self.Platform.YOUTUBE: "https://www.youtube.com/@",
+        }
+        return f"{prefixes[self.platform]}{self.handle}"
 
 
 class Alias(SyntheticModel):

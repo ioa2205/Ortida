@@ -16,6 +16,9 @@ if not SECRET_KEY or (not DEBUG and len(SECRET_KEY) < 50):
     raise ImproperlyConfigured("Set a unique DJANGO_SECRET_KEY of at least 50 characters outside debug.")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
+CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
+if CREATOR_PREVIEW and (not DEBUG or ON_RAILWAY):
+    raise ImproperlyConfigured("The creator preview is available only in local development.")
 if ON_RAILWAY:
     ALLOWED_HOSTS.append("healthcheck.railway.app")
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
@@ -43,6 +46,8 @@ TEMPLATES = [{
     ]},
 }]
 DATABASES = {"default": dj_database_url.config(default=f"sqlite:///{(BASE_DIR / 'local.sqlite3').as_posix()}", conn_max_age=0)}
+if CREATOR_PREVIEW and DATABASES["default"].get("HOST") not in {None, "", "localhost", "127.0.0.1", "::1"}:
+    raise ImproperlyConfigured("The creator preview requires a local database.")
 if DATABASES["default"]["ENGINE"].endswith("postgresql"):
     DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
 elif not DEBUG:

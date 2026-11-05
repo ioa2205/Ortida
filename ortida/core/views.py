@@ -17,9 +17,16 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from .graph import graph_data
-from .i18n import LABELS, PREDICATE_LABELS, set_locale
-from .identity import visible_entities, visible_profiles_at
-from .models import Assertion, CorrectionCase, CoverageWindow, DatasetPublication, PublicationClock
+from .i18n import LABELS, PREDICATE_LABELS, creator_preview_available, set_locale
+from .identity import search_key, visible_entities, visible_profiles_at
+from .models import (
+    Assertion,
+    CorrectionCase,
+    CoverageWindow,
+    CreatorPreviewProfile,
+    DatasetPublication,
+    PublicationClock,
+)
 from .presentation import present_revision
 from .query import ExplorerQuery, paginate, query_metadata, query_records
 from .services import project_public_revisions, public_record, public_revisions
@@ -35,6 +42,36 @@ def health(request):
     if not ready:
         return JsonResponse({"status": "unavailable"}, status=503)
     return JsonResponse({"service": "ortida", "mode": settings.ORTIDA_MODE, "status": "ok"})
+
+
+@require_GET
+def home(request):
+    return redirect("creators" if creator_preview_available(request) else "explore", locale="uz")
+
+
+@require_GET
+def creators(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    profiles = CreatorPreviewProfile.objects.all()
+    platform = request.GET.get("platform", "")
+    if platform in CreatorPreviewProfile.Platform.values:
+        profiles = profiles.filter(platform=platform)
+    term = request.GET.get("q", "")[:120].strip()
+    key = search_key(term.removeprefix("@"))
+    matches = [profile for profile in profiles if key in search_key(profile.display_name) or key in profile.handle.casefold()]
+    return render(request, "creators.html", {"creators": matches, "creator_page": True, "term": term,
+        "platform": platform, "platforms": CreatorPreviewProfile.Platform.choices})
+
+
+@require_GET
+def creator_detail(request, locale, slug):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    creator = get_object_or_404(CreatorPreviewProfile, pk=slug)
+    return render(request, "creator.html", {"creator": creator, "creator_page": True})
 
 
 @require_GET

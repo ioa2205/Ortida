@@ -1,6 +1,6 @@
 # Ortida
 
-An evidence-led research application for commercial relationships connected to Uzbekistan. Current development uses **clearly fictional examples**. The full product scope is in [PLAN](PLAN.md), implementation contracts in [DESIGN](DESIGN.md), and actual acceptance in [TRACKER](TRACKER.md).
+An evidence-led research application for commercial relationships connected to Uzbekistan. The relationship explorer uses **clearly fictional examples**. An optional local directory shows source-linked public creator profiles. The full scope is in [PLAN](PLAN.md), the contracts are in [DESIGN](DESIGN.md), and current status is in [TRACKER](TRACKER.md).
 
 The local slice includes a shared list/map/timeline query, four profile kinds, record/history/source pages, Uzbek Latin/Russian/English navigation, private session-owned correction receipts, and atomic editorial services. Source-use permissions, independent/senior approval, immutable submitted revisions, dataset versions, and current restrictions are enforced for this slice. This is unfinished software; it is not an approved public beta or a verified implementation of the entire plan.
 
@@ -28,6 +28,18 @@ Open [the English explorer](http://127.0.0.1:8000/en/explore), [Uzbek explorer](
 
 The optional `.env.example` documents local variables. uv can load a private local copy using `uv run --env-file .env ...`; Django does not silently load it. The public local database password is for loopback-bound disposable development only. `docker compose stop` stops this project's services while preserving its volume; never remove unrelated Docker resources. Keep Docker running while using PostgreSQL/Redis tests.
 
+## Local creator preview
+
+After the local setup and migrations, enable the directory and load the checked manifest. In this workspace the manifest is at `artifacts/creator-preview/profiles.json`. The import can be repeated to update the same profiles. The data file stays in the local workspace. See the [selection method and import format](docs/ph0/creator-pilot.md#local-profile-preview).
+
+```powershell
+$env:ORTIDA_CREATOR_PREVIEW = '1'
+uv run --frozen python manage.py import_creator_preview artifacts/creator-preview/profiles.json
+uv run --frozen python manage.py runserver 127.0.0.1:8000
+```
+
+Open the directory in [Uzbek](http://127.0.0.1:8000/uz/creators), [Russian](http://127.0.0.1:8000/ru/creators), or [English](http://127.0.0.1:8000/en/creators). Use the name or handle search and platform filter. Each profile has an account link and a dated source reference. The Explore link opens the separate fictional list, map, and timeline. The directory requires local debug settings and a local database. It serves loopback requests and the Railway configuration keeps it disabled.
+
 ## Verification
 
 ```powershell
@@ -50,7 +62,7 @@ For the original standalone PH0 checker tests without application dependencies, 
 
 Once staging is authorized and linked, configure the new service with the root `Dockerfile`, pre-deploy command `python manage.py migrate --noinput`, `/healthz` and a 60-second readiness timeout. Supply a private PostgreSQL `DATABASE_URL`, a unique `DJANGO_SECRET_KEY` of at least 50 characters, `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`, `DJANGO_DEBUG=0`, and `ORTIDA_MODE=synthetic`. Railway supplies `PORT`. With Railway's environment identifier present, `/healthz` accepts the platform's HTTP probe and requires the publication clock to be initialized. Interactive routes still redirect to HTTPS. [Pre-deploy command](https://docs.railway.com/deployments/pre-deploy-command), [Healthchecks](https://docs.railway.com/deployments/healthchecks)
 
-Railway is the user-selected technical target. Region, subprocessor, data-transfer, backup and source-license decisions still require evidence; choosing a provider is not legal clearance. Mail is currently a console backend; no messages are sent. Gemini is not required for this slice; any future extractor must use approved source rights, redaction and environment secrets, and must produce reviewable drafts rather than auto-published claims. The user will review the product before live deployment.
+Railway is the user-selected technical target. The current review is on the local preview. After UI review, the runtime can be checked in an isolated Railway environment with a separate PostgreSQL database. The real-profile directory needs a separate hosted access and data configuration before deployment. Mail uses the console backend. The directory import is offline and uses no model or API key.
 
 ## Runtime maintenance
 

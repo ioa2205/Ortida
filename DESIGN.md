@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.3 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation and a locally tested synthetic application slice.
+Version: 1.4 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator profiles and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -41,6 +41,8 @@ Locale prefixes are `/uz/`, `/ru/`, and `/en/`; `/uz/` emits `lang="uz-Latn"`. O
 | `/api/v1/...`, `/api/schema`, `/api/docs` | Published read contracts and authorized write endpoints. Internal use PH1; public documentation PH3. |
 
 Editorial routes under `/staff/` have separate navigation: Inbox, Review, Entities, Sources, Cases, Jobs, and Audit. Robots/noindex are supplementary; authorization protects every route and file. No private resource is made public simply because its ID can be guessed.
+
+The [local creator preview](README.md#local-creator-preview) adds `/{locale}/creators` and `/{locale}/creators/{slug}` under ORT-019. It uses the shared header and language controls. The directory filters by name, handle and platform. The detail page links to the public account and the dated source used to check the reference. Preview rows live in a dedicated table, with a stable slug and unique platform and handle pair. The local debug flag, database host and loopback request address gate access. The relationship explorer and its API continue to use their fictional dataset.
 
 ### 2.2 Navigation
 

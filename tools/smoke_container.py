@@ -53,6 +53,7 @@ HTTP_PROBE = dedent("""
         assert json.loads(body) == {"service": "ortida", "mode": "synthetic", "status": "ok"}
         assert get(path, "unknown.invalid")[0] == 400, "Unrecognized Host accepted"
         assert get("/en/explore", "ortida.invalid")[0] == 301, "Explorer allowed plain HTTP"
+        assert get("/en/creators", "ortida.invalid", https=True)[0] == 404, "Local directory exposed on Railway"
         status, headers, page = get(f"/ru/explore?q={query_marker}", "ortida.invalid", https=True)
         assert status == 200 and b'<html lang="ru"' in page, status
         assert "Strict-Transport-Security" in headers, headers

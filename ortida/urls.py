@@ -1,11 +1,10 @@
-from django.shortcuts import redirect
 from django.urls import path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
 from ortida.core import api, views
 
 urlpatterns = [
-    path("", lambda request: redirect("explore", locale="uz")),
+    path("", views.home),
     path("healthz", views.health, name="health"),
     path("api/schema", SpectacularAPIView.as_view(permission_classes=[]), name="schema"),
     path("api/docs", SpectacularSwaggerView.as_view(url_name="schema", permission_classes=[]), name="api-docs"),
@@ -14,6 +13,8 @@ urlpatterns = [
     path("api/v1/graph", api.graph),
     path("<str:locale>/", views.explore),
     path("<str:locale>/explore", views.explore, name="explore"),
+    path("<str:locale>/creators", views.creators, name="creators"),
+    path("<str:locale>/creators/<slug:slug>", views.creator_detail, name="creator"),
     path("<str:locale>/entities/<uuid:entity_id>", views.entity_detail, name="entity"),
     path("<str:locale>/records/<uuid:assertion_id>", views.record_detail, name="record"),
     path("<str:locale>/records/<uuid:assertion_id>/revisions/<int:number>", views.record_detail, name="revision"),

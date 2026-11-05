@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import Http404
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -19,6 +20,15 @@ LABELS = {
     "status": _("Status"), "language": _("Language"), "skip": _("Skip to main content"),
     "explore": _("Explore"), "methodology": _("Methodology"), "coverage": _("Coverage"),
     "synthetic": _("Fictional demonstration · No real-world claims"),
+    "creators": _("Creators"),
+    "creator_heading": _("Creators in Uzbekistan"),
+    "creator_preview": _("Local preview · Public profile references"),
+    "creator_intro": _("A selection from public channels, awards and audience lists. Every profile links to a source."),
+    "creator_search": _("Name or @handle"), "creator_platform": _("Platform"),
+    "all_platforms": _("All platforms"), "creator_results": _("profiles shown"),
+    "creator_empty": _("No creators match these filters."), "creator_back": _("Back to creators"),
+    "creator_account": _("Open account"), "creator_source": _("Profile reference"),
+    "creator_checked": _("Source checked"), "creator_examples": _("Explore fictional relationships"),
     "eyebrow": _("Documented connections. Clear boundaries."),
     "headline": _("Every connection starts with evidence."),
     "intro": _("Explore who promoted what, when it happened, and what the sources actually support."),
@@ -62,9 +72,14 @@ PREDICATE_LABELS = {
 }
 
 
+def creator_preview_available(request):
+    return settings.CREATOR_PREVIEW and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
+
+
 def context(request):
     locale = getattr(request, "locale", "uz")
     return {"locale": locale, "html_lang": LANGUAGES[locale][0], "languages": LANGUAGES, "t": LABELS,
+            "creator_preview_available": creator_preview_available(request),
             "search_params": [(key, value) for key in request.GET if key not in {"q", "cursor", "selected"} for value in request.GET.getlist(key)]}
 
 

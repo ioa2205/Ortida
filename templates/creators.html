@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.creators }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-container creator-directory">
+  <header class="explore-intro">
+    <div>
+      <h1>{{ t.creator_heading }}</h1>
+      <p class="intro-copy">{{ t.creator_intro }}</p>
+    </div>
+  </header>
+  <form class="creator-filters" method="get" role="search">
+    <label for="creator-name" class="sr-only">{{ t.creator_search }}</label>
+    <input id="creator-name" name="q" type="search" maxlength="120" placeholder="{{ t.creator_search }}" value="{{ term }}">
+    <label for="creator-platform" class="sr-only">{{ t.creator_platform }}</label>
+    <select id="creator-platform" name="platform">
+      <option value="">{{ t.all_platforms }}</option>
+      {% for value, label in platforms %}<option value="{{ value }}"{% if value == platform %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="button button-primary" type="submit">{{ t.search }}</button>
+  </form>
+  <div class="creator-results">
+    <p><strong>{{ creators|length }}</strong> {{ t.creator_results }}</p>
+    <a href="{% url 'explore' locale=locale %}">{{ t.creator_examples }} <span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="creator-grid">
+    {% for creator in creators %}
+    <a class="creator-card" href="{% url 'creator' locale=locale slug=creator.slug %}">
+      <span class="entity-avatar" aria-hidden="true">{{ creator.display_name|first|upper }}</span>
+      <div>
+        <h2>{{ creator.display_name }}</h2>
+        <p>@{{ creator.handle }}</p>
+        <span class="badge">{{ creator.get_platform_display }}</span>
+      </div>
+      <span class="creator-arrow" aria-hidden="true">→</span>
+    </a>
+    {% empty %}
+    <p class="empty-state">{{ t.creator_empty }}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
