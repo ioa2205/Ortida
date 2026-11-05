@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 2.3 · Date: 2026-11-06 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
+Version: 2.4 · Date: 2026-11-06 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -386,6 +386,8 @@ flowchart TD
 ```
 
 Only a source-specific allowlisted connector may fetch content automatically. Uploaded files are quarantined before parsing. Processing runs in a constrained worker with time/memory limits and no broad network access. OCR, transcription, translation, perceptual similarity, and ML extraction are separate permission checks; default to manual examination if the source's terms are unclear. Any extracted text is a draft with a locator and method/version, never a publishable fact by itself.
+
+ORT-103 implements the local synthetic `evidence_intake` command. A batch accepts up to five files of at most 20,000,000 bytes each. Each private asset records its source and policy, SHA-256, MIME, locator, rights reference and expiry. The check streams the quarantined bytes to a loopback ClamAV scanner and runs a time-limited format checker after a clean response. The checker verifies PDF structure and rejects active features, and verifies JPEG and PNG content and dimensions. Clean originals and separately prepared derivatives use distinct private paths. Derivatives require a cleared parent, current excerpt rights and a redaction note. The rehearsal expires assets within seven days or earlier at the policy or parent deadline. Public upload and approved preview access follow their existing PH2 tasks.
 
 The fetcher validates DNS and destination IP on each connection and redirect; rejects loopback/private/link-local/metadata endpoints, non-HTTP(S) schemes, credentials in URLs, oversized/compressed bombs, and unsupported types. It uses an egress allowlist, request deadlines, and redirect limits. Source URLs displayed to readers are escaped and use safe external-link behavior.
 

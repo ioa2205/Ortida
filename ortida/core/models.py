@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy as _
 from ortida.domain.taxonomy import PREDICATES
 from ortida.domain.temporal import TemporalValue
 
+from .evidence_checks import MAX_EVIDENCE_BYTES
+
 _service_write = ContextVar("ortida_service_write", default=False)
 
 
@@ -413,6 +415,41 @@ class SourceItem(SyntheticModel):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["policy", "external_id"], name="source_policy_external_id")]
+
+
+class EvidenceAsset(SyntheticModel):
+    class State(models.TextChoices):
+        QUARANTINED = "quarantined"
+        CLEARED = "cleared"
+        REJECTED = "rejected"
+
+    source = models.ForeignKey(SourceItem, on_delete=models.PROTECT, related_name="assets")
+    policy = models.ForeignKey(SourcePolicy, on_delete=models.PROTECT, related_name="assets")
+    parent = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, related_name="derivatives")
+    mime_type = models.CharField(max_length=20)
+    byte_size = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64, db_index=True)
+    locator = models.CharField(max_length=300)
+    rights_ref = models.CharField(max_length=300)
+    redaction_note = models.CharField(max_length=500, blank=True)
+    retain_until = models.DateTimeField(db_index=True)
+    state = models.CharField(max_length=12, choices=State.choices, default=State.QUARANTINED)
+    checked_at = models.DateTimeField(null=True, blank=True)
+    rejection_code = models.CharField(max_length=16, blank=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(
+            condition=models.Q(byte_size__gte=1, byte_size__lte=MAX_EVIDENCE_BYTES), name="evidence_asset_size_bounded",
+        )]
+
+    @property
+    def quarantine_key(self):
+        return f"evidence/quarantine/{self.pk.hex}"
+
+    @property
+    def cleared_key(self):
+        prefix = "derivatives" if self.parent_id else "originals"
+        return f"evidence/{prefix}/{self.pk.hex}"
 
 
 class SealedQuerySet(models.QuerySet):

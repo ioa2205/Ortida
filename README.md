@@ -87,6 +87,18 @@ For creator-supplied originals cleared for this use, set `origin` to `creator_or
 
 Put `GEMINI_API_KEY` in the same ignored `.env` as the other local credentials. Set `ORTIDA_GEMINI_PAID=1` for an enabled billing project before sending cleared originals. Add `--gemini --max-calls 1` to the command to allow one new Gemini 3.1 Flash-Lite request. The command skips clear text matches, caches exact requests, reserves each request before sending it and stops new calls after a provider error. Check model timestamps against the original. Keep the key out of hosted web settings for this preview. [Gemini model](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite), [Gemini terms](https://ai.google.dev/gemini-api/terms)
 
+## Local evidence intake
+
+Use a synthetic source with a policy that permits original storage. Stage up to five PDF, JPEG or PNG fixtures of at most 20 MB each. Use one `--locator` per file. The stage command returns an asset ID for each item. Run a local `clamd` server before checking assets. [ClamAV setup](https://docs.clamav.net/manual/Usage/Scanning.html)
+
+```powershell
+uv run --frozen python manage.py evidence_intake stage $OrtidaSourceId .\artifacts\fixture.png --locator 'Frame 1' --rights-ref 'Synthetic fixture'
+uv run --frozen python manage.py evidence_intake check $OrtidaAssetId --scanner-port 3310
+uv run --frozen python manage.py evidence_intake purge-expired
+```
+
+The check moves only clean, valid files into private storage. A scanner outage keeps the file in quarantine. To stage a separately prepared derivative, supply `--parent` with the cleared original's ID and `--redaction-note` with what was removed. The original bytes are preserved and intake files have no HTTP download route.
+
 ## Verification
 
 ```powershell

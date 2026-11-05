@@ -1,12 +1,12 @@
 # Ortida — Delivery Tracker
 
-Version: 2.5 · Initialized: 2026-11-05 · Updated: 2026-11-06 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
+Version: 2.6 · Initialized: 2026-11-05 · Updated: 2026-11-06 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
 
 **Current state.** The local preview has 34 creator profiles, 92 targets, 154 source-linked observations and 112 source URLs. All 34 creators have a sourced observation. The [map](http://127.0.0.1:8000/en/map), [entity index](http://127.0.0.1:8000/en/index), [evidence ledger](http://127.0.0.1:8000/en/connections), [account coverage](http://127.0.0.1:8000/en/coverage/accounts) and [media-review worklist](http://127.0.0.1:8000/en/coverage/leads?media=needed) are running for owner review. Initial partial checks cover all 26 Instagram profiles. The ledger has 63 scoped reviews and 78 deduplicated leads. The verified local worker has 50 enabled monitors, including four daily channel feeds and supported record sources on a three-day interval. The separate fictional explorer has 20 fictional creators and 26 example records. Hosted verification and formal phase acceptance remain open.
 
-Current inventory: **56 tasks — 9 DONE, 39 TODO, 1 IN_PROGRESS, 2 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
+Current inventory: **56 tasks — 9 DONE, 38 TODO, 1 IN_PROGRESS, 3 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
 
-**Resume point.** Verify hosted CI and isolated Railway staging under [ORT-100](#ort-100) as its prerequisites become available. Advance the synthetic secure evidence intake under [ORT-103](#ort-103) while hosted and formal acceptance remain open. Continue [ORT-024](#ort-024) with `--fewest-commercial-records`. Four profiles have yet to gain a promotion or campaign observation. Time a sample of flagged and unflagged Reels when playable access is available. [ORT-102](#ort-102) has completed synthetic engineering checks and awaits dependency/editorial acceptance. The [PH0 ledger](docs/ph0/gate-evidence.json) retains formal acceptance status, and strict readiness remains `NOT_READY`. The owner reports approvals held privately, and public-source local work proceeds under the recorded authorization.
+**Resume point.** The owner will review the current local version before creating and linking a Railway project under [ORT-100](#ort-100). [ORT-103](#ort-103) is in synthetic engineering review. Continue [ORT-024](#ort-024) with `--fewest-commercial-records` and inspect a representative sample when playable Reel access returns. Four profiles have yet to gain a promotion or campaign observation. [ORT-102](#ort-102) has completed synthetic engineering checks and awaits dependency/editorial acceptance. Formal phase status is recorded in the [PH0 ledger](docs/ph0/gate-evidence.json).
 
 ## 1. How to maintain progress
 
@@ -245,10 +245,11 @@ Plan gate: [PH1](PLAN.md#phase-ph1). PLAN allows local synthetic implementation 
 <a id="ort-103"></a>
 ### ORT-103 — Implement secure evidence storage and intake primitives
 
-- [ ] **TODO · P0 · PH1 · Owner: backend/security engineer**
+- [ ] **IN_REVIEW · P0 · PH1 · Owner: Codex (synthetic engineering)**
 - Dependencies: [ORT-100](#ort-100), [ORT-011](#ort-011), [ORT-012](#ort-012).
 - Acceptance: quarantine uploads, enforce PDF/JPEG/PNG and 20 MB/file/five-file limits, scan before parsing, separate originals/derivatives, preserve hashes/locators/rights, and implement redaction/retention metadata. Verify denied original access and refusal of active/oversized/malicious files; public assets require explicit approval.
-- Evidence: pending storage policy, permission tests, malicious-file test results, and cleanup verification.
+- On 2026-11-06, migration `0017` and the local `evidence_intake` command added quarantine, bounded file validation, private originals and derivatives, expiry and cleanup. Six focused tests exercised file limits, retry, rights revocation, derivative storage and denial of HTTP file access. A live loopback ClamAV test cleared the generated PNG, detected the EICAR signature, rejected the active PDF and removed expired fixtures. Hosted storage and scanner isolation remain under ORT-107. Public intake and approved preview access remain under ORT-200/206. [Local command](README.md#local-evidence-intake), [intake tests](tests/test_evidence_intake.py)
+- The full local build and PostgreSQL run passed 343 tests and 4 subtests. The isolated container applied `0017` and passed its startup and route checks. The refreshed local preview preserved 154 observations across 34 creators.
 
 <a id="ort-104"></a>
 ### ORT-104 — Implement authentication, authorization, and audit
@@ -582,3 +583,4 @@ Every phase gate verifies its complete dependency set, not just its final UI. Be
 | 2026-11-06 | ORT-024 | IN_PROGRESS. Owner and verifier Codex. | Added 12 campaign and founder records across eight creators, bringing the local preview to 140 observations. Verified 335 PostgreSQL tests and 4 subtests, replay, record links, localized founder filters and isolated image startup. Continue publisher and advertiser backfill. Time a Reel sample when media access is restored. |
 | 2026-11-06 | ORT-024 | IN_PROGRESS. Owner and verifier Codex. | Added eight observations across three under-covered creators. Verified 148 records, replay, coverage ordering and scoped rechecks. Three newly monitored post URLs were available and one was unavailable. 337 PostgreSQL tests, 4 subtests and isolated container smoke passed. Continue the five remaining coverage gaps and time the Reel sample when playable access is restored. |
 | 2026-11-06 | ORT-024 | IN_PROGRESS. Owner and verifier Codex. | Added six observations across three creators from four exact advertiser posts. Verified captions, replay and the 154-observation map. Four creators still lack promotion or campaign records. Next, advance local secure intake under ORT-103 and hosted readiness under ORT-100 while source backfill continues. |
+| 2026-11-06 | ORT-103 | TODO → IN_REVIEW. Owner and verifier Codex, synthetic engineering. | Implemented private quarantine, malware and format checks, original/derivative storage and expiry. 343 PostgreSQL tests, 4 subtests, the live local scanner rehearsal and the container smoke passed. Next is owner review of the local version before linking Railway under ORT-100. |
