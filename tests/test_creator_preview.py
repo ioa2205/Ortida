@@ -58,8 +58,9 @@ def test_local_preview_search_and_profile_links(client, dataset, settings, tmp_p
     profile = client.get("/ru/creators/studio-example")
     assert profile.status_code == 200
     assert b'<html lang="ru"' in profile.content
-    assert b'href="https://www.youtube.com/@Orik_Studio"' in profile.content
-    assert b'href="https://example.org/creator"' in profile.content
+    new_tab = b' target="_blank" rel="noopener noreferrer"'
+    assert b'href="https://www.youtube.com/@Orik_Studio"' + new_tab in profile.content
+    assert b'href="https://example.org/creator"' + new_tab in profile.content
     assert b'datetime="2025-01-01"' in profile.content
     assert "O‘rik Studio" not in client.get("/en/explore").content.decode()
 
@@ -107,7 +108,7 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
         "creator-studio-example", "target-sample-brand", "promotion")
     assert edge["records"][0]["id"] == "sample-promo"
     assert b'data-map-panel="record=sample-promo"' in page.content
-    assert b'href="https://example.org/post"' in page.content
+    assert b'href="https://example.org/post" target="_blank" rel="noopener noreferrer"' in page.content
     assert b"/en/connections/sample-promo" in client.get("/en/creators/studio-example").content
     evidence = client.get("/en/connections/sample-promo")
     assert evidence.status_code == 200

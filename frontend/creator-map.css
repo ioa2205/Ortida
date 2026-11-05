@@ -24,11 +24,21 @@
 .map-wordmark { justify-self: start; text-decoration: none; font-size: 23px; font-weight: 720; letter-spacing: -1px; line-height: 1; }
 .map-wordmark span { color: var(--map-accent); }
 .map-wordmark small { display: block; margin-top: 6px; color: var(--map-muted); font: 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .09em; }
-.map-search { min-width: 0; position: relative; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--map-line); }
-.map-search > span { color: var(--map-accent); font: 16px var(--mono); }
-.map-search input { width: 100%; min-width: 0; height: 42px; padding: 0 5px; border: 0; color: var(--map-ink); background: transparent; font: 13px var(--mono); }
+.map-search { min-width: 0; position: relative; display: flex; align-items: center; gap: 10px; padding-inline: 12px; background: #141a21; border-radius: 6px; }
+.map-search:focus-within { background: #1a252c; box-shadow: inset 0 -2px #7bd5df; }
+.map-search > svg { flex: none; width: 16px; height: 16px; color: var(--map-muted); }
+.map-search:focus-within > svg { color: #7bd5df; }
+.map-search input { width: 100%; min-width: 0; height: 44px; padding: 0; border: 0; color: var(--map-ink); background: transparent; font: inherit; font-size: 16px; }
+.map-search input:focus { outline: none; }
 .map-search input::placeholder { color: var(--map-muted); }
-.map-search-results { position: absolute; inset: 100% 0 auto; margin: 0; padding: 6px 10px; list-style: none; z-index: 5; background: #151c23; box-shadow: 0 16px 26px #0007; }
+.map-search kbd { display: none; color: var(--map-muted); font: 13px var(--mono); }
+@media (hover: hover) and (pointer: fine) {
+  .has-js .map-search kbd { display: block; }
+}
+@media (forced-colors: active) {
+  .map-search:focus-within { outline: 2px solid Highlight; }
+}
+.map-search-results { position: absolute; inset: calc(100% + 4px) 0 auto; margin: 0; padding: 6px 10px; list-style: none; z-index: 5; background: #151c23; border-radius: 6px; box-shadow: 0 16px 26px #0007; }
 .map-search-results a { display: flex; gap: 9px; align-items: center; min-height: 42px; padding: 5px; font-size: 14px; text-decoration: none; }
 .map-search-results small { margin-left: auto; color: var(--map-muted); font: 11px var(--mono); }
 .map-navigation, .map-locales { display: flex; gap: 16px; align-items: center; }

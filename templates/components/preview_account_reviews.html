@@ -4,7 +4,7 @@
   {% for review in account.source_reviews.all|slice:':6' %}
   <li>
     <div class="monitor-heading">
-      <a href="{{ review.source_url }}" rel="noreferrer">{{ review.get_surface_display }} ↗</a>
+      <a href="{{ review.source_url }}" target="_blank" rel="noopener noreferrer">{{ review.get_surface_display }} ↗</a>
       <span class="source-state" data-status="{% if review.status == 'checked' %}available{% elif review.status == 'partial' %}changed{% else %}blocked{% endif %}">{{ review.get_status_display }}</span>
     </div>
     <dl class="monitor-meta">

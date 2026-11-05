@@ -20,8 +20,10 @@
   <header class="map-header">
     <a class="map-wordmark" href="{% if creator_preview_available %}{% url 'creator_map' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}">ortida<span>.</span><small>{% if creator_preview_available %}{{ t.local_preview }}{% else %}{{ t.explore }}{% endif %}</small></a>
     {% block header_search %}<form class="map-search" role="search" method="get" action="{% if creator_preview_available %}{% url 'creator_index' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}">
-      <label class="sr-only" for="global-search">{{ t.map_search }}</label><span aria-hidden="true">/</span>
-      <input id="global-search" type="search" name="q" maxlength="120" placeholder="{{ t.map_search }}" data-global-search>
+      <label class="sr-only" for="global-search">{{ t.map_search }}</label>
+      {% include 'components/search_icon.html' %}
+      <input id="global-search" type="search" name="q" maxlength="120" placeholder="{{ t.map_search }}" aria-keyshortcuts="/" data-global-search>
+      <kbd aria-hidden="true">/</kbd>
     </form>{% endblock %}
     <nav class="map-navigation" aria-label="Ortida">
       {% if creator_preview_available %}

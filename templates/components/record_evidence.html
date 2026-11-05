@@ -13,7 +13,7 @@
       <dt>{{ t.captured }}</dt><dd><time datetime="{{ citation.captured_at }}">{{ citation.captured_display }} · Asia/Tashkent</time></dd>
     </dl>
     <a class="text-link" href="{% url 'source' locale=locale source_id=citation.source_id %}">{{ t.view_evidence }} ↗</a>
-    {% if citation.original_url %}<a class="text-link" href="{{ citation.original_url }}" rel="noopener noreferrer">{{ t.original_source }} ↗</a>{% endif %}
+    {% if citation.original_url %}<a class="text-link" href="{{ citation.original_url }}" target="_blank" rel="noopener noreferrer">{{ t.original_source }} ↗</a>{% endif %}
   </article>
   {% endfor %}
 </aside>

@@ -14,7 +14,7 @@
         {% for account, primary_review in accounts %}
         <li>
           <h2><a href="{% url 'creator' locale=locale slug=account.slug %}">{{ account.display_name }} ↗</a></h2>
-          <p class="map-kicker"><a href="{{ account.account_url }}" rel="noreferrer">{{ account.get_platform_display }} · @{{ account.handle }}</a></p>
+          <p class="map-kicker"><a href="{{ account.account_url }}" target="_blank" rel="noopener noreferrer">{{ account.get_platform_display }} · @{{ account.handle }}</a></p>
           {% include 'components/preview_account_reviews.html' %}
         </li>
         {% empty %}<li>{{ t.creator_empty }}</li>{% endfor %}

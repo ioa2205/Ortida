@@ -25,7 +25,7 @@
           {% if lead.source_date %}<time datetime="{{ lead.source_date|date:'Y-m-d' }}">{{ lead.source_date|date:'Y-m-d' }}</time>{% endif %}
         </summary>
         <div class="lead-body">
-          <a class="lead-original" href="{{ lead.source_url }}" rel="noreferrer">{{ t.original_source }} ↗</a>
+          <a class="lead-original" href="{{ lead.source_url }}" target="_blank" rel="noopener noreferrer">{{ t.original_source }} ↗</a>
           <p class="preview-muted">{{ lead.channel_labels|join:" · " }}
             {% if lead.inference %}
               · {% if lead.inference.status == "complete" %}{{ lead.inference.model }}{% else %}{{ t.lead_model_failed }}{% endif %}

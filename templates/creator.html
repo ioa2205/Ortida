@@ -9,13 +9,13 @@
     <h1>{{ creator.display_name }}</h1></div>
     <div class="preview-profile-links">
       <a href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }} <span aria-hidden="true">↗</span></a>
-      <a href="{{ creator.account_url }}" rel="noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>
+      <a href="{{ creator.account_url }}" target="_blank" rel="noopener noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>
     </div>
   </header>
   {% include 'components/preview_profile_stats.html' %}
   <div class="workspace-columns"><aside class="section-rail">
     <h2>{{ t.creator_source }}</h2>
-    <p><a href="{{ creator.source_url }}" rel="noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></p>
+    <p><a href="{{ creator.source_url }}" target="_blank" rel="noopener noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></p>
     <p class="preview-muted">{{ t.creator_checked }} · <time datetime="{{ creator.checked_on|date:'Y-m-d' }}">{{ creator.checked_on|date:'Y-m-d' }}</time></p>
   </aside><div>
     <section class="coverage-section account-profile-coverage">

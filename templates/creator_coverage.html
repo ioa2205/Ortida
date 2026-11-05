@@ -15,11 +15,11 @@
     </section>
     <section class="coverage-section"><h2>{{ t.coverage_refresh }}</h2><p>{{ t.refresh_scope }}</p><p class="preview-muted">{{ t.refresh_running_note }}</p>
       <details class="source-checks" open><summary>{{ t.refresh_sources }} · {{ monitors|length }}</summary><ul class="monitor-list">{% for monitor in monitors %}<li>
-        <div class="monitor-heading"><a href="{{ monitor.url }}" rel="noreferrer">{% if monitor.is_feed %}{{ monitor.creator.display_name }}{% else %}{{ monitor.url }}{% endif %} ↗</a><span class="source-state" data-status="{{ monitor.status }}">{{ monitor.status_label }}</span></div>
+        <div class="monitor-heading"><a href="{{ monitor.url }}" target="_blank" rel="noopener noreferrer">{% if monitor.is_feed %}{{ monitor.creator.display_name }}{% else %}{{ monitor.url }}{% endif %} ↗</a><span class="source-state" data-status="{{ monitor.status }}">{{ monitor.status_label }}</span></div>
         <dl class="monitor-meta"><div><dt>{{ t.refresh_interval }}</dt><dd>{{ monitor.interval_hours }} {{ t.hours }}</dd></div><div><dt>{{ t.last_check }}</dt><dd>{{ monitor.checked_at|date:'Y-m-d H:i'|default:'—' }}</dd></div><div><dt>{{ t.next_check }}</dt><dd>{{ monitor.next_check_at|date:'Y-m-d H:i' }}</dd></div></dl>
       </li>{% endfor %}</ul></details>
     </section>
-    <section class="coverage-section"><h2>{{ t.refresh_candidates }} <small>{{ candidates|length }}</small></h2><p class="preview-muted">{{ t.candidates_note }}</p><ul class="candidate-list">{% for candidate in candidates %}<li><time datetime="{{ candidate.source_date|date:'Y-m-d' }}">{{ candidate.source_date|date:'Y-m-d' }}</time><a href="{{ candidate.url }}" rel="noreferrer">{{ candidate.monitor.creator.display_name }} ↗</a><span>{{ t.needs_review }}</span></li>{% empty %}<li class="preview-muted">{{ t.no_candidates }}</li>{% endfor %}</ul></section>
+    <section class="coverage-section"><h2>{{ t.refresh_candidates }} <small>{{ candidates|length }}</small></h2><p class="preview-muted">{{ t.candidates_note }}</p><ul class="candidate-list">{% for candidate in candidates %}<li><time datetime="{{ candidate.source_date|date:'Y-m-d' }}">{{ candidate.source_date|date:'Y-m-d' }}</time><a href="{{ candidate.url }}" target="_blank" rel="noopener noreferrer">{{ candidate.monitor.creator.display_name }} ↗</a><span>{{ t.needs_review }}</span></li>{% empty %}<li class="preview-muted">{{ t.no_candidates }}</li>{% endfor %}</ul></section>
     <section class="coverage-section"><h2>{{ t.manual_sources }}</h2><p class="preview-muted">{{ t.manual_sources_note }}</p><ul class="preview-record-list">{% for record in manual_records %}<li>{% include 'components/preview_record_link.html' %}</li>{% endfor %}</ul></section>
   </div></div>
 </div>

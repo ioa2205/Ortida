@@ -6,7 +6,9 @@
 {% block header_search %}
   <form class="map-search" role="search" method="get" action="{% url 'creator_index' locale=locale %}">
     <label for="map-search-input" class="sr-only">{{ t.map_search }}</label>
-    <span aria-hidden="true">/</span><input id="map-search-input" name="q" type="search" placeholder="{{ t.map_search }}" autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-results">
+    {% include 'components/search_icon.html' %}
+    <input id="map-search-input" name="q" type="search" placeholder="{{ t.map_search }}" autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-results" aria-keyshortcuts="/">
+    <kbd aria-hidden="true">/</kbd>
     <ul id="map-search-results" class="map-search-results" role="listbox" hidden>
       {% for node in nodes %}<li data-search-key="{{ node.lookup }}"><a id="suggestion-{{ node.id }}" role="option" aria-selected="false" href="{% if node.profile %}{% url 'creator' locale=locale slug=node.profile.slug %}{% else %}{% url 'creator_organization' locale=locale slug=node.target.slug %}{% endif %}" data-map-select="node={{ node.id }}"><i class="map-dot" data-kind="{{ node.kind }}" aria-hidden="true"></i>{{ node.name }}<small>{{ node.kind_label }}</small></a></li>{% endfor %}
     </ul>
