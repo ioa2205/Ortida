@@ -38,6 +38,7 @@ from .models import (
     CorrectionCase,
     CoverageWindow,
     CreatorPreviewCandidate,
+    CreatorPreviewConnection,
     CreatorPreviewLead,
     CreatorPreviewMonitor,
     CreatorPreviewProfile,
@@ -56,11 +57,14 @@ from .services import project_public_revisions, public_record, public_revisions
 def health(request):
     try:
         ready = PublicationClock.objects.filter(pk=1).exists()
+        if ready and settings.HOSTED_CREATOR_PREVIEW:
+            ready = CreatorPreviewConnection.objects.exists()
     except DatabaseError:
         ready = False
     if not ready:
         return JsonResponse({"status": "unavailable"}, status=503)
-    return JsonResponse({"service": "ortida", "mode": settings.ORTIDA_MODE, "status": "ok"})
+    mode = "creator-preview" if settings.HOSTED_CREATOR_PREVIEW else settings.ORTIDA_MODE
+    return JsonResponse({"service": "ortida", "mode": mode, "status": "ok"})
 
 
 @require_GET

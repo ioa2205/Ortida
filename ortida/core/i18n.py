@@ -21,13 +21,13 @@ LABELS = {
     "explore": _("Explore"), "methodology": _("Methodology"), "coverage": _("Coverage"),
     "synthetic": _("Fictional demonstration · No real-world claims"),
     "creators": _("Creators"),
-    "creator_preview": _("Local preview · Public profile references"),
+    "creator_preview": _("Preview · Public profile references"),
     "creator_search": _("Name or @handle"), "creator_platform": _("Platform"),
     "all_platforms": _("All platforms"), "creator_results": _("profiles shown"),
     "creator_empty": _("No creators match these filters."), "creator_back": _("Back to creators"),
     "creator_account": _("Open account"), "creator_source": _("Profile reference"),
     "creator_checked": _("Source checked"),
-    "index": _("Index"), "map_title": _("Creator network"), "local_preview": _("Local preview"),
+    "index": _("Index"), "map_title": _("Creator network"), "local_preview": _("Creator preview"),
     "map_heading": _("Uzbekistan’s creator network"),
     "map_intro": _("Public promotions, campaigns and credits. Select a point or a line to open its sources."),
     "map_search": _("Search creators, brands, shows…"), "map_filter": _("Filter connections"),
@@ -107,7 +107,7 @@ LABELS = {
     "lead_next": _("Next page"),
     "candidates_note": _("Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."),
     "refresh_scope": _("Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps."),
-    "refresh_running_note": _("Checks run while the local refresh worker is running. Due dates remain visible if it stops."),
+    "refresh_running_note": _("The refresh worker checks due sources. Due dates remain visible if it stops."),
     "no_candidates": _("No new candidates awaiting review."), "manual_sources": _("Sources checked manually"),
     "manual_sources_note": _("Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."),
     "needs_review": _("Needs review"), "method_scope_title": _("What is in this network"),
@@ -121,7 +121,7 @@ LABELS = {
     "method_dates": _("Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim."),
     "method_limits_title": _("Coverage and review"),
     "method_limits": _("This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."),
-    "method_preview": _("Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."),
+    "method_preview": _("Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending."),
     "eyebrow": _("Documented connections. Clear boundaries."),
     "headline": _("Every connection starts with evidence."),
     "intro": _("Explore who promoted what, when it happened, and what the sources actually support."),
@@ -199,7 +199,10 @@ PREDICATE_LABELS = {
 
 
 def creator_preview_available(request):
-    return settings.CREATOR_PREVIEW and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
+    return (
+        settings.CREATOR_PREVIEW and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
+        or settings.HOSTED_CREATOR_PREVIEW and getattr(request, "hosted_creator_preview", False)
+    )
 
 
 def context(request):

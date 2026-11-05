@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ORTIDA_MODE = os.environ.get("ORTIDA_MODE", "synthetic")
 if ORTIDA_MODE != "synthetic":
-    raise ImproperlyConfigured("Only synthetic mode is implemented. PH0 production gates remain open.")
+    raise ImproperlyConfigured("Only the synthetic canonical dataset is implemented.")
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or ("local-synthetic-development-key-only" if DEBUG else "")
 if not SECRET_KEY or (not DEBUG and len(SECRET_KEY) < 50):
     raise ImproperlyConfigured("Set a unique DJANGO_SECRET_KEY of at least 50 characters outside debug.")
@@ -19,6 +19,13 @@ ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
 CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
 if CREATOR_PREVIEW and (not DEBUG or ON_RAILWAY):
     raise ImproperlyConfigured("The creator preview is available only in local development.")
+HOSTED_CREATOR_PREVIEW = os.environ.get("ORTIDA_HOSTED_CREATOR_PREVIEW") == "1"
+CREATOR_PREVIEW_PASSWORD = os.environ.get("ORTIDA_CREATOR_PREVIEW_PASSWORD", "")
+if HOSTED_CREATOR_PREVIEW and (
+    not ON_RAILWAY or DEBUG or len(CREATOR_PREVIEW_PASSWORD) < 32
+    or not CREATOR_PREVIEW_PASSWORD.isascii() or not CREATOR_PREVIEW_PASSWORD.isprintable()
+):
+    raise ImproperlyConfigured("The hosted preview requires Railway, debug off and a strong ASCII preview password.")
 if ON_RAILWAY:
     ALLOWED_HOSTS.append("healthcheck.railway.app")
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
@@ -29,6 +36,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
+    "ortida.core.middleware.HostedPreviewMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware",

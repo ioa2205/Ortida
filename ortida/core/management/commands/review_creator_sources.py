@@ -20,7 +20,7 @@ def needs_history(review, from_on):
 
 
 class Command(BaseCommand):
-    help = "List the local roster's source review work, or import scoped checks from observed results."
+    help = "List the creator roster's source review work, or import scoped checks from observed results."
 
     def add_arguments(self, parser):
         parser.add_argument("--import", dest="manifest", type=Path)
@@ -30,8 +30,8 @@ class Command(BaseCommand):
                             help="Start with accounts that have the fewest sourced promotions and campaign roles.")
 
     def handle(self, *args, **options):
-        if not settings.CREATOR_PREVIEW:
-            raise CommandError("Set ORTIDA_CREATOR_PREVIEW=1 in local development first.")
+        if not (settings.CREATOR_PREVIEW or settings.HOSTED_CREATOR_PREVIEW):
+            raise CommandError("Enable ORTIDA_CREATOR_PREVIEW locally or ORTIDA_HOSTED_CREATOR_PREVIEW on Railway.")
         if options["manifest"]:
             try:
                 rows = load_reviews(options["manifest"])

@@ -140,9 +140,6 @@ msgstr "Tekshirish oralig‘i"
 msgid "Check your username, password and authenticator code."
 msgstr "Login, parol va autentifikator kodini tekshiring."
 
-msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
-msgstr "Tekshiruvlar mahalliy yangilash jarayoni ishlayotganida bajariladi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi."
-
 msgid "Choose an entity to explore its connections"
 msgstr "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang"
 
@@ -220,6 +217,9 @@ msgstr "Ijodkor posti"
 
 msgid "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence."
 msgstr "Ijodkor postlari, noshir ro‘yxatlari, birlamchi hujjatlar va xabarlar alohida belgilanadi. Targ‘ibot uchun aniq tavsiya, taklif yoki chaqiriq bo‘lishi kerak. To‘lov, egalik va davom etayotgan biznes aloqasi alohida dalil talab qiladi."
+
+msgid "Creator preview"
+msgstr "Blogerlar · Sinov ko‘rinishi"
 
 msgid "Creators"
 msgstr "Blogerlar"
@@ -431,12 +431,6 @@ msgstr "Bog‘langan profil"
 msgid "List"
 msgstr "Ro‘yxat"
 
-msgid "Local preview"
-msgstr "Mahalliy namuna"
-
-msgid "Local preview · Public profile references"
-msgstr "Mahalliy namuna · Ochiq profillar"
-
 msgid "Manual check"
 msgstr "Qo‘lda tekshirish"
 
@@ -599,6 +593,9 @@ msgstr "Ehtimoliy belgi"
 msgid "Possible match"
 msgstr "Ehtimoliy moslik"
 
+msgid "Preview · Public profile references"
+msgstr "Sinov ko‘rinishi · Ochiq profillar"
+
 msgid "Previous page"
 msgstr "Oldingi sahifa"
 
@@ -641,9 +638,6 @@ msgstr "Targ‘ibot"
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang."
 
-msgid "Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
-msgstr "Ushbu mahalliy ko‘rinishdagi ochiq qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan."
-
 msgid "Published in Ortida"
 msgstr "Ortida’da e’lon qilingan"
 
@@ -670,6 +664,9 @@ msgstr "Yozuv tafsilotlari"
 
 msgid "Records"
 msgstr "Yozuvlar"
+
+msgid "Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
+msgstr "Ushbu sinov ko‘rinishidagi qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan."
 
 msgid "Redirect · manual check"
 msgstr "Yo‘naltirish · qo‘lda tekshirish"
@@ -823,6 +820,9 @@ msgstr "Summa tasdiqlanmagan."
 
 msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
 msgstr "Oxirgi avtomatik tekshiruv manbani tasdiqlay olmadi. Qaydni qo‘lda tekshirish kerak."
+
+msgid "The refresh worker checks due sources. Due dates remain visible if it stops."
+msgstr "Yangilash jarayoni muddati kelgan manbalarni tekshiradi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi."
 
 msgid "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."
 msgstr "Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avval akkaunt, tijoriy belgi va ikkinchi tomonni tasdiqlang."

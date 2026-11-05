@@ -1,10 +1,11 @@
 import json
+from base64 import b64encode
 from io import StringIO
 
 import pytest
 from django.core.management import CommandError, call_command
 
-from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile
+from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, CreatorPreviewTarget
 
 SAMPLE = {
     "slug": "studio-example", "display_name": "O‘rik Studio", "platform": "youtube",
@@ -78,6 +79,36 @@ def test_preview_routes_and_import_are_gated(client, db, settings, tmp_path):
     call_command("import_creator_preview", str(manifest_at(tmp_path, SAMPLE)), stdout=StringIO())
     for path in paths:
         assert client.get(path, REMOTE_ADDR="192.0.2.1", HTTP_X_FORWARDED_FOR="127.0.0.1").status_code == 404
+
+
+def test_hosted_preview_requires_authentication_and_serves_the_same_routes(client, dataset, settings, tmp_path):
+    settings.HOSTED_CREATOR_PREVIEW = True
+    settings.CREATOR_PREVIEW_PASSWORD = "example-test-password-at-least-32-characters"
+    settings.CREATOR_PREVIEW = False
+    settings.ON_RAILWAY = True
+    assert client.get("/healthz").status_code == 503
+    call_command("import_creator_preview", manifest_at(tmp_path, SAMPLE), stdout=StringIO())
+    target = CreatorPreviewTarget.objects.create(slug="fixture-brand", display_name="Fixture brand", kind="brand")
+    CreatorPreviewConnection.objects.create(slug="fixture-record", creator_id=SAMPLE["slug"], target=target,
+        kind="promotion", summary="A fictional test promotion.", source_title="Fixture post",
+        source_url="https://example.org/post", source_date="2025-01-01")
+    assert client.get("/healthz").json()["mode"] == "creator-preview"
+
+    anonymous = client.get("/en/map", REMOTE_ADDR="127.0.0.1", HTTP_AUTHORIZATION="Basic incorrect")
+    assert anonymous.status_code == 401
+    assert anonymous["WWW-Authenticate"] == 'Basic realm="Ortida preview"'
+    assert "no-store" in anonymous["Cache-Control"]
+    assert client.get("/en/coverage/leads").status_code == 401
+
+    credential = b64encode(f"preview:{settings.CREATOR_PREVIEW_PASSWORD}".encode()).decode()
+    auth = {"HTTP_AUTHORIZATION": f"Basic {credential}", "REMOTE_ADDR": "192.0.2.1"}
+    assert client.get("/", **auth)["Location"] == "/uz/map"
+    for path in ("/en/map", "/en/index", "/en/connections/fixture-record", "/en/coverage/leads"):
+        page = client.get(path, **auth)
+        assert page.status_code == 200
+        assert "Authorization" in page["Vary"]
+        assert "no-store" in page["Cache-Control"]
+    assert client.get("/en/staff/sign-in", **auth).status_code == 404
 
 
 def test_map_and_profiles_show_the_same_source_record(client, dataset, settings, tmp_path):

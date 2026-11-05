@@ -13,7 +13,7 @@ from ortida.core.preview_refresh import check_monitor, claim_monitor, source_url
 
 
 class Command(BaseCommand):
-    help = "Check due local-preview sources and collect commercial candidates without publishing connections."
+    help = "Check due creator preview sources and collect commercial candidates without publishing connections."
 
     def add_arguments(self, parser):
         parser.add_argument("--configure", type=Path, help="Explicit local feed configuration JSON")
@@ -21,8 +21,10 @@ class Command(BaseCommand):
         parser.add_argument("--limit", type=int, default=100)
 
     def handle(self, *args, **options):
-        if not settings.CREATOR_PREVIEW:
-            raise CommandError("Set ORTIDA_CREATOR_PREVIEW=1 in local development first.")
+        if not (settings.CREATOR_PREVIEW or settings.HOSTED_CREATOR_PREVIEW):
+            raise CommandError("Enable ORTIDA_CREATOR_PREVIEW locally or ORTIDA_HOSTED_CREATOR_PREVIEW on Railway.")
+        if settings.HOSTED_CREATOR_PREVIEW and options["watch"]:
+            raise CommandError("Use a one-shot scheduled command for hosted source checks.")
         if not 1 <= options["limit"] <= 100:
             raise CommandError("Choose a request limit from 1 to 100.")
         if options["configure"]:

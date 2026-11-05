@@ -140,9 +140,6 @@ msgstr "Интервал проверки"
 msgid "Check your username, password and authenticator code."
 msgstr "Проверьте имя пользователя, пароль и код аутентификатора."
 
-msgid "Checks run while the local refresh worker is running. Due dates remain visible if it stops."
-msgstr "Проверки выполняются, пока работает локальный процесс обновления. При его остановке сроки остаются видимыми."
-
 msgid "Choose an entity to explore its connections"
 msgstr "Выберите объект, чтобы изучить его связи"
 
@@ -220,6 +217,9 @@ msgstr "Пост автора"
 
 msgid "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence."
 msgstr "Посты авторов, списки издателей, первичные документы и публикации СМИ обозначаются отдельно. Продвижение требует явной рекомендации, предложения или приглашения. Оплата, владение и продолжающиеся деловые отношения требуют собственных доказательств."
+
+msgid "Creator preview"
+msgstr "Предпросмотр авторов"
 
 msgid "Creators"
 msgstr "Авторы"
@@ -431,12 +431,6 @@ msgstr "Связанный профиль"
 msgid "List"
 msgstr "Список"
 
-msgid "Local preview"
-msgstr "Локальный просмотр"
-
-msgid "Local preview · Public profile references"
-msgstr "Локальный просмотр · Открытые профили"
-
 msgid "Manual check"
 msgstr "Ручная проверка"
 
@@ -599,6 +593,9 @@ msgstr "Возможный признак"
 msgid "Possible match"
 msgstr "Возможное совпадение"
 
+msgid "Preview · Public profile references"
+msgstr "Предпросмотр · Открытые профили"
+
 msgid "Previous page"
 msgstr "Предыдущая страница"
 
@@ -641,9 +638,6 @@ msgstr "Промо"
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
 
-msgid "Public records in this local preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
-msgstr "Публичные записи в этом локальном просмотре проверены при изучении источников. Независимая редакционная проверка и формальная приёмка выпуска ещё предстоят."
-
 msgid "Published in Ortida"
 msgstr "Опубликовано в Ortida"
 
@@ -670,6 +664,9 @@ msgstr "Детали записи"
 
 msgid "Records"
 msgstr "Записи"
+
+msgid "Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
+msgstr "Записи в этом предпросмотре проверены при изучении источников. Независимая редакционная проверка и формальная приёмка выпуска ещё предстоят."
 
 msgid "Redirect · manual check"
 msgstr "Перенаправление · ручная проверка"
@@ -823,6 +820,9 @@ msgstr "Сумма не установлена."
 
 msgid "The latest automatic check could not verify this source. The recorded observation needs a manual check."
 msgstr "Последняя автоматическая проверка не подтвердила доступность источника. Запись требует ручной проверки."
+
+msgid "The refresh worker checks due sources. Due dates remain visible if it stops."
+msgstr "Процесс обновления проверяет источники по расписанию. При его остановке сроки остаются видимыми."
 
 msgid "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."
 msgstr "Доказательством служат источник и указанный момент. Проверьте аккаунт, коммерческий признак и вторую сторону перед записью связи."

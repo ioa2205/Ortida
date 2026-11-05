@@ -136,7 +136,7 @@ def load_post(post, directory):
 
 
 class Command(BaseCommand):
-    help = "Analyze local post evidence and queue review leads. Gemini is optional and never publishes map records."
+    help = "Analyze supplied post evidence and queue review leads. Gemini is optional and never publishes map records."
 
     def add_arguments(self, parser):
         parser.add_argument("manifest", type=Path)
@@ -144,8 +144,8 @@ class Command(BaseCommand):
         parser.add_argument("--max-calls", type=int, default=3, help="Cap new paid calls for this run (0–20).")
 
     def handle(self, *args, **options):
-        if not settings.CREATOR_PREVIEW:
-            raise CommandError("Set ORTIDA_CREATOR_PREVIEW=1 in local development first.")
+        if not (settings.CREATOR_PREVIEW or settings.HOSTED_CREATOR_PREVIEW):
+            raise CommandError("Enable ORTIDA_CREATOR_PREVIEW locally or ORTIDA_HOSTED_CREATOR_PREVIEW on Railway.")
         remaining = options["max_calls"]
         if not 0 <= remaining <= 20:
             raise CommandError("Choose --max-calls from 0 to 20.")

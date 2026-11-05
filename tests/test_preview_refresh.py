@@ -129,7 +129,7 @@ def test_expired_worker_cannot_overwrite_reclaimed_work(profile):
     assert check_monitor(new, fetch=lambda url: (200, message(1).encode(), "text/html"))[0] == "available"
 
 
-def test_command_is_local_and_configuration_is_atomic(profile, settings, tmp_path):
+def test_command_is_gated_and_configuration_is_atomic(profile, settings, tmp_path):
     settings.CREATOR_PREVIEW = False
     with pytest.raises(CommandError, match="ORTIDA_CREATOR_PREVIEW"):
         call_command("refresh_creator_sources", stdout=StringIO())
@@ -140,6 +140,14 @@ def test_command_is_local_and_configuration_is_atomic(profile, settings, tmp_pat
     with pytest.raises(CommandError, match="configuration rejected"):
         call_command("refresh_creator_sources", "--configure", str(config))
     assert not CreatorPreviewMonitor.objects.exists()
+
+
+def test_hosted_refresh_is_one_shot(transactional_db, settings):
+    settings.CREATOR_PREVIEW = False
+    settings.HOSTED_CREATOR_PREVIEW = True
+    call_command("refresh_creator_sources", stdout=StringIO())
+    with pytest.raises(CommandError, match="one-shot"):
+        call_command("refresh_creator_sources", "--watch")
 
 
 def test_watch_retries_database_outage_without_losing_the_loop(settings, monkeypatch):
