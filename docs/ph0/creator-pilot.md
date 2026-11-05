@@ -34,6 +34,8 @@ The campaign and collaboration sources include the TBC Bank rules on page 1 (§1
 
 The optional `--connections` manifest uses `schema_version: 1` and arrays for `targets` and `connections`. A target has `slug`, `display_name` and `kind`. A connection has `slug`, `creator_id`, `target_id`, `kind`, `summary`, `source_title`, `source_url` and `source_date`. Use `null` for an unknown source publication date. The import validates the endpoint types and source links, then saves profiles, targets and connections atomically. The preview manifests are under ignored `artifacts/creator-preview/`. [Local preview setup](../../README.md#local-creator-preview)
 
+A `founding` record additionally requires `evidence_basis`, `reviewed_on` and `source_locator`. Record the exact founder credit and retain the original source URL. Reuse the stored slug to correct a record. The importer rejects duplicates with a second slug when the creator, target, kind and normalized source are already present.
+
 ## Product-review expansion
 
 ORT-021 expands the local corpus to 70 observations, 39 targets and 48 source URLs. The map groups these into 60 distinct typed connections across 65 nodes. Source research added 36 public commercial observations. Optional manifest fields now include `reviewed_on`, `source_locator`, `evidence_basis`, `disclosure` and `offer`; earlier manifests remain valid. Organization targets distinguish schools and universities from brand identities. The [product audit](../product-review.md) records scope and remaining gaps.

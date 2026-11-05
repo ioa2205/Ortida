@@ -143,6 +143,7 @@ class CreatorPreviewConnection(models.Model):
         CREDIT = "credit", "Episode credit"
         AWARD = "award", "Award listing"
         CONTACT = "contact", "Advertising contact"
+        FOUNDING = "founding", "Founder credit"
 
     slug = models.SlugField(max_length=80, primary_key=True)
     creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="connections")

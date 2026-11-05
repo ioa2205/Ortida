@@ -19,6 +19,7 @@ TARGET_KINDS = {
     "promotion": {"brand", "agency", "event", "organization"}, "campaign": {"brand", "organization"},
     "collaboration": {"brand", "organization"},
     "credit": {"media"}, "award": {"event"}, "contact": {"agency"},
+    "founding": {"brand", "organization", "agency"},
 }
 
 
@@ -72,6 +73,10 @@ def load_profiles(path):
     return profiles
 
 
+def observation_key(creator_id, target_id, kind, source_url):
+    return creator_id, target_id, kind, preview_source_identity(source_url)
+
+
 def load_connections(path, creator_ids):
     manifest = load_manifest(path, ("targets", "connections"))
     targets = {}
@@ -101,16 +106,31 @@ def load_connections(path, creator_ids):
             raise ValueError(f"{label} must reference a listed creator and target.")
         if targets[connection.target_id]["kind"] not in TARGET_KINDS[connection.kind]:
             raise ValueError(f"{label} uses an incompatible target type.")
+        if connection.kind == "founding" and not (
+            connection.reviewed_on and connection.evidence_basis and connection.source_locator.strip()
+        ):
+            raise ValueError(f"{label} needs a checked source and exact locator for the founding role.")
         check_source(connection.source_url, label, connection.source_date)
         check_source(connection.source_url, label, connection.reviewed_on)
         if connection.reviewed_on and connection.source_date and connection.reviewed_on < connection.source_date:
             raise ValueError(f"{label} cannot have been reviewed before the source was published.")
-        source = (connection.creator_id, connection.target_id, connection.kind, preview_source_identity(connection.source_url))
+        source = observation_key(connection.creator_id, connection.target_id, connection.kind, connection.source_url)
         if connection.slug in connections or source in sources:
             raise ValueError(f"{label} duplicates a slug or source.")
         sources.add(source)
         connections[connection.slug] = {key: getattr(connection, key) for key in (CONNECTION_FIELDS - {"slug"}) | details.keys()}
     return targets, connections
+
+
+def check_existing_observations(connections):
+    proposed = {observation_key(row["creator_id"], row["target_id"], row["kind"], row["source_url"]): slug
+                for slug, row in connections.items()}
+    creator_ids = {key[0] for key in proposed}
+    existing = CreatorPreviewConnection.objects.filter(creator_id__in=creator_ids).exclude(pk__in=connections)
+    for slug, *fields in existing.order_by().values_list("slug", "creator_id", "target_id", "kind", "source_url").iterator():
+        incoming = proposed.get(observation_key(*fields))
+        if incoming:
+            raise ValueError(f"Connection {incoming} repeats a stored source. Update the existing record {slug}.")
 
 
 class Command(BaseCommand):
@@ -131,6 +151,8 @@ class Command(BaseCommand):
             with transaction.atomic():
                 for slug, fields in sorted(profiles.items()):
                     CreatorPreviewProfile.objects.update_or_create(slug=slug, defaults=fields)
+                # Every imported connection references a profile locked above until commit.
+                check_existing_observations(connections)
                 for slug, fields in sorted(targets.items()):
                     CreatorPreviewTarget.objects.update_or_create(slug=slug, defaults=fields)
                 for slug, fields in sorted(connections.items()):

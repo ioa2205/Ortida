@@ -58,6 +58,7 @@
 .map-page [data-kind=event], .map-page [data-relation=award] { color: #b7a1f5; }
 .map-page [data-kind=media], .map-page [data-relation=credit] { color: #efa77f; }
 .map-page [data-kind=agency], .map-page [data-relation=contact] { color: #8da9fb; }
+.map-page [data-relation=founding] { color: #e5bc7b; }
 .map-stage { min-height: 0; position: relative; isolation: isolate; }
 #creator-network { position: absolute; inset: 0; cursor: grab; }
 #creator-network:active { cursor: grabbing; }

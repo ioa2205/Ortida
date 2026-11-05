@@ -8,6 +8,9 @@ msgstr "Izohni tekshirish rasm va videoni tekshirish hisoblanmaydi. Qayd etilgan
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
 
+msgid "A founder credit records the role named by the source. Ownership shares and current management require separate evidence."
+msgstr "Asoschilik qaydi manbada ko‘rsatilgan rolni aks ettiradi. Egalik ulushlari va amaldagi boshqaruv alohida dalil talab qiladi."
+
 msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
 msgstr "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtiradi. Uning joylashuvi va uzunligi maketga bog‘liq. Umumiy aloqalar faqat o‘z qaydlarida ko‘rsatilgan da’volarni tasdiqlaydi."
 
@@ -362,6 +365,9 @@ msgstr "Ushbu aloqaga e’tibor"
 msgid "Follow a creator, brand or organization through its documented public activity."
 msgstr "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faoliyatini kuzating."
 
+msgid "Founder credit"
+msgstr "Asoschilik qaydi"
+
 msgid "From"
 msgstr "Boshlanish"
 
@@ -542,8 +548,8 @@ msgstr "Tashkilot"
 msgid "Original source"
 msgstr "Asl manba"
 
-msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."
-msgstr "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini qayd etadi. Targ‘ibot, kampaniyadagi rol, ishtirok qaydi va mukofot ro‘yxati turlicha ma’noga ega. Har bir qayd muayyan manbaga bog‘langan."
+msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, founder credits and award listings have separate meanings. Each observation points to a specific source."
+msgstr "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini qayd etadi. Targ‘ibot, kampaniyadagi rol, asoschilik va mukofot ro‘yxati turlicha ma’noga ega. Har bir qayd muayyan manbaga bog‘langan."
 
 msgid "Other"
 msgstr "Boshqa"

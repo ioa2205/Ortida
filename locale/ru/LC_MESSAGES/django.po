@@ -8,6 +8,9 @@ msgstr "Проверка подписи не означает просмотр �
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Связь — повод для исследования. Проверка начинается с источника."
 
+msgid "A founder credit records the role named by the source. Ownership shares and current management require separate evidence."
+msgstr "Упоминание основателя отражает роль, указанную в источнике. Доли владения и текущее руководство требуют отдельных свидетельств."
+
 msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
 msgstr "Линия объединяет наблюдения с одинаковыми участниками и типом связи. Её положение и длина определяются раскладкой. Общие связи подтверждают только отдельные утверждения в соответствующих записях."
 
@@ -362,6 +365,9 @@ msgstr "Выделить эту связь"
 msgid "Follow a creator, brand or organization through its documented public activity."
 msgstr "Изучайте подтверждённую источниками публичную деятельность автора, бренда или организации."
 
+msgid "Founder credit"
+msgstr "Упоминание основателя"
+
 msgid "From"
 msgstr "С"
 
@@ -542,8 +548,8 @@ msgstr "Организация"
 msgid "Original source"
 msgstr "Первоисточник"
 
-msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."
-msgstr "Ortida фиксирует публичную коммерческую деятельность выбранных авторов и организаций. Продвижение, роль в кампании, участие и упоминание в списке наград имеют разные значения. Каждое наблюдение ссылается на конкретный источник."
+msgid "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, founder credits and award listings have separate meanings. Each observation points to a specific source."
+msgstr "Ortida фиксирует публичную коммерческую деятельность выбранных авторов и организаций. Продвижение, роль в кампании, упоминание в качестве основателя и запись о награде имеют разные значения. Каждое наблюдение ссылается на конкретный источник."
 
 msgid "Other"
 msgstr "Другое"

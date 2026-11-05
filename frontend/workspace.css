@@ -24,6 +24,7 @@
 .app-page [data-kind=event], .app-page [data-relation=award] { color: #b7a1f5; }
 .app-page [data-kind=media], .app-page [data-relation=credit] { color: #efa77f; }
 .app-page [data-kind=agency], .app-page [data-relation=contact] { color: #8da9fb; }
+.app-page [data-relation=founding] { color: #e5bc7b; }
 .app-page [data-kind=organization] { color: #e8c58b; }
 .map-header { grid-template-columns: minmax(120px, .7fr) minmax(180px, 1.3fr) auto auto; gap: clamp(15px, 2.8vw, 40px); }
 .map-navigation { gap: 22px; }

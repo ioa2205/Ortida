@@ -129,3 +129,46 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
     with pytest.raises(CommandError, match="duplicates a slug or source"):
         call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest))
     assert CreatorPreviewConnection.objects.get().source_url == "https://example.org/post"
+
+    document["connections"] = [connection]
+    connection_manifest.write_text(json.dumps(document), encoding="utf-8")
+    call_command("import_creator_preview", profile_manifest, connections=connection_manifest, stdout=StringIO())
+    document["connections"] = [{**connection, "slug": "another-reel-alias",
+                               "source_url": "https://www.instagram.com/reel/Fixture_ID/?igsh=fixture"}]
+    document["targets"][0]["display_name"] = "Name in rejected batch"
+    connection_manifest.write_text(json.dumps(document), encoding="utf-8")
+    updated_profile = manifest_at(tmp_path, {**SAMPLE, "display_name": "Profile in rejected batch"})
+    with pytest.raises(CommandError, match="repeats a stored source.*sample-promo"):
+        call_command("import_creator_preview", updated_profile, connections=connection_manifest, stdout=StringIO())
+    stored = CreatorPreviewConnection.objects.get()
+    assert stored.source_url == "https://www.instagram.com/example/reel/Fixture_ID/"
+    assert stored.target.display_name == "Sample brand"
+    assert stored.creator.display_name == SAMPLE["display_name"]
+
+
+def test_founder_credit_requires_evidence_and_filters_separately(client, db, settings, tmp_path):
+    settings.CREATOR_PREVIEW = True
+    profiles = manifest_at(tmp_path, SAMPLE)
+    connections = tmp_path / "connections.json"
+    role = {"slug": "sample-founder", "creator_id": SAMPLE["slug"], "target_id": "example-agency", "kind": "founding",
+            "summary": "The fictional agency credits this creator as its founder.",
+            "source_title": "Sample agency site", "source_url": "https://example.org/about", "source_date": None}
+    document = {"schema_version": 1,
+                "targets": [{"slug": "example-agency", "display_name": "Example Agency", "kind": "agency"}],
+                "connections": [role]}
+    connections.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(CommandError, match="needs a checked source and exact locator"):
+        call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
+    assert not CreatorPreviewProfile.objects.exists()
+
+    role.update(reviewed_on="2025-01-01", source_locator="About page, founding team section", evidence_basis="document")
+    connections.write_text(json.dumps(document), encoding="utf-8")
+    call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
+    graph = client.get("/en/map").context["graph"]
+    assert [edge["kind"] for edge in graph["edges"]] == ["founding"]
+    assert b"/en/connections/sample-founder" in client.get("/en/connections?kind=founding").content
+    assert b"/en/connections/sample-founder" not in client.get("/en/connections?kind=promotion").content
+    detail = client.get("/en/connections/sample-founder")
+    assert detail.status_code == 200
+    assert b"Ownership shares and current management require separate evidence." in detail.content
+    assert b"About page, founding team section" in detail.content

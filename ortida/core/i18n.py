@@ -111,7 +111,8 @@ LABELS = {
     "no_candidates": _("No new candidates awaiting review."), "manual_sources": _("Sources checked manually"),
     "manual_sources_note": _("Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."),
     "needs_review": _("Needs review"), "method_scope_title": _("What is in this network"),
-    "method_scope": _("Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, credits and award listings have separate meanings. Each observation points to a specific source."),
+    "method_scope": _("Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, founder credits and award listings have separate meanings. Each observation points to a specific source."),
+    "founding_scope": _("A founder credit records the role named by the source. Ownership shares and current management require separate evidence."),
     "method_read_title": _("Read the observation before the pattern"),
     "method_read": _("A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."),
     "method_evidence_title": _("Evidence and uncertainty"),
@@ -179,6 +180,7 @@ PREVIEW_KINDS = {"creator": _("Creator"), "brand": LABELS["brand"], "media": _("
 PREVIEW_RELATIONS = {
     "promotion": _("Promotion"), "campaign": _("Campaign"), "collaboration": _("Collaboration listed"),
     "credit": _("Episode credit"), "award": _("Award listing"), "contact": _("Advertising contact"),
+    "founding": _("Founder credit"),
 }
 PREVIEW_BASES = {"post": _("Creator post"), "publisher": _("Publisher listing"),
                  "document": _("Primary document"), "report": _("Reported listing")}

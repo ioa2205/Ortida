@@ -6,13 +6,14 @@
   <p lang="en">{{ record.summary }}</p>
   <a class="preview-source-link" href="{{ record.source_url }}" rel="noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
   {% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}<p class="preview-muted">{{ t.compensation_unknown }}</p>{% endif %}
+  {% if record.kind == 'founding' %}<p class="preview-muted">{{ t.founding_scope }}</p>{% endif %}
   {% if record.offer %}<h3 class="map-kicker">{{ t.offer }}</h3><p lang="en">{{ record.offer }}</p><p class="preview-muted">{{ t.offer_note }}</p>{% endif %}
   <dl class="evidence-facts">
     <div><dt>{{ t.evidence_basis }}</dt><dd>{{ record.evidence_basis|default:'—' }}</dd></div>
     <div><dt>{{ t.source_published }}</dt><dd>{{ record.source_date|date:'Y-m-d'|default:t.undated }}</dd></div>
     <div><dt>{{ t.evidence_checked }}</dt><dd>{{ record.reviewed_on|date:'Y-m-d'|default:'—' }}</dd></div>
     {% if record.source_locator %}<div><dt>{{ t.locator }}</dt><dd lang="en">{{ record.source_locator }}</dd></div>{% endif %}
-    {% if record.kind == 'promotion' or record.kind == 'campaign' %}<div><dt>{{ t.ad_disclosure }}</dt><dd>{% if record.disclosure %}<span lang="uz-Latn">{{ record.disclosure }}</span>{% else %}{{ t.no_disclosure }}{% endif %}</dd></div>{% endif %}
+    {% if record.disclosure or record.kind == 'promotion' or record.kind == 'campaign' %}<div><dt>{{ t.ad_disclosure }}</dt><dd>{{ record.disclosure|default:t.no_disclosure }}</dd></div>{% endif %}
     <div><dt>{{ t.automated_check }}</dt><dd class="source-state" data-status="{{ record.monitor.status }}">{{ record.source_status }}{% if record.monitor.checked_at %}<small>{{ record.monitor.checked_at|date:'Y-m-d H:i' }}</small>{% endif %}</dd></div>
   </dl>
   {% if record.source_changed %}<p class="source-alert">{{ t.source_changed }}</p>{% endif %}

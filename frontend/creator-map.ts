@@ -10,7 +10,7 @@ const nodeColors: Record<string, string> = {
 };
 const edgeColors: Record<string, string> = {
   promotion: '#b9d77a', campaign: '#e7ed90', collaboration: '#b2c773',
-  credit: '#e5a07d', award: '#a48fd8', contact: '#8da9fb',
+  credit: '#e5a07d', award: '#a48fd8', contact: '#8da9fb', founding: '#e5bc7b',
 };
 
 const styles: StylesheetJson = [
