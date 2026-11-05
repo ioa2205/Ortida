@@ -1,12 +1,11 @@
 {% extends 'base.html' %}
-{% block title %}{{ t.creators }} · Ortida{% endblock %}
+{% block title %}{{ t.index }} · Ortida{% endblock %}
+{% block page_banner %}{% endblock %}
 {% block content %}
-<div class="page-container creator-directory">
-  <header class="explore-intro">
-    <div>
-      <h1>{{ t.creator_heading }}</h1>
-      <p class="intro-copy">{{ t.creator_intro }}</p>
-    </div>
+<div class="creator-directory">
+  <header class="index-header">
+    <h1>{{ t.creators }}</h1>
+    <a href="{% url 'creator_map' locale=locale %}">{{ t.map_back }} <span aria-hidden="true">↗</span></a>
   </header>
   <form class="creator-filters" method="get" role="search">
     <label for="creator-name" class="sr-only">{{ t.creator_search }}</label>
@@ -20,22 +19,16 @@
   </form>
   <div class="creator-results">
     <p><strong>{{ creators|length }}</strong> {{ t.creator_results }}</p>
-    <a href="{% url 'explore' locale=locale %}">{{ t.creator_examples }} <span aria-hidden="true">↗</span></a>
   </div>
-  <div class="creator-grid">
-    {% for creator in creators %}
-    <a class="creator-card" href="{% url 'creator' locale=locale slug=creator.slug %}">
-      <span class="entity-avatar" aria-hidden="true">{{ creator.display_name|first|upper }}</span>
-      <div>
-        <h2>{{ creator.display_name }}</h2>
-        <p>@{{ creator.handle }}</p>
-        <span class="badge">{{ creator.get_platform_display }}</span>
-      </div>
-      <span class="creator-arrow" aria-hidden="true">→</span>
-    </a>
-    {% empty %}
-    <p class="empty-state">{{ t.creator_empty }}</p>
-    {% endfor %}
-  </div>
+  {% if creators %}
+  <ul class="creator-list" role="list">
+    {% for creator in creators %}<li><a class="creator-row" href="{% url 'creator' locale=locale slug=creator.slug %}">
+      <span class="index-number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span>
+      <span class="index-name"><strong>{{ creator.display_name }}</strong><small>@{{ creator.handle }}</small></span>
+      <span class="index-platform">{{ creator.get_platform_display }}</span>
+      <span class="index-connections" aria-label="{{ t.map_count }} {{ creator.connection_count }}">{{ creator.connection_count }} <span aria-hidden="true">↗</span></span>
+    </a></li>{% endfor %}
+  </ul>
+  {% else %}<p class="preview-muted">{{ t.creator_empty }}</p>{% endif %}
 </div>
 {% endblock %}

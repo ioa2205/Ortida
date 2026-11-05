@@ -5,11 +5,17 @@ msgstr "Project-Id-Version: Ortida 0.1\nLanguage: ru\nContent-Type: text/plain; 
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Связь — повод для исследования. Проверка начинается с источника."
 
-msgid "A selection from public channels, awards and audience lists. Every profile links to a source."
-msgstr "Подборка по открытым каналам, премиям и рейтингам аудитории. В каждом профиле есть ссылка на источник."
-
 msgid "Accessed / captured"
 msgstr "Дата доступа / фиксации"
+
+msgid "Advertising contact"
+msgstr "Контакт для рекламы"
+
+msgid "Agency"
+msgstr "Агентство"
+
+msgid "All"
+msgstr "Все"
 
 msgid "All evidence"
 msgstr "Все основания"
@@ -26,14 +32,26 @@ msgstr "Сумма"
 msgid "Apply filters"
 msgstr "Применить фильтры"
 
+msgid "Award listing"
+msgstr "Упоминание в премии"
+
 msgid "Back to creators"
 msgstr "К списку авторов"
 
 msgid "Back to exploration"
 msgstr "Вернуться к исследованию"
 
+msgid "Back to map"
+msgstr "К карте"
+
 msgid "Brand"
 msgstr "Бренд"
+
+msgid "Browse all records"
+msgstr "Все записи"
+
+msgid "Campaign"
+msgstr "Кампания"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
@@ -44,20 +62,32 @@ msgstr "Выберите объект, чтобы изучить его связ
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
 
+msgid "Close details"
+msgstr "Закрыть детали"
+
+msgid "Collaboration listed"
+msgstr "Указанное сотрудничество"
+
 msgid "Compensation"
 msgstr "Вознаграждение"
 
 msgid "Completion of payment is not established."
 msgstr "Завершение платежа не установлено."
 
+msgid "Connections"
+msgstr "Связи"
+
 msgid "Coverage"
 msgstr "Охват"
 
+msgid "Creator"
+msgstr "Автор"
+
+msgid "Creator network"
+msgstr "Сеть авторов"
+
 msgid "Creators"
 msgstr "Авторы"
-
-msgid "Creators in Uzbekistan"
-msgstr "Авторы Узбекистана"
 
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Текущие ограничения действуют и для старых версий и доказательств."
@@ -92,8 +122,17 @@ msgstr "Документированные связи. Ясные границы
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
 
+msgid "Entities"
+msgstr "Объекты"
+
+msgid "Episode credit"
+msgstr "Участие в выпуске"
+
 msgid "Equivalent relationship list"
 msgstr "Эквивалентный список связей"
+
+msgid "Event"
+msgstr "Событие"
 
 msgid "Event dates and capture dates are separate."
 msgstr "Дата события и дата фиксации различаются."
@@ -125,9 +164,6 @@ msgstr "Исследовать"
 msgid "Explore connections"
 msgstr "Изучить связи"
 
-msgid "Explore fictional relationships"
-msgstr "Посмотреть вымышленные связи"
-
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
 
@@ -136,6 +172,9 @@ msgstr "Соглашение о вознаграждении документи�
 
 msgid "Fictional demonstration · No real-world claims"
 msgstr "Вымышленные примеры · Не утверждения о реальных лицах"
+
+msgid "Filter connections"
+msgstr "Фильтр связей"
 
 msgid "Filters"
 msgstr "Фильтры"
@@ -149,14 +188,23 @@ msgstr "Уместить выбранное"
 msgid "From"
 msgstr "С"
 
+msgid "Highlight a type"
+msgstr "Выделить тип"
+
 msgid "Identity / account"
 msgstr "Личность / аккаунт"
 
 msgid "Include undated records"
 msgstr "Включить записи без даты"
 
+msgid "Index"
+msgstr "Указатель"
+
 msgid "Inspect record"
 msgstr "Открыть запись"
+
+msgid "Key"
+msgstr "Основные"
 
 msgid "Language"
 msgstr "Язык"
@@ -164,11 +212,17 @@ msgstr "Язык"
 msgid "List"
 msgstr "Список"
 
+msgid "Local preview"
+msgstr "Локальный просмотр"
+
 msgid "Local preview · Public profile references"
 msgstr "Локальный просмотр · Открытые профили"
 
 msgid "Map"
 msgstr "Карта"
+
+msgid "Media"
+msgstr "Медиа"
 
 msgid "Methodology"
 msgstr "Методология"
@@ -176,8 +230,14 @@ msgstr "Методология"
 msgid "Name or @handle"
 msgstr "Имя или @аккаунт"
 
+msgid "Names"
+msgstr "Названия"
+
 msgid "Names, brands, products…"
 msgstr "Имена, бренды, продукты…"
+
+msgid "Network"
+msgstr "Сеть"
 
 msgid "Next page"
 msgstr "Следующая страница"
@@ -194,17 +254,29 @@ msgstr "Подходящих опубликованных записей нет"
 msgid "No real accounts monitored"
 msgstr "Реальные аккаунты не отслеживались"
 
+msgid "No sourced connections in this view."
+msgstr "Здесь нет связей с источниками."
+
+msgid "Off"
+msgstr "Скрыть"
+
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
 
 msgid "Open account"
 msgstr "Открыть аккаунт"
 
+msgid "Orbit"
+msgstr "Орбита"
+
 msgid "Organization"
 msgstr "Организация"
 
 msgid "Other"
 msgstr "Другое"
+
+msgid "Overview"
+msgstr "Обзор"
 
 msgid "Ownership basis"
 msgstr "Основание владения"
@@ -233,11 +305,23 @@ msgstr "Продукт"
 msgid "Profile reference"
 msgstr "Источник профиля"
 
+msgid "Promotion"
+msgstr "Промо"
+
+msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
+msgstr "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
+
 msgid "Published in Ortida"
 msgstr "Опубликовано в Ortida"
 
 msgid "Record"
 msgstr "Запись"
+
+msgid "Record inspector"
+msgstr "Детали записи"
+
+msgid "Records"
+msgstr "Записи"
 
 msgid "Relationship"
 msgstr "Связь"
@@ -260,8 +344,17 @@ msgstr "Область утверждения"
 msgid "Search"
 msgstr "Поиск"
 
+msgid "Search creators, brands, shows…"
+msgstr "Поиск авторов, брендов, шоу…"
+
+msgid "Selected records"
+msgstr "Избранные записи"
+
 msgid "Share"
 msgstr "Доля"
+
+msgid "Show on map"
+msgstr "Показать на карте"
 
 msgid "Skip to main content"
 msgstr "Перейти к основному содержанию"
@@ -277,6 +370,9 @@ msgstr "Дата публикации источника"
 
 msgid "Source text is shown in its original language."
 msgstr "Текст источника приведён на языке оригинала."
+
+msgid "Sources"
+msgstr "Источники"
 
 msgid "Status"
 msgstr "Статус"
@@ -302,6 +398,9 @@ msgstr "Сумма не установлена."
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
 
+msgid "This profile has no sourced connections yet."
+msgstr "Для этого профиля пока нет связей с источниками."
+
 msgid "This record is currently unavailable"
 msgstr "Эта запись сейчас недоступна"
 
@@ -317,11 +416,17 @@ msgstr "Перевод пока недоступен"
 msgid "Undated"
 msgstr "Без даты"
 
+msgid "Uzbekistan’s creator network"
+msgstr "Сеть авторов Узбекистана"
+
 msgid "View evidence"
 msgstr "Открыть доказательство"
 
 msgid "What remains unknown"
 msgstr "Что остаётся неизвестным"
+
+msgid "What the source shows"
+msgstr "Что показывает источник"
 
 msgid "What this supports"
 msgstr "Что это подтверждает"

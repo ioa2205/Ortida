@@ -4,7 +4,7 @@ from io import StringIO
 import pytest
 from django.core.management import CommandError, call_command
 
-from ortida.core.models import CreatorPreviewProfile
+from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile
 
 SAMPLE = {
     "slug": "studio-example", "display_name": "O‘rik Studio", "platform": "youtube",
@@ -49,7 +49,7 @@ def test_import_rejects_unsafe_references(db, settings, tmp_path, invalid):
 def test_local_preview_search_and_profile_links(client, dataset, settings, tmp_path):
     settings.CREATOR_PREVIEW = True
     call_command("import_creator_preview", str(manifest_at(tmp_path, SAMPLE)), stdout=StringIO())
-    assert client.get("/")["Location"] == "/uz/creators"
+    assert client.get("/")["Location"] == "/uz/map"
     results = client.get("/en/creators", {"q": "@ORIK_studio", "platform": "youtube"})
     assert results.status_code == 200
     assert "O‘rik Studio" in results.content.decode()
@@ -69,9 +69,49 @@ def test_preview_routes_and_import_are_gated(client, db, settings, tmp_path):
     with pytest.raises(CommandError, match="ORTIDA_CREATOR_PREVIEW"):
         call_command("import_creator_preview", str(manifest_at(tmp_path, SAMPLE)))
     assert client.get("/")["Location"] == "/uz/explore"
-    for path in ("/en/creators", "/en/creators/studio-example"):
+    paths = ("/en/creators", "/en/creators/studio-example", "/en/map", "/en/connections/sample-promo")
+    for path in paths:
         assert client.get(path).status_code == 404
     settings.CREATOR_PREVIEW = True
     call_command("import_creator_preview", str(manifest_at(tmp_path, SAMPLE)), stdout=StringIO())
-    for path in ("/en/creators", "/en/creators/studio-example"):
+    for path in paths:
         assert client.get(path, REMOTE_ADDR="192.0.2.1", HTTP_X_FORWARDED_FOR="127.0.0.1").status_code == 404
+
+
+def test_map_and_profiles_show_the_same_source_record(client, dataset, settings, tmp_path):
+    settings.CREATOR_PREVIEW = True
+    profile_manifest = manifest_at(tmp_path, SAMPLE)
+    connection_manifest = tmp_path / "connections.json"
+    document = {
+        "schema_version": 1,
+        "targets": [{"slug": "sample-brand", "display_name": "Sample brand", "kind": "brand"}],
+        "connections": [{
+            "slug": "sample-promo", "creator_id": SAMPLE["slug"], "target_id": "sample-brand", "kind": "promotion",
+            "summary": "The studio offered a code in this fictional test.",
+            "source_title": "Example post", "source_url": "https://example.org/post", "source_date": "2025-01-01",
+        }],
+    }
+    connection_manifest.write_text(json.dumps(document), encoding="utf-8")
+    for _ in range(2):
+        call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest), stdout=StringIO())
+    assert CreatorPreviewConnection.objects.count() == 1
+
+    page = client.get("/en/map")
+    assert page.status_code == 200
+    graph = page.context["graph"]
+    assert {node["id"] for node in graph["nodes"]} == {"creator-studio-example", "target-sample-brand"}
+    assert graph["edges"] == [{"id": "record-sample-promo", "source": "creator-studio-example",
+                                "target": "target-sample-brand", "kind": "promotion"}]
+    assert b'data-map-panel="record=sample-promo"' in page.content
+    assert b'href="https://example.org/post"' in page.content
+    assert b"/en/connections/sample-promo" in client.get("/en/creators/studio-example").content
+    evidence = client.get("/en/connections/sample-promo")
+    assert evidence.status_code == 200
+    assert b'href="https://example.org/post"' in evidence.content
+    assert b"Whether compensation was received is not established." in evidence.content
+
+    document["targets"][0]["kind"] = "event"
+    connection_manifest.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(CommandError, match="incompatible target type"):
+        call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest))
+    assert CreatorPreviewConnection.objects.get().target.kind == "brand"

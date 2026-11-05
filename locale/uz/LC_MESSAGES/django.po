@@ -5,11 +5,17 @@ msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; 
 msgid "A connection is a question to investigate. The source is where verification begins."
 msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
 
-msgid "A selection from public channels, awards and audience lists. Every profile links to a source."
-msgstr "Ochiq kanallar, mukofotlar va auditoriya ro‘yxatlari asosida tanlandi. Har bir profilda manbaga havola bor."
-
 msgid "Accessed / captured"
 msgstr "Ko‘rilgan / saqlangan vaqt"
+
+msgid "Advertising contact"
+msgstr "Reklama uchun aloqa"
+
+msgid "Agency"
+msgstr "Agentlik"
+
+msgid "All"
+msgstr "Barchasi"
 
 msgid "All evidence"
 msgstr "Barcha dalillar"
@@ -26,14 +32,26 @@ msgstr "Summa"
 msgid "Apply filters"
 msgstr "Filtrlarni qo‘llash"
 
+msgid "Award listing"
+msgstr "Mukofot ro‘yxati"
+
 msgid "Back to creators"
 msgstr "Blogerlar ro‘yxatiga qaytish"
 
 msgid "Back to exploration"
 msgstr "O‘rganishga qaytish"
 
+msgid "Back to map"
+msgstr "Xaritaga qaytish"
+
 msgid "Brand"
 msgstr "Brend"
+
+msgid "Browse all records"
+msgstr "Barcha yozuvlarni ko‘rish"
+
+msgid "Campaign"
+msgstr "Kampaniya"
 
 msgid "Change your filters. No matches do not prove that a relationship never existed."
 msgstr "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi."
@@ -44,20 +62,32 @@ msgstr "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang"
 msgid "Clear filters"
 msgstr "Filtrlarni tozalash"
 
+msgid "Close details"
+msgstr "Tafsilotlarni yopish"
+
+msgid "Collaboration listed"
+msgstr "Qayd etilgan hamkorlik"
+
 msgid "Compensation"
 msgstr "Haq turi"
 
 msgid "Completion of payment is not established."
 msgstr "To‘lov yakunlangani tasdiqlanmagan."
 
+msgid "Connections"
+msgstr "Aloqalar"
+
 msgid "Coverage"
 msgstr "Qamrov"
 
+msgid "Creator"
+msgstr "Bloger"
+
+msgid "Creator network"
+msgstr "Blogerlar aloqalari"
+
 msgid "Creators"
 msgstr "Blogerlar"
-
-msgid "Creators in Uzbekistan"
-msgstr "O‘zbekiston blogerlari"
 
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli."
@@ -92,8 +122,17 @@ msgstr "Hujjatli aloqalar. Aniq chegaralar."
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
 
+msgid "Entities"
+msgstr "Subyektlar"
+
+msgid "Episode credit"
+msgstr "Ko‘rsatuv ishtiroki"
+
 msgid "Equivalent relationship list"
 msgstr "Xuddi shu aloqalar ro‘yxati"
+
+msgid "Event"
+msgstr "Tadbir"
 
 msgid "Event dates and capture dates are separate."
 msgstr "Voqea sanasi va saqlash sanasi alohida."
@@ -125,9 +164,6 @@ msgstr "O‘rganish"
 msgid "Explore connections"
 msgstr "Aloqalarni o‘rganish"
 
-msgid "Explore fictional relationships"
-msgstr "To‘qima aloqalarni ko‘rish"
-
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing."
 
@@ -136,6 +172,9 @@ msgstr "Haq to‘lash kelishuvi hujjatlashtirilgan"
 
 msgid "Fictional demonstration · No real-world claims"
 msgstr "To‘qima namuna · Haqiqiy shaxslar haqida da’vo yo‘q"
+
+msgid "Filter connections"
+msgstr "Aloqalarni filtrlash"
 
 msgid "Filters"
 msgstr "Filtrlar"
@@ -149,14 +188,23 @@ msgstr "Tanlovni sig‘dirish"
 msgid "From"
 msgstr "Boshlanish"
 
+msgid "Highlight a type"
+msgstr "Turni ajratish"
+
 msgid "Identity / account"
 msgstr "Shaxs / akkaunt"
 
 msgid "Include undated records"
 msgstr "Sanasi noma’lum yozuvlar ham"
 
+msgid "Index"
+msgstr "Ro‘yxat"
+
 msgid "Inspect record"
 msgstr "Yozuvni ko‘rish"
+
+msgid "Key"
+msgstr "Asosiy"
 
 msgid "Language"
 msgstr "Til"
@@ -164,11 +212,17 @@ msgstr "Til"
 msgid "List"
 msgstr "Ro‘yxat"
 
+msgid "Local preview"
+msgstr "Mahalliy namuna"
+
 msgid "Local preview · Public profile references"
 msgstr "Mahalliy namuna · Ochiq profillar"
 
 msgid "Map"
 msgstr "Xarita"
+
+msgid "Media"
+msgstr "Media"
 
 msgid "Methodology"
 msgstr "Metodologiya"
@@ -176,8 +230,14 @@ msgstr "Metodologiya"
 msgid "Name or @handle"
 msgstr "Ism yoki @foydalanuvchi"
 
+msgid "Names"
+msgstr "Nomlar"
+
 msgid "Names, brands, products…"
 msgstr "Ismlar, brendlar, mahsulotlar…"
+
+msgid "Network"
+msgstr "Tarmoq"
 
 msgid "Next page"
 msgstr "Keyingi sahifa"
@@ -194,17 +254,29 @@ msgstr "Mos e’lon qilingan yozuvlar yo‘q"
 msgid "No real accounts monitored"
 msgstr "Haqiqiy akkauntlar kuzatilmagan"
 
+msgid "No sourced connections in this view."
+msgstr "Bu ko‘rinishda manbali aloqalar yo‘q."
+
+msgid "Off"
+msgstr "Yashirish"
+
 msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
 msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi."
 
 msgid "Open account"
 msgstr "Profilni ochish"
 
+msgid "Orbit"
+msgstr "Orbita"
+
 msgid "Organization"
 msgstr "Tashkilot"
 
 msgid "Other"
 msgstr "Boshqa"
+
+msgid "Overview"
+msgstr "Umumiy ko‘rinish"
 
 msgid "Ownership basis"
 msgstr "Egalik asosi"
@@ -233,11 +305,23 @@ msgstr "Mahsulot"
 msgid "Profile reference"
 msgstr "Profil manbasi"
 
+msgid "Promotion"
+msgstr "Targ‘ibot"
+
+msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
+msgstr "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang."
+
 msgid "Published in Ortida"
 msgstr "Ortida’da e’lon qilingan"
 
 msgid "Record"
 msgstr "Yozuv"
+
+msgid "Record inspector"
+msgstr "Yozuv tafsilotlari"
+
+msgid "Records"
+msgstr "Yozuvlar"
 
 msgid "Relationship"
 msgstr "Aloqa"
@@ -260,8 +344,17 @@ msgstr "Doira"
 msgid "Search"
 msgstr "Qidirish"
 
+msgid "Search creators, brands, shows…"
+msgstr "Bloger, brend yoki ko‘rsatuvni izlash…"
+
+msgid "Selected records"
+msgstr "Tanlangan yozuvlar"
+
 msgid "Share"
 msgstr "Ulush"
+
+msgid "Show on map"
+msgstr "Xaritada ko‘rsatish"
 
 msgid "Skip to main content"
 msgstr "Asosiy mazmunga o‘tish"
@@ -277,6 +370,9 @@ msgstr "Manba e’lon qilingan sana"
 
 msgid "Source text is shown in its original language."
 msgstr "Manba matni asl tilida berilgan."
+
+msgid "Sources"
+msgstr "Manbalar"
 
 msgid "Status"
 msgstr "Holat"
@@ -302,6 +398,9 @@ msgstr "Summa tasdiqlanmagan."
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas."
 
+msgid "This profile has no sourced connections yet."
+msgstr "Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q."
+
 msgid "This record is currently unavailable"
 msgstr "Bu yozuv hozir mavjud emas"
 
@@ -317,11 +416,17 @@ msgstr "Tarjima hali mavjud emas"
 msgid "Undated"
 msgstr "Sana noma’lum"
 
+msgid "Uzbekistan’s creator network"
+msgstr "O‘zbekiston blogerlari aloqalari"
+
 msgid "View evidence"
 msgstr "Dalilni ko‘rish"
 
 msgid "What remains unknown"
 msgstr "Nima noma’lum qolmoqda"
+
+msgid "What the source shows"
+msgstr "Manba nimani ko‘rsatadi"
 
 msgid "What this supports"
 msgstr "Bu nimani tasdiqlaydi"

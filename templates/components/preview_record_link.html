@@ -1,0 +1,5 @@
+<a class="preview-record-link" href="{% url 'creator_connection' locale=locale slug=record.id %}"{% if in_map %} data-map-select="record={{ record.id }}"{% endif %}>
+  <span class="preview-record-kind" data-relation="{{ record.kind }}">{{ record.kind_label }}</span>
+  <strong>{% if counterpart %}{{ counterpart }}{% else %}{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}{% endif %}</strong>
+  <span class="record-link-arrow" aria-hidden="true">↗</span>
+</a>

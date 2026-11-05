@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.4 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator profiles and a fictional application slice.
+Version: 1.5 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, a local creator network and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -42,7 +42,7 @@ Locale prefixes are `/uz/`, `/ru/`, and `/en/`; `/uz/` emits `lang="uz-Latn"`. O
 
 Editorial routes under `/staff/` have separate navigation: Inbox, Review, Entities, Sources, Cases, Jobs, and Audit. Robots/noindex are supplementary; authorization protects every route and file. No private resource is made public simply because its ID can be guessed.
 
-The [local creator preview](README.md#local-creator-preview) adds `/{locale}/creators` and `/{locale}/creators/{slug}` under ORT-019. It uses the shared header and language controls. The directory filters by name, handle and platform. The detail page links to the public account and the dated source used to check the reference. Preview rows live in a dedicated table, with a stable slug and unique platform and handle pair. The local debug flag, database host and loopback request address gate access. The relationship explorer and its API continue to use their fictional dataset.
+The [local creator preview](README.md#local-creator-preview) opens on `/{locale}/map` under ORT-020. `/{locale}/creators` is the flat creator index and `/{locale}/creators/{slug}` links to the account, source and relevant connection records. `/{locale}/connections/{slug}` provides a standalone text version of each map record. The local debug flag, database host and loopback request address gate these routes. The versioned relationship explorer and API use the separate fictional dataset.
 
 ### 2.2 Navigation
 
@@ -114,13 +114,13 @@ Desktop supports sortable columns; mobile uses readable stacked cards. Sort choi
 
 ### 4.4 Map
 
-Open at one hop around a selected entity. Without a focal entity, show a searchable entry state and a few clearly labeled curated examples; do not render the entire database. Default render budget: 75 nodes/150 aggregated edges; server hard cap: 200 nodes/400 edges. “Show more” is bounded and requires another explicit request. Return total matching counts and what was omitted.
+Open on a bounded network overview. Select an entity to highlight one hop and show its connections in the inspector. The shared query contract has a default budget of 75 nodes and 150 aggregated edges and a hard cap of 200 nodes and 400 edges. A larger dataset shows what was omitted. The local map uses a curated 42-node dataset and opens the inspector in place with `#node=…` or `#record=…` links.
 
 Node shape and visible text encode kind: person circle, brand rounded square, product hexagon, organization square. Color supplements these distinctions. Node size is fixed within a kind; no implied power or moral significance. Position reflects layout, not geography. Use directional arrows and plain-language labels on selection. Aggregate only identical subject/type/object edges; expose counts and an occurrence list on selection. Mixed evidence classes receive “Mixed evidence,” never the strongest badge.
 
 Default edges are neutral. A selected edge is emphasized; reported-only context is not promoted into a documented ownership/payment edge. Do not encode payment and review in the same line style. Show status badges in the inspector. In PH5, a multi-step path is a sequence of independently explained assertions, with a notice that it does not establish a direct relationship between endpoints.
 
-Controls: zoom in/out, fit selection, reset, pause layout, label toggle, and open equivalent list. Layout runs once and stabilizes; no perpetual rotation or force animation. Provide a keyboard-selectable node/neighbor list and relationship list outside canvas. All graph actions can be performed through these lists. Pan/zoom/drag are enhancements, not required actions. Maintain a readable DOM summary for screen readers.
+The local map uses a full-height dark canvas with type colors, a left filter rail, top search and map/index navigation, and a right inspector. Network and Orbit set stable positions. Zoom, fit and name controls stay on the canvas. Search and the record list provide a keyboard path to the same sources. On phones, filters scroll horizontally and details appear below the canvas. The graph overview uses recorded degree for node size.
 
 ### 4.5 Timeline
 
@@ -186,7 +186,7 @@ Cases expose receipt, status, owner, due target, requests for more information, 
 
 ### 5.1 Original visual direction
 
-Aim for a clear public research service: warm white background, ink text, restrained teal actions, slate separators, generous spacing, and precise evidence typography. No alarm-red financial network, neon accents, detective imagery, or implied criminality. Suggested tokens (all combinations require contrast verification):
+Use a dark workspace for the map and warm white for the index and record pages. Use spacing and horizontal rules to group content. Keep the directory, filters and evidence free of outlined cards. Map colors indicate the documented relation or entity type. Suggested tokens for the light pages (all combinations require contrast verification):
 
 | Token | Initial value / use |
 | --- | --- |
@@ -196,10 +196,10 @@ Aim for a clear public research service: warm white background, ink text, restra
 | Border | `#CBD5D9` |
 | Review warning | `#805400` text on `#FFF4D6` |
 | Withdrawal/error | `#9C3030` text on `#FFF0EE` |
-| Spacing / radius | 4 px base; 8/12/16/24/32/48 px; 8 px cards, 6 px controls. |
+| Spacing | 4 px base with 8/12/16/24/32/48 px steps. |
 | Typography | Self-hosted Noto Sans with Latin/Cyrillic coverage after license verification; system sans fallback. Body 16 px/1.5, evidence 16–18 px, supporting text ≥14 px. Tabular numerals for dates/counts. |
 
-One dominant action per panel. Evidence cards emphasize the proposition and locator rather than a giant publisher logo. Use icons with labels; status text remains visible at all sizes. Long Uzbek/Russian strings wrap without clipping. Avoid all-caps paragraphs. Dark mode is optional after light-theme validation, not a beta blocker.
+Give each panel one dominant action. Keep the proposition and locator visible in evidence. Use icons with labels and allow long Uzbek and Russian strings to wrap. Reserve uppercase text for short labels.
 
 ### 5.2 Accessibility contract
 

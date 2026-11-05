@@ -121,6 +121,43 @@ class CreatorPreviewProfile(models.Model):
         return f"{prefixes[self.platform]}{self.handle}"
 
 
+class CreatorPreviewTarget(models.Model):
+    class Kind(models.TextChoices):
+        BRAND = "brand", "Brand"
+        AGENCY = "agency", "Agency"
+        EVENT = "event", "Event"
+        MEDIA = "media", "Media"
+
+    slug = models.SlugField(max_length=80, primary_key=True)
+    display_name = models.CharField(max_length=120)
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+
+
+class CreatorPreviewConnection(models.Model):
+    class Kind(models.TextChoices):
+        PROMOTION = "promotion", "Promotion"
+        CAMPAIGN = "campaign", "Campaign"
+        COLLABORATION = "collaboration", "Collaboration listed"
+        CREDIT = "credit", "Episode credit"
+        AWARD = "award", "Award listing"
+        CONTACT = "contact", "Advertising contact"
+
+    slug = models.SlugField(max_length=80, primary_key=True)
+    creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="connections")
+    target = models.ForeignKey(CreatorPreviewTarget, on_delete=models.CASCADE, related_name="connections")
+    kind = models.CharField(max_length=16, choices=Kind.choices)
+    summary = models.CharField(max_length=420)
+    source_title = models.CharField(max_length=150)
+    source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
+    source_date = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
+        constraints = [models.UniqueConstraint(
+            fields=["creator", "target", "kind", "source_url"], name="preview_connection_source_key",
+        )]
+
+
 class Alias(SyntheticModel):
     entity = models.ForeignKey(Entity, related_name="aliases", on_delete=models.PROTECT)
     value = models.CharField(max_length=240)

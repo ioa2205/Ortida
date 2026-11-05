@@ -1,4 +1,5 @@
 import './styles.css';
+import './creator-map.css';
 
 document.documentElement.classList.add('has-js');
 document.querySelector<HTMLElement>('[data-error-summary]')?.focus();
@@ -11,6 +12,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-toggle-filters]').forEach(bu
     panel?.classList.toggle('is-open', !expanded);
   });
 });
+
+const creatorMap = document.querySelector<HTMLElement>('[data-creator-map]');
+if (creatorMap) void import('./creator-map').then(({ mountCreatorMap }) => mountCreatorMap(creatorMap));
 
 const network = document.getElementById('network');
 const graphScript = document.getElementById('graph-data');

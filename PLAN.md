@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 1.4 · Research baseline: 2026-11-05 · Status: local creator directory and fictional relationship explorer available for owner review. Phase acceptance remains open.
+Version: 1.5 · Research baseline: 2026-11-05 · Status: local map and index with sourced creator connections available for owner review. Phase acceptance remains open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -123,7 +123,7 @@ No secret-payment inference, accusations derived from graph proximity, automatic
 
 | Source | What was established | Ortida response |
 | --- | --- | --- |
-| [BL00D.MONEY](https://bl00d.money/) — direct browser inspection | Observed map/index navigation, category filters, an entity dossier, directed relationship rows, and a relationship panel with ID, date, source classification, excerpt, and external source link. Entity selection changed the URL hash. Its timeline control was disabled during inspection. Its underlying factual claims were not audited. | Keep the short entity → relationship → evidence path and deep links. Create original typography, layout, colors, and wording. Add independent review, rights, correction, and temporal semantics. Do not copy its political framing, data, artwork, or visual identity. |
+| [BL00D.MONEY](https://bl00d.money/) — direct browser inspection | Observed a dark full-viewport network, a left filter rail, top search and map/index navigation, and a right inspector for entities, relationships and external sources. Selection changes the URL hash. Layout and name controls stay on the canvas. | Make the network the map entry point and keep the entity → relationship → source path in view. Use Ortida’s own labels, evidence scope, colors and typography. |
 | [OCCRP Aleph documentation](https://docs.aleph.occrp.org/) | Verified documentation describes document search, network diagrams, name comparison, and event timelines for investigations. | Use linked evidence and focused investigations. A full Aleph installation is not the proposed public product or initial infrastructure. |
 | [OpenSanctions statement model](https://www.opensanctions.org/docs/statements/) | Verified documentation explains attribute provenance, temporal tracking, and merge/unmerge. Its data has separate licensing conditions. | Keep per-assertion provenance and reversible identity decisions. Learn the pattern without importing its dataset or risk labels. |
 
@@ -277,6 +277,8 @@ Tasks: [ORT-010](TRACKER.md#ort-010) through [ORT-016](TRACKER.md#ort-016). Depe
 [ORT-018](TRACKER.md#ort-018) prepares a [creator research queue and synthetic rehearsal](docs/ph0/creator-pilot.md). Verified identity, eligibility, source permission and editorial evidence remain required for the real-data pilot in ORT-015.
 
 The owner authorized [ORT-019](TRACKER.md#ort-019) on 2026-11-05 and reported project approvals held privately. The local UI preview may use public account display names, handles and source links without uploading proof of the interviews or approvals. It runs on loopback with its own directory table. The public relationship release still follows the recorded phase acceptance and uses separately reviewed evidence.
+
+[ORT-020](TRACKER.md#ort-020) applies the owner’s map feedback. The local preview starts on the network and adds dated or explicitly undated public records for promotions, campaigns, collaboration listings, credits, award listings and advertising contacts. The [source notes](docs/ph0/creator-pilot.md#local-map-records) describe the corpus and its scope. The public release continues through the existing phase gates.
 
 Deliver interviews, permission/retention matrix, legal decision, editorial handbook, synthetic prototype, and a 50-candidate source pilot. At least 30 pilot candidates must be legally usable and independently reviewable across at least two source classes, with recorded rejection reasons and review time. The final go/no-go records achievable cohort size, launch content budget, named staffing, and sustainable cost. If access is insufficient, narrow the sample or keep the service private.
 

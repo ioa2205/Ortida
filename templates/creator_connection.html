@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{{ record.creator.display_name }} · {{ record.target.display_name }} · Ortida{% endblock %}
+{% block page_banner %}{% endblock %}
+{% block content %}
+<article class="detail-container preview-detail">
+  <a class="back-link" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">← {{ t.map_open }}</a>
+  {% include 'components/preview_record_body.html' with standalone=True %}
+  <a href="{% url 'creator' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a>
+</article>
+{% endblock %}

@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
-from django.db.models import F
+from django.db.models import Count, F
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from .creator_map import map_context, record_view
 from .graph import graph_data
 from .i18n import LABELS, PREDICATE_LABELS, creator_preview_available, set_locale
 from .identity import search_key, visible_entities, visible_profiles_at
@@ -23,6 +24,7 @@ from .models import (
     Assertion,
     CorrectionCase,
     CoverageWindow,
+    CreatorPreviewConnection,
     CreatorPreviewProfile,
     DatasetPublication,
     PublicationClock,
@@ -46,7 +48,24 @@ def health(request):
 
 @require_GET
 def home(request):
-    return redirect("creators" if creator_preview_available(request) else "explore", locale="uz")
+    return redirect("creator_map" if creator_preview_available(request) else "explore", locale="uz")
+
+
+@require_GET
+def creator_map(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    return render(request, "creator_map.html", map_context())
+
+
+@require_GET
+def creator_connection(request, locale, slug):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    connection = get_object_or_404(CreatorPreviewConnection.objects.select_related("creator", "target"), pk=slug)
+    return render(request, "creator_connection.html", {"record": record_view(connection), "creator_page": True})
 
 
 @require_GET
@@ -54,7 +73,7 @@ def creators(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    profiles = CreatorPreviewProfile.objects.all()
+    profiles = CreatorPreviewProfile.objects.annotate(connection_count=Count("connections"))
     platform = request.GET.get("platform", "")
     if platform in CreatorPreviewProfile.Platform.values:
         profiles = profiles.filter(platform=platform)
@@ -71,7 +90,8 @@ def creator_detail(request, locale, slug):
         raise Http404
     set_locale(request, locale)
     creator = get_object_or_404(CreatorPreviewProfile, pk=slug)
-    return render(request, "creator.html", {"creator": creator, "creator_page": True})
+    records = [record_view(connection) for connection in creator.connections.select_related("creator", "target")]
+    return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True})
 
 
 @require_GET

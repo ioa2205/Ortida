@@ -8,33 +8,59 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from ortida.core.models import CreatorPreviewProfile
+from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, CreatorPreviewTarget
 
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
+TARGET_FIELDS = {"slug", "display_name", "kind"}
+CONNECTION_FIELDS = {"slug", "creator_id", "target_id", "kind", "summary", "source_title", "source_url", "source_date"}
+TARGET_KINDS = {
+    "promotion": "brand", "campaign": "brand", "collaboration": "brand",
+    "credit": "media", "award": "event", "contact": "agency",
+}
 
 
-def load_profiles(path):
+def load_manifest(path, fields):
     if path.stat().st_size > 1_000_000:
         raise ValueError("Limit the manifest to 1 MB.")
     manifest = json.loads(path.read_text(encoding="utf-8-sig"))
-    if (not isinstance(manifest, dict) or set(manifest) != {"schema_version", "profiles"}
+    if (not isinstance(manifest, dict) or set(manifest) != {"schema_version", *fields}
             or type(manifest["schema_version"]) is not int or manifest["schema_version"] != 1
-            or not isinstance(manifest["profiles"], list) or not manifest["profiles"]):
-        raise ValueError("Expected schema_version 1 and a nonempty profiles array.")
+            or any(not isinstance(manifest[field], list) or not manifest[field] for field in fields)):
+        raise ValueError(f"Expected schema_version 1 and nonempty arrays for {', '.join(fields)}.")
+    return manifest
 
+
+def text_fields(item, fields, label, *, optional_date=None):
+    if not isinstance(item, dict) or set(item) != fields:
+        raise ValueError(f"{label} requires the expected fields.")
+    values = {}
+    for key, value in item.items():
+        if key == optional_date and value is None:
+            values[key] = None
+        elif isinstance(value, str) and value.strip():
+            values[key] = value.strip()
+        else:
+            raise ValueError(f"{label} requires text for {key}.")
+    return values
+
+
+def check_source(url, label, source_date):
+    parsed = urlsplit(url)
+    if (parsed.username is not None or parsed.password is not None or "\\" in url
+            or any(c.isspace() for c in url)):
+        raise ValueError(f"{label} needs a public HTTPS source URL without credentials.")
+    if source_date and source_date > timezone.localdate():
+        raise ValueError(f"{label} has a source date in the future.")
+
+
+def load_profiles(path):
+    manifest = load_manifest(path, ("profiles",))
     profiles = {}
     handles = set()
     for number, item in enumerate(manifest["profiles"], 1):
-        if not isinstance(item, dict) or set(item) != FIELDS or not all(isinstance(value, str) for value in item.values()):
-            raise ValueError(f"Profile {number} requires the expected text fields.")
-        profile = CreatorPreviewProfile(**{key: value.strip() for key, value in item.items()})
+        profile = CreatorPreviewProfile(**text_fields(item, FIELDS, f"Profile {number}"))
         profile.full_clean(validate_unique=False, validate_constraints=False)
-        url = urlsplit(profile.source_url)
-        if (url.username is not None or url.password is not None or "\\" in profile.source_url
-                or any(c.isspace() for c in profile.source_url)):
-            raise ValueError(f"Profile {number} needs a public HTTPS source URL without credentials.")
-        if profile.checked_on > timezone.localdate():
-            raise ValueError(f"Profile {number} has a source check date in the future.")
+        check_source(profile.source_url, f"Profile {number}", profile.checked_on)
         account = (profile.platform, profile.handle.casefold())
         if profile.slug in profiles or account in handles:
             raise ValueError(f"Profile {number} duplicates a slug or platform handle.")
@@ -43,20 +69,61 @@ def load_profiles(path):
     return profiles
 
 
+def load_connections(path, creator_ids):
+    manifest = load_manifest(path, ("targets", "connections"))
+    targets = {}
+    for number, item in enumerate(manifest["targets"], 1):
+        values = text_fields(item, TARGET_FIELDS, f"Target {number}")
+        target = CreatorPreviewTarget(**values)
+        target.full_clean(validate_unique=False, validate_constraints=False)
+        if target.slug in targets:
+            raise ValueError(f"Target {number} duplicates a slug.")
+        targets[target.slug] = {"display_name": target.display_name, "kind": target.kind}
+
+    connections = {}
+    sources = set()
+    for number, item in enumerate(manifest["connections"], 1):
+        label = f"Connection {number}"
+        values = text_fields(item, CONNECTION_FIELDS, label, optional_date="source_date")
+        connection = CreatorPreviewConnection(**values)
+        connection.full_clean(exclude={"creator", "target"}, validate_unique=False, validate_constraints=False)
+        if connection.creator_id not in creator_ids or connection.target_id not in targets:
+            raise ValueError(f"{label} must reference a listed creator and target.")
+        if targets[connection.target_id]["kind"] != TARGET_KINDS[connection.kind]:
+            raise ValueError(f"{label} uses an incompatible target type.")
+        check_source(connection.source_url, label, connection.source_date)
+        source = (connection.creator_id, connection.target_id, connection.kind, connection.source_url)
+        if connection.slug in connections or source in sources:
+            raise ValueError(f"{label} duplicates a slug or source.")
+        sources.add(source)
+        connections[connection.slug] = {key: getattr(connection, key) for key in CONNECTION_FIELDS - {"slug"}}
+    return targets, connections
+
+
 class Command(BaseCommand):
-    help = "Load a checked manifest of public account references into the local creator directory."
+    help = "Load checked public profiles and optional connections into the local preview."
 
     def add_arguments(self, parser):
         parser.add_argument("manifest", type=Path)
+        parser.add_argument("--connections", type=Path)
 
     def handle(self, *args, **options):
         if not settings.CREATOR_PREVIEW:
             raise CommandError("Set ORTIDA_CREATOR_PREVIEW=1 in local development first.")
         try:
             profiles = load_profiles(options["manifest"])
+            targets, connections = {}, {}
+            if options["connections"]:
+                targets, connections = load_connections(options["connections"], profiles)
             with transaction.atomic():
                 for slug, fields in sorted(profiles.items()):
                     CreatorPreviewProfile.objects.update_or_create(slug=slug, defaults=fields)
+                for slug, fields in sorted(targets.items()):
+                    CreatorPreviewTarget.objects.update_or_create(slug=slug, defaults=fields)
+                for slug, fields in sorted(connections.items()):
+                    CreatorPreviewConnection.objects.update_or_create(slug=slug, defaults=fields)
         except (OSError, ValueError, ValidationError, IntegrityError) as exc:
             raise CommandError(f"Creator manifest rejected: {exc}") from exc
         self.stdout.write(self.style.SUCCESS(f"Imported {len(profiles)} public creator profiles."))
+        if connections:
+            self.stdout.write(self.style.SUCCESS(f"Imported {len(connections)} sourced connections."))

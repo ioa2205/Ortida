@@ -11,15 +11,21 @@
   <link rel="alternate" hreflang="ru" href="{% locale_url 'ru' canonical=True %}">
   <link rel="alternate" hreflang="en" href="{% locale_url 'en' canonical=True %}">
 </head>
-<body>
+<body{% block body_attributes %}{% endblock %}>
   <a class="skip-link" href="#main">{{ t.skip }}</a>
+  {% block page_banner %}
   <div class="demo-banner"><span class="status-dot"></span>{% if creator_page %}{{ t.creator_preview }}{% else %}{{ t.synthetic }}{% endif %}</div>
+  {% endblock %}
+  {% block site_header %}
   <header class="site-header">
-    <a class="wordmark" href="{% if creator_preview_available %}{% url 'creators' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}" aria-label="Ortida"><span class="brand-mark" aria-hidden="true">o<span></span></span>ortida<span class="wordmark-period">.</span></a>
-    <nav class="primary-nav" aria-label="Ortida">{% if creator_preview_available %}<a href="{% url 'creators' locale=locale %}"{% if creator_page %} aria-current="location"{% endif %}>{{ t.creators }}</a>{% endif %}<a href="{% url 'explore' locale=locale %}">{{ t.explore }}</a><a href="{% url 'coverage' locale=locale %}">{{ t.coverage }}</a><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a></nav>
+    <a class="wordmark" href="{% if creator_preview_available %}{% url 'creator_map' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}" aria-label="Ortida"><span class="brand-mark" aria-hidden="true">o<span></span></span>ortida<span class="wordmark-period">.</span></a>
+    <nav class="primary-nav" aria-label="Ortida">{% if creator_preview_available %}<a href="{% url 'creator_map' locale=locale %}">{{ t.map }}</a><a href="{% url 'creators' locale=locale %}"{% if creator_page %} aria-current="location"{% endif %}>{{ t.index }}</a>{% else %}<a href="{% url 'explore' locale=locale %}">{{ t.explore }}</a>{% endif %}<a href="{% url 'coverage' locale=locale %}">{{ t.coverage }}</a><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a></nav>
     <nav class="language-nav" aria-label="{{ t.language }}"><a href="{% locale_url 'uz' %}" lang="uz-Latn" {% if locale == 'uz' %}aria-current="true"{% endif %}>UZ</a><a href="{% locale_url 'ru' %}" lang="ru" {% if locale == 'ru' %}aria-current="true"{% endif %}>RU</a><a href="{% locale_url 'en' %}" lang="en" {% if locale == 'en' %}aria-current="true"{% endif %}>EN</a></nav>
   </header>
+  {% endblock %}
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  {% block site_footer %}
   <footer class="site-footer"><a class="footer-brand" href="{% url 'explore' locale=locale %}">ortida.</a><p>{{ t.footer }}</p><span>© Ortida · {% if creator_page %}{{ t.creator_preview }}{% else %}{{ t.synthetic }}{% endif %}</span></footer>
+  {% endblock %}
 </body>
 </html>

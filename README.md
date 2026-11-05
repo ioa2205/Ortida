@@ -1,6 +1,6 @@
 # Ortida
 
-An evidence-led research application for commercial relationships connected to Uzbekistan. The relationship explorer uses **clearly fictional examples**. An optional local directory shows source-linked public creator profiles. The full scope is in [PLAN](PLAN.md), the contracts are in [DESIGN](DESIGN.md), and current status is in [TRACKER](TRACKER.md).
+An evidence-led research application for commercial relationships connected to Uzbekistan. The local creator preview has a network map and index with public profiles and sourced connections. The versioned explorer exercises the publication workflow with fictional examples. The full scope is in [PLAN](PLAN.md), the contracts are in [DESIGN](DESIGN.md), and current status is in [TRACKER](TRACKER.md).
 
 The local slice includes a shared list/map/timeline query, four profile kinds, record/history/source pages, Uzbek Latin/Russian/English navigation, private session-owned correction receipts, and atomic editorial services. Source-use permissions, independent/senior approval, immutable submitted revisions, dataset versions, and current restrictions are enforced for this slice. This is unfinished software; it is not an approved public beta or a verified implementation of the entire plan.
 
@@ -30,15 +30,16 @@ The optional `.env.example` documents local variables. uv can load a private loc
 
 ## Local creator preview
 
-After the local setup and migrations, enable the directory and load the checked manifest. In this workspace the manifest is at `artifacts/creator-preview/profiles.json`. The import can be repeated to update the same profiles. The data file stays in the local workspace. See the [selection method and import format](docs/ph0/creator-pilot.md#local-profile-preview).
+After the local setup and migrations, enable the map and load the checked manifests. Repeating the import updates the same profiles and connection records. The data files stay in the local workspace. [Source selection and import format](docs/ph0/creator-pilot.md#local-map-records)
 
 ```powershell
 $env:ORTIDA_CREATOR_PREVIEW = '1'
-uv run --frozen python manage.py import_creator_preview artifacts/creator-preview/profiles.json
+uv run --frozen python manage.py import_creator_preview artifacts/creator-preview/profiles.json `
+  --connections artifacts/creator-preview/connections.json
 uv run --frozen python manage.py runserver 127.0.0.1:8000
 ```
 
-Open the directory in [Uzbek](http://127.0.0.1:8000/uz/creators), [Russian](http://127.0.0.1:8000/ru/creators), or [English](http://127.0.0.1:8000/en/creators). Use the name or handle search and platform filter. Each profile has an account link and a dated source reference. The Explore link opens the separate fictional list, map, and timeline. The directory requires local debug settings and a local database. It serves loopback requests and the Railway configuration keeps it disabled.
+Open the map in [Uzbek](http://127.0.0.1:8000/uz/map), [Russian](http://127.0.0.1:8000/ru/map), or [English](http://127.0.0.1:8000/en/map). Select a point or line to see its connections and sources. Use Index to browse creator profiles. The preview requires local debug settings, a local database and a loopback request address.
 
 ## Verification
 

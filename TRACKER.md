@@ -1,12 +1,12 @@
 # Ortida — Delivery Tracker
 
-Version: 1.4 · Initialized: 2026-11-05 · Updated: 2026-11-05 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
+Version: 1.5 · Initialized: 2026-11-05 · Updated: 2026-11-05 · Baseline: [PLAN.md](PLAN.md) and [DESIGN.md](DESIGN.md).
 
-**Current state:** The [local creator directory](http://127.0.0.1:8000/en/creators) shows 26 public profiles for owner UI review. The separate fictional explorer has 20 fictional creators and 26 example records. Identity merge and undo have local verification. Hosted verification and formal phase acceptance remain open.
+**Current state:** The [local map](http://127.0.0.1:8000/en/map) and [creator index](http://127.0.0.1:8000/en/creators) show 26 public profiles and 34 source-linked connection records for owner review. The separate fictional explorer has 20 fictional creators and 26 example records. Hosted verification and formal phase acceptance remain open.
 
-Current inventory: **51 tasks — 5 DONE, 39 TODO, 1 IN_PROGRESS, 1 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
+Current inventory: **52 tasks — 6 DONE, 39 TODO, 1 IN_PROGRESS, 1 IN_REVIEW, 5 BLOCKED, 0 DEFERRED.** Update this summary whenever statuses change. A task waiting only for planned dependencies remains TODO.
 
-**Resume point:** Apply owner feedback from [ORT-019](#ort-019) before opening a Railway preview under [ORT-100](#ort-100). Continue [ORT-102](#ort-102) with predicate-specific evidence and current support checks, then exercise permission-gated intake for [ORT-103](#ort-103) and [ORT-108](#ort-108). The owner authorized public profile references for local review and reported project approvals held privately. The [PH0 ledger](docs/ph0/gate-evidence.json) tracks formal release acceptance and strict readiness returns `NOT_READY` (exit 2). Review release blockers on 2026-11-12 or on new evidence.
+**Resume point:** Review the map and index from [ORT-020](#ort-020) with the owner before opening a Railway preview under [ORT-100](#ort-100). Continue [ORT-102](#ort-102) with predicate-specific evidence and current support checks, then exercise permission-gated intake for [ORT-103](#ort-103) and [ORT-108](#ort-108). The [PH0 ledger](docs/ph0/gate-evidence.json) tracks formal release acceptance and strict readiness returns `NOT_READY` (exit 2). Review release blockers on 2026-11-12 or on new evidence.
 
 ## 1. How to maintain progress
 
@@ -47,7 +47,7 @@ Before DONE: verify dependencies, review acceptance, record the verifier, update
 
 ## 3. PH0 — Feasibility and product validation
 
-Plan gate: [PH0](PLAN.md#phase-ph0). The owner authorized a local directory of public profile references under ORT-019. Relationship prototyping uses fictional data.
+Plan gate: [PH0](PLAN.md#phase-ph0). The owner authorized local previews of public profiles and sourced connections under ORT-019 and ORT-020. The versioned publication workflow uses fictional data for rehearsal.
 
 <a id="ort-010"></a>
 ### ORT-010 — Validate users, use cases, and cohort selection
@@ -135,7 +135,16 @@ Plan gate: [PH0](PLAN.md#phase-ph0). The owner authorized a local directory of p
 - Dependencies: [ORT-001](#ort-001), [ORT-018](#ort-018).
 - Acceptance: import at least 20 distinct, recognizable creator or agency profiles using public display identifiers and dated source references. Provide local search, a platform filter and source links in all three UI languages. Verify repeat import, isolation from fictional relationship records and disabled hosted routes. Leave the local app running for the owner's review.
 - Evidence (2026-11-05): [source selection and import](docs/ph0/creator-pilot.md#local-profile-preview), [import command](ortida/core/management/commands/import_creator_preview.py), [migration 0007](ortida/core/migrations/0007_creator_preview_profile.py), and [regression tests](tests/test_creator_preview.py). Two imports left exactly 26 profiles (18 Instagram, 6 YouTube, 2 Telegram) and preserved 26 fictional records. The manifest and browser captures are under ignored `artifacts/`. The full PostgreSQL suite passed 221 tests and 4 subtests. Chrome verified 26 profile pages, English/Uzbek/Russian rendering, form navigation, linked sources, and desktop and mobile widths. The isolated deployment image passed readiness after migration and returned 404 for the preview route. The [local directory](http://127.0.0.1:8000/en/creators) is running.
-- Next: incorporate owner UI feedback and verify Railway staging. Public relationship publication follows the existing evidence and review requirements.
+- Next: the owner’s map and directory feedback is implemented under ORT-020.
+
+<a id="ort-020"></a>
+### ORT-020 — Open the local preview on a sourced relationship map
+
+- [x] **DONE · P0 · PH0 · Owner and verifier: Codex (local preview)**
+- Dependencies: [ORT-001](#ort-001), [ORT-019](#ort-019).
+- Acceptance: use the owner’s reference for the dark network workspace, with map/index navigation, filters, zoom, an in-place source inspector and shareable selection. Replace the bordered directory grid with an index. Import real connections with explicit relationship types, sources and a narrow claim. Verify pointer and keyboard access to records, repeat imports, mobile layouts and local preview isolation.
+- Evidence (2026-11-05): [source notes](docs/ph0/creator-pilot.md#local-map-records), [migration 0008](ortida/core/migrations/0008_creator_preview_connections.py), [map](http://127.0.0.1:8000/en/map) and [route and import tests](tests/test_creator_preview.py). Imported 34 connections twice with 19 linked creators, 16 targets and 12 sources. The map has 42 nodes including 7 creators without an imported connection. Chrome verified canvas point and line selection, hash navigation, filters, search, layouts and zoom across desktop and mobile widths in the three UI languages. Real manifests and browser captures stay in ignored `artifacts/`.
+- Next: use owner review to finish the preview experience and verify isolated Railway staging under ORT-100. Formal release and canonical publication work are tracked separately.
 
 ## 4. PH1 — Foundation
 
@@ -150,9 +159,9 @@ Plan gate: [PH1](PLAN.md#phase-ph1). PLAN allows local synthetic implementation 
 - Started: 2026-11-05 under the early synthetic-engineering exception; ORT-016 is not passed. User authorized autonomous implementation/review, public-source research, Railway as the deployment target, and final user review before live deployment.
 - Evidence (Codex, 2026-11-05): verified the existing synthetic app, fixtures, correction receipts, and shared list, map and timeline query. Local Compose reported PostgreSQL 17.11 and Redis 7.4.9 healthy. [Local checks](tools/check.ps1) passed the lock, frontend build, catalog compilation, Django and migration checks, Ruff, mypy and **195 tests plus 4 subtests** on PostgreSQL. Packet integrity passed and strict readiness returned exit 2.
 - Runtime evidence: [Docker build](Dockerfile) and [isolated smoke test](tools/smoke_container.py) passed on the Linux image. The readiness probe returned 503 before migration and 200 afterward. Verified additive migration `0004`, `check --deploy`, non-root execution, host validation, HTTPS redirects, localized HTML, fingerprinted CSS and access logs without query strings. Fixed the OpenAPI operation-ID collision detected by the deploy check. Runtime Python is 3.13.18 and the Linux server is locked to Gunicorn 26.2.0.
-- Latest local verification: **221 PostgreSQL tests and 4 subtests passed**, along with lock, build, system and migration checks, Ruff and mypy. The development database applied `0007` and kept 26 existing records. The isolated image applied all migrations, loaded 26 fixture records, and passed the runtime smoke test with the local creator route disabled.
+- Latest local verification: **222 PostgreSQL tests and 4 subtests passed**, along with lock, build, system and migration checks, Ruff and mypy. The development database applied `0008` and imported 34 sourced records separately. The isolated image applied all migrations, loaded 26 fixture records and returned 404 for local preview routes.
 - Supply-chain evidence: `actionlint` accepted the [CI workflow](.github/workflows/check.yml). Pinned Gitleaks found zero leaks in the initial two-commit Git history and rejected a fabricated credential fixture in a separate check. Windows Python and Linux runtime Python audits reported no known vulnerabilities, and npm audit reported zero. [Maintenance dates and local setup](README.md#runtime-maintenance) are recorded.
-- Hosted evidence (Codex, 2026-11-05): created the [private GitHub repository](https://github.com/ioa2205/Ortida), pushed `main` and verified Actions is enabled. The [initial run](https://github.com/ioa2205/Ortida/actions/runs/41988982558), [follow-up push](https://github.com/ioa2205/Ortida/actions/runs/41991981095) and [manual run](https://github.com/ioa2205/Ortida/actions/runs/41992079346) concluded `startup_failure` before jobs started. The run API returned no jobs or check details. Railway CLI sign-in succeeded and the workspace has no linked project.
+- Hosted evidence (Codex, 2026-11-05): created the [private GitHub repository](https://github.com/ioa2205/Ortida), pushed `main` and verified Actions is enabled. The [initial run](https://github.com/ioa2205/Ortida/actions/runs/41988982558), [manual run](https://github.com/ioa2205/Ortida/actions/runs/41992079346) and [directory push](https://github.com/ioa2205/Ortida/actions/runs/41997298197) concluded `startup_failure` before jobs started. The run API returned no jobs or check details. Railway CLI sign-in succeeded and the workspace has no linked project.
 - Blocker: hosted CI still requires a successful observed run, and the workspace needs a linked isolated Railway staging environment with an approved operating configuration. ORT-016 remains an acceptance dependency. Next: verify hosted execution and run the documented Railway startup and migration checks in the isolated environment. Review: 2026-11-12 or on new evidence.
 
 <a id="ort-101"></a>
@@ -273,7 +282,7 @@ Plan gate: [PH2](PLAN.md#phase-ph2).
 - [ ] **TODO · P1 · PH2 · Owner: frontend engineer**
 - Dependencies: [ORT-202](#ort-202), [ORT-203](#ort-203).
 - Acceptance: implement lazy Cytoscape one-hop exploration, node kinds, direction/predicate labels, aggregation membership, 75/150 default and 200/400 hard budgets, explicit truncation, stable layout, inspector/deep links, and equivalent keyboard/DOM neighbor lists. Map membership agrees with the query; aggregation cannot overstate evidence strength.
-- Evidence: pending graph fixtures, keyboard/mobile tests, and bounded-render measurements.
+- Evidence: the separate local map under [ORT-020](#ort-020) exercises the overview, layout controls, source inspector and deep links. The versioned query integration, full acceptance and load measurements remain pending.
 
 <a id="ort-205"></a>
 ### ORT-205 — Deliver the temporal explorer
@@ -501,3 +510,4 @@ Every phase gate verifies its complete dependency set, not just its final UI. Be
 | 2026-11-05 | ORT-101 | IN_PROGRESS → IN_REVIEW. Owner/verifier: Codex. | Merge and undo tests passed on PostgreSQL, including concurrent approvals, stable redirects, historical visibility, current restrictions and unchanged original provenance. |
 | 2026-11-05 | ORT-102 | TODO → IN_PROGRESS. Owner: Codex (synthetic engineering). | Tightened promotion signal, disclosure and public field-support validation. Next: predicate and current source-support audit. |
 | 2026-11-05 | ORT-019 | Added → DONE. Owner and verifier: Codex. | Imported 26 public creator profiles and verified the local directory, repeat import, mobile rendering and isolated container. The user will review the UI before Railway staging. |
+| 2026-11-05 | ORT-020 | Added → DONE. Owner and verifier: Codex. | Made the sourced map the local entry point, replaced directory cards with rows, and verified 34 records and canvas-to-source navigation. Next: owner review and staging verification. |

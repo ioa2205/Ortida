@@ -1,0 +1,10 @@
+<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}</p>
+{% if standalone %}<h1 class="inspector-title">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h1>
+{% else %}<h2 class="inspector-title" tabindex="-1">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h2>{% endif %}
+<section class="preview-source">
+  <h3 class="map-kicker">{{ t.map_summary }}</h3>
+  <p lang="en">{{ record.summary }}</p>
+  {% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}<p class="preview-muted">{{ t.compensation_unknown }}</p>{% endif %}
+  {% if record.source_date %}<p class="preview-muted">{{ t.source_published }} · <time datetime="{{ record.source_date|date:'Y-m-d' }}">{{ record.source_date|date:'Y-m-d' }}</time></p>{% endif %}
+  <a class="preview-source-link" href="{{ record.source_url }}" rel="noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
+</section>
