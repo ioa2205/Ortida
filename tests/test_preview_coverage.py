@@ -3,6 +3,7 @@ from io import StringIO
 
 import pytest
 from django.core.management import CommandError, call_command
+from django.utils import timezone
 
 from ortida.core.models import CreatorPreviewProfile, CreatorPreviewSourceReview
 
@@ -98,5 +99,18 @@ def test_verified_advertising_account_stays_separate_and_reappears_in_worklist(p
     output = StringIO()
     call_command("review_creator_sources", stdout=output)
     assert json.loads(output.getvalue())["accounts"][0]["advertising_accounts"] == [
-        {"url": "https://www.instagram.com/example.ads/", "next_due_on": "2025-02-03"},
+        {"url": "https://www.instagram.com/example.ads/", "next_due_on": timezone.localdate().isoformat()},
     ]
+
+
+def test_partial_check_keeps_missing_history_in_the_due_worklist(profile, tmp_path):
+    today = timezone.localdate().isoformat()
+    row = branded_review(surface="instagram", source_url=profile.account_url, status="partial",
+                         from_on=today, through_on=today, checked_on=today, items_checked=1,
+                         note="Only the profile bio was checked.")
+    call_command("review_creator_sources", manifest=review_file(tmp_path, row), stdout=StringIO())
+    output = StringIO()
+    call_command("review_creator_sources", due=True, stdout=output)
+    work = json.loads(output.getvalue())["accounts"]
+    assert len(work) == 1 and work[0]["backfill_needed"]
+    assert work[0]["next_due_on"] == today

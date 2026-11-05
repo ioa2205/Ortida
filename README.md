@@ -60,7 +60,7 @@ The [coverage page](http://127.0.0.1:8000/en/coverage) shows source state, next 
 
 ### Creator account coverage
 
-The [account roster](http://127.0.0.1:8000/en/coverage/accounts) and creator profiles show which sources were reviewed and their date windows. The worklist includes every profile and the public source for its identity. With `--due`, it includes accounts awaiting an initial review or a repeat check after three days. A verified advertising account has its own due date.
+The [account roster](http://127.0.0.1:8000/en/coverage/accounts) and creator profiles show which sources were reviewed and their date windows. The worklist includes every profile and the public source for its identity. With `--due`, it includes unresolved backfills and accounts whose next repeat check is due after three days. A partial check stays on the worklist until the requested history is reviewed. A verified advertising account has its own due date.
 
 ```powershell
 $env:ORTIDA_CREATOR_PREVIEW = '1'
@@ -72,14 +72,14 @@ A `schema_version: 1` manifest contains a `reviews` array. Each entry has `creat
 
 ### Local commercial content review
 
-Collect the original post link, caption or short notes from a named source. Record where each cue appears, such as a timestamp, a disclosure label or a campaign-deck page. The manifest uses `schema_version: 1` and a `posts` array with `creator_id`, `source_url`, optional `source_date`, `caption` and `notes`. A note has `channel` (`disclosure`, `on_screen`, `speech` or `publisher`), `locator` and `text`. The optional `aliases` object maps existing target slugs to literal names. Put input manifests in ignored `artifacts/`.
+Collect the original post link, caption or short notes from a named source. Record where each cue appears, such as a timestamp, a disclosure label or a campaign-deck page. The manifest uses `schema_version: 1` and a `posts` array with `creator_id`, `source_url`, optional `source_date`, `caption` and `notes`. A note has `channel`, `locator` and `text`. Supported channels are `disclosure`, `on_screen`, `speech`, `publisher`, `bio`, `coauthor` and `profile_link`. Bio and linked-profile notes can use an account URL. The optional `aliases` object maps existing target slugs to literal names. Put input manifests in ignored `artifacts/`.
 
 ```powershell
 $env:ORTIDA_CREATOR_PREVIEW = '1'
 uv run --frozen --env-file .env python manage.py analyze_creator_posts artifacts/creator-preview/review.json
 ```
 
-The default pass uses deterministic rules and known names. It puts source-linked cues in [Content review](http://127.0.0.1:8000/en/coverage/leads). A mention or visible product is a lead. Verify the exact relationship and its evidence before importing a map record.
+The default pass uses deterministic rules and known names. It also retains account mentions and stated roles when a target is still unknown. It puts cues in [Content review](http://127.0.0.1:8000/en/coverage/leads), where creator and priority filters preserve the query through pagination and language changes. Creator profiles link to their own queue. A mention or visible product is a lead. Verify the exact relationship and its evidence before importing a map record.
 
 For creator-supplied originals cleared for this use, set `origin` to `creator_original` and supply a `permission_ref` in the manifest. Keep the permission reference with the operator's source materials. Media entries use `file` and optional `offset_seconds` relative to the original video. Supply up to four local JPEGs, PNGs or MP4 clips, at most 8 MB and 45 total video seconds per post. FFprobe checks video inputs. The command reads files alongside the manifest and makes no media downloads.
 

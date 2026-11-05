@@ -59,9 +59,6 @@ def load_post(post, directory):
     if (not isinstance(post, dict) or not post.keys() <= POST_FIELDS
             or not isinstance(post.get("creator_id"), str) or len(post["creator_id"]) > 80):
         raise ValueError("Each post needs an existing creator_id and source_url.")
-    url = canonical_post_url(post.get("source_url"))
-    if len(url) > 500:
-        raise ValueError("The normalized URL exceeds the length limit.")
     source_date = post.get("source_date")
     if source_date is not None:
         if not isinstance(source_date, str) or len(source_date) != 10:
@@ -79,8 +76,12 @@ def load_post(post, directory):
                 or note["channel"] not in CHANNELS[1:] or not isinstance(note["locator"], str)
                 or not 1 <= len(note["locator"].strip()) <= 100 or not isinstance(note["text"], str)
                 or not 1 <= len(note["text"].strip()) <= 1_000):
-            raise ValueError("Notes need a disclosure, on_screen, speech or publisher channel, locator and text.")
+            raise ValueError("Notes need a supported evidence channel, locator and text.")
         inputs.append(TextInput(note["channel"], clean_text(note["locator"]), note["text"].strip()))
+    profile_evidence = any(unit.channel in {"bio", "profile_link"} for unit in inputs)
+    url = canonical_post_url(post.get("source_url"), allow_account=profile_evidence)
+    if len(url) > 500:
+        raise ValueError("The normalized URL exceeds the length limit.")
     origin = post.get("origin", "reviewer_notes")
     permission = post.get("permission_ref", "")
     if (origin not in ("reviewer_notes", "creator_original") or not isinstance(permission, str)

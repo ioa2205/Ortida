@@ -21,6 +21,7 @@
     <section class="coverage-section account-profile-coverage">
       <h2>{{ t.account_coverage }}</h2>
       {% include 'components/preview_account_reviews.html' with account=creator %}
+      {% if content_lead_count %}<p><a href="{% url 'creator_content_leads' locale=locale %}?creator={{ creator.pk|urlencode }}">{{ t.content_leads }} · {{ content_lead_count }} ↗</a></p>{% endif %}
     </section>
     <section>{% if records %}{% include 'components/preview_observations.html' %}{% else %}<p class="empty-copy">{{ t.map_empty }}</p>{% endif %}</section>
   </div></div>

@@ -121,6 +121,7 @@ def creator_detail(request, locale, slug):
     records = [record for record in preview_records() if record["creator"].pk == creator.pk]
     return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True,
         "primary_review": primary_review(creator),
+        "content_lead_count": creator.leads.count(),
         "counterpart_count": len({record["destination"] for record in records}),
         "dated_records": [record for record in records if record["source_date"]]})
 
@@ -292,10 +293,22 @@ def creator_content_leads(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
+    creator_id = request.GET.get("creator", "")
+    priority = request.GET.get("priority", "")
+    profiles = CreatorPreviewProfile.objects.all()
+    if (creator_id and not profiles.filter(pk=creator_id).exists()) or (priority and priority not in LEAD_PRIORITY):
+        return render(request, "error.html", {"errors": {LABELS["filters"]: [LABELS["error"]]},
+                                              "creator_page": True,
+                                              "recovery_url": reverse("creator_content_leads", kwargs={"locale": locale})},
+                      status=400)
     queue = CreatorPreviewLead.objects.select_related("creator", "inference").order_by(
         Case(When(priority="review_first", then=Value(0)), When(priority="possible", then=Value(1)), default=Value(2)),
         "-checked_at", "-pk",
     )
+    if creator_id:
+        queue = queue.filter(creator_id=creator_id)
+    if priority:
+        queue = queue.filter(priority=priority)
     page = Paginator(queue, 25).get_page(request.GET.get("page"))
     slugs = {slug for lead in page for cue in lead.cues for slug in cue["targets"]}
     targets = CreatorPreviewTarget.objects.in_bulk(slugs)
@@ -306,7 +319,9 @@ def creator_content_leads(request, locale):
             cue["label"] = LEAD_CUES[cue["kind"]]
             cue["channel_label"] = LEAD_CHANNELS[cue["channel"]]
             cue["matched_targets"] = [targets[slug] for slug in cue["targets"] if slug in targets]
-    return render(request, "creator_content_leads.html", {"creator_page": True, "page": page})
+    return render(request, "creator_content_leads.html", {"creator_page": True, "page": page,
+        "profiles": profiles, "selected_creator": creator_id, "selected_priority": priority,
+        "priorities": LEAD_PRIORITY.items()})
 
 
 @require_GET

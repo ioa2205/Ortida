@@ -75,6 +75,7 @@ LABELS = {
     "content_leads": _("Content leads"),
     "content_leads_intro": _("Review commercial cues from captions, source notes, images and clips before adding a connection."),
     "lead_priority": _("Review first"),
+    "lead_priority_filter": _("Review priority"),
     "lead_possible": _("Possible cue"),
     "lead_no_signal": _("No cue in supplied material"),
     "lead_rules": _("Text rules"),
@@ -93,6 +94,11 @@ LABELS = {
     "lead_credit": _("Campaign credit"),
     "lead_brand": _("Brand mention"),
     "lead_placement": _("Product placement"),
+    "lead_bio": _("Profile bio"),
+    "lead_coauthor": _("Co-author header"),
+    "lead_profile_link": _("Linked profile"),
+    "lead_role": _("Role stated in the source"),
+    "lead_account_mention": _("Account mentioned"),
     "lead_target": _("Possible match"),
     "lead_coverage_note": _("The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection."),
     "lead_previous": _("Previous page"),
@@ -151,11 +157,14 @@ LEAD_CHANNELS = {
     "caption": LABELS["lead_caption"], "disclosure": LABELS["lead_disclosure"],
     "on_screen": LABELS["lead_on_screen"], "speech": LABELS["lead_speech"],
     "publisher": LABELS["lead_publisher"], "image": LABELS["lead_image"], "video": LABELS["lead_video"],
+    "bio": LABELS["lead_bio"], "coauthor": LABELS["lead_coauthor"], "profile_link": LABELS["lead_profile_link"],
 }
 LEAD_CUES = {
     "disclosure": LABELS["lead_disclosure"], "promo_code": LABELS["lead_code"], "offer": LABELS["offer"],
     "action": LABELS["lead_action"], "campaign_credit": LABELS["lead_credit"],
     "brand_mention": LABELS["lead_brand"], "product_placement": LABELS["lead_placement"],
+    "role_credit": LABELS["lead_role"], "account_mention": LABELS["lead_account_mention"],
+    "coauthor": LABELS["lead_coauthor"],
 }
 LEAD_PRIORITY = {
     "review_first": LABELS["lead_priority"], "possible": LABELS["lead_possible"], "no_signal": LABELS["lead_no_signal"],

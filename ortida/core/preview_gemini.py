@@ -9,7 +9,7 @@ from .preview_triage import SIGNALS, clean_text, make_cue, matching_targets, nor
 
 GEMINI_MODEL = "gemini-3.1-flash-lite"
 GEMINI_HOST = "generativelanguage.googleapis.com"
-KINDS = [*SIGNALS, "brand_mention", "product_placement"]
+KINDS = [*SIGNALS, "brand_mention", "product_placement", "coauthor"]
 MODALITIES = ["text", "on_screen", "speech"]
 CUE_FIELDS = ("input", "kind", "modality", "second", "evidence", "brand")
 

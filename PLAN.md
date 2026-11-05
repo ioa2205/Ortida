@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 1.8 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
+Version: 1.9 · Research baseline: 2026-11-05 · Status: local map, index, content review and account coverage available for owner review. Phase acceptance remains open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -285,6 +285,8 @@ The owner authorized [ORT-019](TRACKER.md#ort-019) on 2026-11-05 and reported pr
 [ORT-023](TRACKER.md#ort-023) broadens local evidence through campaign submissions, publisher credits and coverage from outlets including Kun.uz. It adds rules-first triage of captions, visible or spoken cues and source notes. Gemini is an optional, capped second pass for cleared originals. Both passes write review leads, and scoped human-checked evidence goes through the existing preview import. Live social-platform collection requires source-specific access and permission under [ORT-012](TRACKER.md#ort-012), [ORT-103](TRACKER.md#ort-103) and [ORT-108](TRACKER.md#ort-108).
 
 [ORT-024](TRACKER.md#ort-024) tracks a local pilot across the creator directory. The local worklist and source review ledger record account-level query windows and gaps. Direct post review includes creator-linked advertising accounts when the profiles establish attribution. The pilot will compare direct post evidence with public advertiser and agency credits, then measure evidence yield and review cost before expanding paid analysis. [Cohort coverage](docs/product-review.md#cohort-coverage)
+
+The first pass now records a partial check for all 26 Instagram profiles. Original hyperlinks remain authoritative for handle attribution, including suffixes omitted from display labels. The local cue queue accepts bio roles, co-author credits and linked accounts, and supports creator and priority filters. Partial checks keep the missing history on the worklist. [ORT-024 second pass](docs/product-review.md#directory-review-and-identity-correction)
 
 Deliver interviews, permission/retention matrix, legal decision, editorial handbook, synthetic prototype, and a 50-candidate source pilot. At least 30 pilot candidates must be legally usable and independently reviewable across at least two source classes, with recorded rejection reasons and review time. The final go/no-go records achievable cohort size, launch content budget, named staffing, and sustainable cost. If access is insufficient, narrow the sample or keep the service private.
 

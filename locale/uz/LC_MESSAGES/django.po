@@ -23,6 +23,9 @@ msgstr "Akkaunt kontenti tekshiruvi qayd etilgan"
 msgid "Account coverage"
 msgstr "Akkauntlar qamrovi"
 
+msgid "Account mentioned"
+msgstr "Akkaunt tilga olingan"
+
 msgid "Advertising contact"
 msgstr "Reklama uchun aloqa"
 
@@ -121,6 +124,9 @@ msgstr "Filtrlarni tozalash"
 
 msgid "Close details"
 msgstr "Tafsilotlarni yopish"
+
+msgid "Co-author header"
+msgstr "Hammualliflar satri"
 
 msgid "Collaboration listed"
 msgstr "Qayd etilgan hamkorlik"
@@ -365,6 +371,9 @@ msgstr "Oxirgi urinish"
 msgid "Last successful check"
 msgstr "Oxirgi muvaffaqiyatli tekshiruv"
 
+msgid "Linked profile"
+msgstr "Bog‘langan profil"
+
 msgid "List"
 msgstr "Ro‘yxat"
 
@@ -536,6 +545,9 @@ msgstr "Mahsulot tasviri"
 msgid "Profile"
 msgstr "Profil"
 
+msgid "Profile bio"
+msgstr "Profil tavsifi"
+
 msgid "Profile overview"
 msgstr "Profil haqida"
 
@@ -602,8 +614,14 @@ msgstr "Aloqa qo‘shishdan avval izohlar, manba qaydlari, rasmlar va videolarda
 msgid "Review first"
 msgstr "Avval tekshiring"
 
+msgid "Review priority"
+msgstr "Tekshiruv ustuvorligi"
+
 msgid "Revision history"
 msgstr "O‘zgarishlar tarixi"
+
+msgid "Role stated in the source"
+msgstr "Manbada ko‘rsatilgan rol"
 
 msgid "Scope"
 msgstr "Doira"

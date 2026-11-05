@@ -7,6 +7,11 @@
     <h1>{{ t.content_leads }}</h1>
     <p class="page-deck">{{ t.content_leads_intro }}</p>
   </header>
+  <form class="lead-filters" method="get">
+    <label>{{ t.creators }}<select name="creator"><option value="">{{ t.all_entities }}</option>{% for profile in profiles %}<option value="{{ profile.pk }}"{% if profile.pk == selected_creator %} selected{% endif %}>{{ profile.display_name }}</option>{% endfor %}</select></label>
+    <label>{{ t.lead_priority_filter }}<select name="priority"><option value="">{{ t.map_all }}</option>{% for value, label in priorities %}<option value="{{ value }}"{% if value == selected_priority %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <button type="submit">{{ t.apply }}</button>
+  </form>
   <div class="workspace-columns">
     <aside class="section-rail"><h2 class="map-kicker">{{ t.needs_review }}</h2><p class="preview-muted">{{ t.lead_coverage_note }}</p></aside>
     <section aria-label="{{ t.content_leads }}">
@@ -28,7 +33,7 @@
           </p>
           {% for cue in lead.cues %}
           <div class="lead-cue">
-            <p class="map-kicker">{{ cue.label }} · {{ cue.channel_label }}{% if cue.locator %} · {{ cue.locator }}{% endif %}</p>
+            <p class="map-kicker">{{ cue.label }}{% if cue.channel_label != cue.label %} · {{ cue.channel_label }}{% endif %}{% if cue.locator and cue.locator != cue.channel_label and cue.locator != cue.label %} · {{ cue.locator }}{% endif %}</p>
             <p dir="auto">{{ cue.text }}</p>
             <small class="preview-muted">{% if cue.model %}{{ t.lead_model }}{% else %}{{ t.lead_rules }}{% endif %}
               {% if cue.matched_targets %} · {{ t.lead_target }} ·
@@ -42,9 +47,9 @@
       {% empty %}<p class="preview-muted">{{ t.no_candidates }}</p>{% endfor %}
       {% if page.has_other_pages %}
       <nav class="section-caption" aria-label="{{ t.content_leads }}">
-        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
+        {% if page.has_previous %}<a href="?creator={{ selected_creator|urlencode }}&amp;priority={{ selected_priority|urlencode }}&amp;page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
         <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
+        {% if page.has_next %}<a href="?creator={{ selected_creator|urlencode }}&amp;priority={{ selected_priority|urlencode }}&amp;page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
       </nav>
       {% endif %}
     </section>

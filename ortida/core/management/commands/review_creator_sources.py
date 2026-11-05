@@ -38,12 +38,14 @@ class Command(BaseCommand):
         work = []
         for profile in CreatorPreviewProfile.objects.prefetch_related("source_reviews"):
             last = primary_review(profile)
-            due_on = last.checked_on + timedelta(days=3) if last else None
+            needs_backfill = last is None or last.status != "checked" or last.from_on > from_on
+            due_on = (through_on if needs_backfill else last.checked_on + timedelta(days=3)) if last else None
             ad_profiles = {}
             for review in profile.source_reviews.all():
                 if review.surface == CreatorPreviewSourceReview.Surface.INSTAGRAM_ADS:
-                    ad_profiles.setdefault(review.source_url, review.checked_on + timedelta(days=3))
-            if options["due"] and due_on and due_on > through_on and all(
+                    ad_profiles.setdefault(review.source_url, review.checked_on + timedelta(days=3)
+                                           if review.status == "checked" else through_on)
+            if options["due"] and not needs_backfill and due_on and due_on > through_on and all(
                 next_due > through_on for next_due in ad_profiles.values()
             ):
                 continue
@@ -52,6 +54,7 @@ class Command(BaseCommand):
                 "handle": profile.handle, "account_url": profile.account_url, "identity_source": profile.source_url,
                 "identity_checked_on": profile.checked_on.isoformat(),
                 "primary_status": last.status if last else "unreviewed",
+                "backfill_needed": needs_backfill,
                 "last_checked_on": last.checked_on.isoformat() if last else None,
                 "next_due_on": due_on.isoformat() if due_on else None,
                 "advertising_accounts": [{"url": url, "next_due_on": due.isoformat()} for url, due in ad_profiles.items()],

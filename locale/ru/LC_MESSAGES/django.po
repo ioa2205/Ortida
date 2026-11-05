@@ -23,6 +23,9 @@ msgstr "Проверка публикаций аккаунта зафиксир�
 msgid "Account coverage"
 msgstr "Охват аккаунтов"
 
+msgid "Account mentioned"
+msgstr "Упоминание аккаунта"
+
 msgid "Advertising contact"
 msgstr "Контакт для рекламы"
 
@@ -121,6 +124,9 @@ msgstr "Сбросить фильтры"
 
 msgid "Close details"
 msgstr "Закрыть детали"
+
+msgid "Co-author header"
+msgstr "Строка соавторов"
 
 msgid "Collaboration listed"
 msgstr "Указанное сотрудничество"
@@ -365,6 +371,9 @@ msgstr "Последняя попытка"
 msgid "Last successful check"
 msgstr "Последняя успешная проверка"
 
+msgid "Linked profile"
+msgstr "Связанный профиль"
+
 msgid "List"
 msgstr "Список"
 
@@ -536,6 +545,9 @@ msgstr "Появление продукта в кадре"
 msgid "Profile"
 msgstr "Профиль"
 
+msgid "Profile bio"
+msgstr "Описание профиля"
+
 msgid "Profile overview"
 msgstr "Обзор профиля"
 
@@ -602,8 +614,14 @@ msgstr "Перед добавлением связи проверьте комм
 msgid "Review first"
 msgstr "Проверить в первую очередь"
 
+msgid "Review priority"
+msgstr "Приоритет проверки"
+
 msgid "Revision history"
 msgstr "История изменений"
+
+msgid "Role stated in the source"
+msgstr "Роль, указанная в источнике"
 
 msgid "Scope"
 msgstr "Область утверждения"

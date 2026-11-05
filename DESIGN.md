@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.8 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
+Version: 1.9 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation, local creator research and a fictional application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -51,6 +51,8 @@ ORT-022 adds local `CreatorPreviewMonitor`, `CreatorPreviewCandidate` and `Creat
 ORT-023 adds a loopback-only `/{locale}/coverage/leads` view. A `CreatorPreviewLead` keeps a creator, normalized source URL, date when supplied, input fingerprint and cues with channel and locator. Rules surface disclosures, codes, offers, calls to action, named campaign roles and known brand mentions. `CreatorPreviewInference` reserves a request by model and payload hash so concurrent runs share the same attempt. The optional Gemini pass takes bounded text, image or short video inputs from a permission-scoped operator manifest. Text findings must point to supplied text, and media findings must point to a supplied asset and in-range time. Reviewers can see which pass produced each cue. Source media and full captions stay outside the database. The queue has no write path to preview or canonical relationships.
 
 ORT-024 adds `CreatorPreviewSourceReview` and the loopback-only `/{locale}/coverage/accounts` roster. A review records an exact surface and URL, query dates, actual check date, outcome and observed count when available. Profile attribution and source availability retain their own dates. The creator's primary account, a linked advertising account and the Meta disclosure library can each have distinct review windows. A limited source stores a gap with an unknown count. A successful empty query stores zero. The worklist and imports operate on local metadata, and a covered query supplies no automatic map assertion. A record retains the original Reel link. The importer compares the same Reel's short and account-prefixed links as one source.
+
+Source-note channels also distinguish profile bios, post co-authors and linked accounts. The rules retain literal account mentions and stated founder or management roles even when the referenced target is new. These cues remain in the local review queue. Creator and priority filters persist through pagination and language changes, and each profile links to its own cues. The worklist includes incomplete backfills immediately and exposes a `backfill_needed` flag alongside the next check date.
 
 ### 2.2 Navigation
 

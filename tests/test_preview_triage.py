@@ -81,6 +81,32 @@ def test_tagger_separates_ambient_mentions_and_supports_russian_and_uzbek():
     assert all("998" not in cue["text"] for cue in mixed)
 
 
+def test_unknown_profile_accounts_and_coauthors_generate_explainable_leads(client, tmp_path, preview_source):
+    bio = {**preview_source, "source_url": "https://www.instagram.com/fixture_studio/",
+           "notes": [{"channel": "bio", "locator": "Profile bio",
+                      "text": "Co-Founder: @fixture_shop. contact@example.org +998 90 000 00 00. "
+                              + "Background text. " * 15 + "Other account @another_fixture_shop"}]}
+    authors = {**preview_source, "notes": [{"channel": "coauthor", "locator": "Post author header",
+                                            "text": "@fixture_studio and @new_fixture_shop"}]}
+    call_command("analyze_creator_posts", manifest(tmp_path, bio, authors), stdout=StringIO())
+    profile_lead = CreatorPreviewLead.objects.get(source_url=bio["source_url"])
+    assert {cue["kind"] for cue in profile_lead.cues} == {"role_credit", "account_mention"}
+    assert profile_lead.priority == "review_first"
+    assert len([cue for cue in profile_lead.cues if cue["kind"] == "account_mention"]) == 2
+    assert any("@another_fixture_shop" in cue["text"] for cue in profile_lead.cues)
+    assert all("contact@" not in cue["text"] and "998" not in cue["text"] for cue in profile_lead.cues)
+    post_lead = CreatorPreviewLead.objects.exclude(pk=profile_lead.pk).get()
+    assert post_lead.priority == "possible"
+    assert any(cue["kind"] == "coauthor" and "@new_fixture_shop" in cue["text"] for cue in post_lead.cues)
+    response = client.get("/en/coverage/leads", {"creator": "fixture-studio", "priority": "review_first"})
+    assert list(response.context["page"]) == [profile_lead]
+    assert b"Role stated in the source" in response.content
+    invalid = client.get("/en/coverage/leads", {"creator": "unknown"})
+    assert invalid.status_code == 400 and b'href="/en/coverage/leads"' in invalid.content
+    assert client.get("/en/coverage/leads", {"priority": "paid"}).status_code == 400
+    assert not CreatorPreviewConnection.objects.exists() and not CreatorPreviewInference.objects.exists()
+
+
 def test_brand_excerpt_keeps_late_literal_match_and_ignores_redacted_urls():
     patterns = target_patterns({"lamp": "Fixture Lamp", "hidden": "Hidden"}, {})
     caption = "A long caption ß. " * 30 + "The Fixture Lamp appears here. https://hidden.example.org"

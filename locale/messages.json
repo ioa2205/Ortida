@@ -275,5 +275,11 @@
   "Supplied public post references": ["Taqdim etilgan ochiq post havolalari", "Предоставленные ссылки на публичные публикации"],
   "Window checked": ["Davr tekshirildi", "Период проверен"],
   "Partially checked": ["Qisman tekshirildi", "Проверено частично"],
-  "Access limited": ["Kirish cheklangan", "Доступ ограничен"]
+  "Access limited": ["Kirish cheklangan", "Доступ ограничен"],
+  "Profile bio": ["Profil tavsifi", "Описание профиля"],
+  "Co-author header": ["Hammualliflar satri", "Строка соавторов"],
+  "Linked profile": ["Bog‘langan profil", "Связанный профиль"],
+  "Role stated in the source": ["Manbada ko‘rsatilgan rol", "Роль, указанная в источнике"],
+  "Account mentioned": ["Akkaunt tilga olingan", "Упоминание аккаунта"],
+  "Review priority": ["Tekshiruv ustuvorligi", "Приоритет проверки"]
 }

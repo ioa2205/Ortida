@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 
-CHANNELS = ("caption", "disclosure", "on_screen", "speech", "publisher")
+CHANNELS = ("caption", "disclosure", "on_screen", "speech", "publisher", "bio", "coauthor", "profile_link")
 MAX_EXCERPT_LENGTH = 160
 SIGNALS = {
     "disclosure": r"(?<!\w)(?:#(?:ad|sponsored|reklama|реклама)|paid partnership|"
@@ -18,10 +18,13 @@ SIGNALS = {
     "promo_code": r"\b(?:promo[\s-]*kod\w*|promo[\s-]*code\w*|promotional code|промокод\w*)\b",
     "offer": r"\b(?:chegirma\w*|чегирма\w*|discount\w*|скидк\w*|cashback|к[еэ]шб[еэ]к)\b",
     "action": r"\b(?:buyurtma bering|буюртма беринг|ro'yxatdan o't\w*|рўйхатдан ўт\w*|"
-              r"havola orqali|yuklab oling\w*|kanaliga kir(?:ing|ila)|ссылка в профиле|по ссылке|"
+              r"havola orqali|yuklab oling\w*|kanaliga kir(?:ing|ila)|xarid qiling|харид қилинг|"
+              r"ishtirok et\w*|иштирок эт\w*|ссылка в профиле|по ссылке|"
               r"закаж\w*|скачайте|shop now|link in bio|use (?:my|the) code)\b",
     "campaign_credit": r"\b(?:ambassador\w*|амбассадор\w*|brend elchisi|бренд элчиси|"
                        r"campaign partner|партн[её]р кампании|integration with|интеграция с)\b",
+    "role_credit": r"\b(?:founder|co[ -]?founder|CEO|основатель\w*|сооснователь\w*|asoschi\w*|hamasoschi\w*)\b",
+    "account_mention": r"(?<![\w.])@[A-Za-z0-9_][A-Za-z0-9_.]{1,29}(?![\w.])",
 }
 RULES = {kind: re.compile(pattern, re.IGNORECASE) for kind, pattern in SIGNALS.items()}
 AMBIGUOUS_NAMES = {"click", "frame", "honor", "visa"}
@@ -137,7 +140,15 @@ def local_cues(inputs, patterns):
         text = clean_text(unicodedata.normalize("NFKC", unit.text))
         searchable = text.translate(APOSTROPHES)
         spans = target_spans(searchable.casefold(), patterns)
-        hits = [(kind, match) for kind, pattern in RULES.items() if (match := pattern.search(searchable))]
+        hits = []
+        for kind, pattern in RULES.items():
+            if kind == "account_mention":
+                hits.extend((kind, match) for match in pattern.finditer(searchable))
+            elif match := pattern.search(searchable):
+                hits.append((kind, match))
+        if unit.channel == "coauthor" and text:
+            cues.append(make_cue("coauthor", unit.channel, unit.locator, text,
+                                 matching_targets(normalize(text[:MAX_EXCERPT_LENGTH]), patterns)))
         if unit.channel == "disclosure" and text and not any(kind == "disclosure" for kind, _ in hits):
             cues.append(make_cue("disclosure", unit.channel, unit.locator, text,
                                  matching_targets(normalize(text[:MAX_EXCERPT_LENGTH]), patterns)))
@@ -160,7 +171,7 @@ def local_cues(inputs, patterns):
 
 
 def priority_for(cues):
-    if any(cue["kind"] in {"disclosure", "campaign_credit", "promo_code"}
+    if any(cue["kind"] in {"disclosure", "campaign_credit", "promo_code", "role_credit"}
            or (cue["kind"] in {"offer", "action"} and cue["targets"]) for cue in cues):
         return "review_first"
     return "possible" if cues else "no_signal"
