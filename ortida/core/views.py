@@ -30,6 +30,7 @@ from .i18n import (
     PREVIEW_RELATIONS,
     PREVIEW_SOURCE_STATES,
     creator_preview_available,
+    local_creator_preview_available,
     set_locale,
 )
 from .identity import search_key, visible_entities, visible_profiles_at
@@ -126,7 +127,7 @@ def creator_detail(request, locale, slug):
     records = [record for record in preview_records() if record["creator"].pk == creator.pk]
     return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True,
         "primary_review": primary_review(creator),
-        "content_lead_count": creator.leads.count(),
+        "content_lead_count": creator.leads.count() if local_creator_preview_available(request) else 0,
         "counterpart_count": len({record["destination"] for record in records}),
         "dated_records": [record for record in records if record["source_date"]]})
 
@@ -270,12 +271,15 @@ def coverage(request, locale):
         monitors = list(CreatorPreviewMonitor.objects.filter(enabled=True).select_related("creator"))
         for monitor in monitors:
             monitor.status_label = PREVIEW_SOURCE_STATES[monitor.status]
-        return render(request, "creator_coverage.html", {"creator_page": True, "records": records,
+        data = {"creator_page": True, "records": records,
             "creator_count": CreatorPreviewProfile.objects.count(), "target_count": CreatorPreviewTarget.objects.count(),
             "source_count": len(known), "monitors": monitors,
-            "candidates": CreatorPreviewCandidate.objects.exclude(url__in=known).select_related("monitor__creator").order_by("-source_date"),
-            "content_lead_count": CreatorPreviewLead.objects.count(),
-            "manual_records": [record for record in records if not record["monitor"]]})
+            "manual_records": [record for record in records if not record["monitor"]]}
+        if local_creator_preview_available(request):
+            data["candidates"] = CreatorPreviewCandidate.objects.exclude(url__in=known).select_related(
+                "monitor__creator").order_by("-source_date")
+            data["content_lead_count"] = CreatorPreviewLead.objects.count()
+        return render(request, "creator_coverage.html", data)
     windows = CoverageWindow.objects.filter(entity_id__in=visible_entities(), is_synthetic=True).select_related("entity")
     return render(request, "coverage.html", {"windows": windows})
 
@@ -295,7 +299,7 @@ def creator_account_coverage(request, locale):
 @never_cache
 @require_GET
 def creator_content_leads(request, locale):
-    if not creator_preview_available(request):
+    if not local_creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
     creator_id = request.GET.get("creator", "")

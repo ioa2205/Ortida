@@ -20,12 +20,8 @@ CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
 if CREATOR_PREVIEW and (not DEBUG or ON_RAILWAY):
     raise ImproperlyConfigured("The creator preview is available only in local development.")
 HOSTED_CREATOR_PREVIEW = os.environ.get("ORTIDA_HOSTED_CREATOR_PREVIEW") == "1"
-CREATOR_PREVIEW_PASSWORD = os.environ.get("ORTIDA_CREATOR_PREVIEW_PASSWORD", "")
-if HOSTED_CREATOR_PREVIEW and (
-    not ON_RAILWAY or DEBUG or len(CREATOR_PREVIEW_PASSWORD) < 32
-    or not CREATOR_PREVIEW_PASSWORD.isascii() or not CREATOR_PREVIEW_PASSWORD.isprintable()
-):
-    raise ImproperlyConfigured("The hosted preview requires Railway, debug off and a strong ASCII preview password.")
+if HOSTED_CREATOR_PREVIEW and (not ON_RAILWAY or DEBUG):
+    raise ImproperlyConfigured("The hosted preview requires Railway with debug disabled.")
 if ON_RAILWAY:
     ALLOWED_HOSTS.append("healthcheck.railway.app")
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
@@ -36,7 +32,6 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "whitenoise.middleware.WhiteNoiseMiddleware",
-    "ortida.core.middleware.HostedPreviewMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware",

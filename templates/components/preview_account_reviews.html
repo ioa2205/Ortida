@@ -12,7 +12,7 @@
       <div><dt>{{ t.evidence_checked }}</dt><dd><time datetime="{{ review.checked_on|date:'Y-m-d' }}">{{ review.checked_on|date:'Y-m-d' }}</time></dd></div>
       {% if review.items_checked != None %}<div><dt>{{ t.review_items }}</dt><dd>{{ review.items_checked }}</dd></div>{% endif %}
     </dl>
-    {% if review.note %}<p class="preview-muted" dir="auto">{{ review.note }}</p>{% endif %}
+    {% if local_creator_preview_available and review.note %}<p class="preview-muted" dir="auto">{{ review.note }}</p>{% endif %}
   </li>
   {% endfor %}
 </ul>

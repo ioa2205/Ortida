@@ -198,11 +198,12 @@ PREDICATE_LABELS = {
 }
 
 
+def local_creator_preview_available(request):
+    return settings.CREATOR_PREVIEW and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
+
+
 def creator_preview_available(request):
-    return (
-        settings.CREATOR_PREVIEW and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
-        or settings.HOSTED_CREATOR_PREVIEW and getattr(request, "hosted_creator_preview", False)
-    )
+    return settings.HOSTED_CREATOR_PREVIEW or local_creator_preview_available(request)
 
 
 def context(request):
@@ -211,6 +212,7 @@ def context(request):
     return {"locale": locale, "html_lang": LANGUAGES[locale][0], "languages": LANGUAGES, "t": LABELS,
             "route_name": route,
             "creator_preview_available": creator_preview_available(request),
+            "local_creator_preview_available": local_creator_preview_available(request),
             "search_params": [(key, value) for key in request.GET if key not in {"q", "cursor", "selected"} for value in request.GET.getlist(key)]}
 
 
