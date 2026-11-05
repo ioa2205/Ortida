@@ -1,0 +1,339 @@
+# Authored draft translations. Native-editor sign-off pending.
+msgid ""
+msgstr "Project-Id-Version: Ortida 0.1\nLanguage: ru\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+msgid "A connection is a question to investigate. The source is where verification begins."
+msgstr "Связь — повод для исследования. Проверка начинается с источника."
+
+msgid "Accessed / captured"
+msgstr "Дата доступа / фиксации"
+
+msgid "All evidence"
+msgstr "Все основания"
+
+msgid "All relationships"
+msgstr "Все связи"
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+msgid "Back to exploration"
+msgstr "Вернуться к исследованию"
+
+msgid "Brand"
+msgstr "Бренд"
+
+msgid "Change your filters. No matches do not prove that a relationship never existed."
+msgstr "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
+
+msgid "Choose an entity to explore its connections"
+msgstr "Выберите объект, чтобы изучить его связи"
+
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+msgid "Compensation"
+msgstr "Вознаграждение"
+
+msgid "Completion of payment is not established."
+msgstr "Завершение платежа не установлено."
+
+msgid "Coverage"
+msgstr "Охват"
+
+msgid "Current restrictions also apply to historical revisions and evidence."
+msgstr "Текущие ограничения действуют и для старых версий и доказательств."
+
+msgid "Dataset version"
+msgstr "Версия данных"
+
+msgid "Date / scope"
+msgstr "Дата / область"
+
+msgid "Date axis"
+msgstr "Временная ось"
+
+msgid "Date precision"
+msgstr "Точность даты"
+
+msgid "Dates"
+msgstr "Даты"
+
+msgid "Direct observation"
+msgstr "Прямое наблюдение"
+
+msgid "Displayed"
+msgstr "Показано"
+
+msgid "Disputed field"
+msgstr "Оспариваемое поле"
+
+msgid "Documented connections. Clear boundaries."
+msgstr "Документированные связи. Ясные границы."
+
+msgid "Editorial review · simulated"
+msgstr "Редакционная проверка · имитация"
+
+msgid "Equivalent relationship list"
+msgstr "Эквивалентный список связей"
+
+msgid "Event dates and capture dates are separate."
+msgstr "Дата события и дата фиксации различаются."
+
+msgid "Every connection starts with evidence."
+msgstr "Каждая связь начинается с доказательства."
+
+msgid "Evidence / rights"
+msgstr "Доказательства / права"
+
+msgid "Evidence basis"
+msgstr "Основание"
+
+msgid "Evidence spotlight"
+msgstr "В центре внимания — источник"
+
+msgid "Exact locator"
+msgstr "Точное место в источнике"
+
+msgid "Explanation"
+msgstr "Объяснение"
+
+msgid "Explicit disclosure"
+msgstr "Явное раскрытие сотрудничества"
+
+msgid "Explore"
+msgstr "Исследовать"
+
+msgid "Explore connections"
+msgstr "Изучить связи"
+
+msgid "Explore who promoted what, when it happened, and what the sources actually support."
+msgstr "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
+
+msgid "Fee agreement documented"
+msgstr "Соглашение о вознаграждении документировано"
+
+msgid "Fictional demonstration · No real-world claims"
+msgstr "Вымышленные примеры · Не утверждения о реальных лицах"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgid "Financial stage"
+msgstr "Финансовый этап"
+
+msgid "Fit selection"
+msgstr "Уместить выбранное"
+
+msgid "From"
+msgstr "С"
+
+msgid "Identity / account"
+msgstr "Личность / аккаунт"
+
+msgid "Include undated records"
+msgstr "Включить записи без даты"
+
+msgid "Inspect record"
+msgstr "Открыть запись"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "List"
+msgstr "Список"
+
+msgid "Map"
+msgstr "Карта"
+
+msgid "Methodology"
+msgstr "Методология"
+
+msgid "Names, brands, products…"
+msgstr "Имена, бренды, продукты…"
+
+msgid "Next page"
+msgstr "Следующая страница"
+
+msgid "No broader relationship is established beyond this documented scope."
+msgstr "Более широкая связь за пределами документированной области не установлена."
+
+msgid "No matching published records"
+msgstr "Подходящих опубликованных записей нет"
+
+msgid "No real accounts monitored"
+msgstr "Реальные аккаунты не отслеживались"
+
+msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
+msgstr "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
+
+msgid "Organization"
+msgstr "Организация"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Ownership basis"
+msgstr "Основание владения"
+
+msgid "Payment not established"
+msgstr "Оплата не установлена"
+
+msgid "Payment recorded"
+msgstr "Платёж зафиксирован"
+
+msgid "Person"
+msgstr "Человек"
+
+msgid "Please check the filters"
+msgstr "Проверьте фильтры"
+
+msgid "Primary documentation"
+msgstr "Первичная документация"
+
+msgid "Product"
+msgstr "Продукт"
+
+msgid "Published in Ortida"
+msgstr "Опубликовано в Ortida"
+
+msgid "Record"
+msgstr "Запись"
+
+msgid "Relationship"
+msgstr "Связь"
+
+msgid "Relationship / compensation"
+msgstr "Связь / вознаграждение"
+
+msgid "Request correction"
+msgstr "Запросить исправление"
+
+msgid "Request received"
+msgstr "Запрос получен"
+
+msgid "Revision history"
+msgstr "История изменений"
+
+msgid "Scope"
+msgstr "Область утверждения"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Share"
+msgstr "Доля"
+
+msgid "Skip to main content"
+msgstr "Перейти к основному содержанию"
+
+msgid "Source"
+msgstr "Источник"
+
+msgid "Source publication date"
+msgstr "Дата публикации источника"
+
+msgid "Source text is shown in its original language."
+msgstr "Текст источника приведён на языке оригинала."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "Subject"
+msgstr "Субъект"
+
+msgid "Submitted"
+msgstr "Отправлено"
+
+msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
+msgstr "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
+
+msgid "Synthetic rehearsal. This private receipt is accessible only in the browser session that submitted it."
+msgstr "Учебный пример. Эта личная квитанция доступна только в сеансе браузера, отправившем запрос."
+
+msgid "Target"
+msgstr "Объект"
+
+msgid "The amount is not established."
+msgstr "Сумма не установлена."
+
+msgid "These windows illustrate coverage states. They are not collection results."
+msgstr "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
+
+msgid "This record is currently unavailable"
+msgstr "Эта запись сейчас недоступна"
+
+msgid "Timeline"
+msgstr "Хронология"
+
+msgid "To"
+msgstr "По"
+
+msgid "Translation not yet available"
+msgstr "Перевод пока недоступен"
+
+msgid "Undated"
+msgstr "Без даты"
+
+msgid "View evidence"
+msgstr "Открыть доказательство"
+
+msgid "What remains unknown"
+msgstr "Что остаётся неизвестным"
+
+msgid "What this supports"
+msgstr "Что это подтверждает"
+
+msgid "When Ortida published it"
+msgstr "Когда опубликовано в Ortida"
+
+msgid "When it happened"
+msgstr "Когда произошло"
+
+msgid "Whether cash compensation was received is not established."
+msgstr "Получение денежного вознаграждения не установлено."
+
+msgid "Whether compensation was received is not established."
+msgstr "Получение вознаграждения не установлено."
+
+msgid "Zoom in"
+msgstr "Увеличить"
+
+msgid "Zoom out"
+msgstr "Уменьшить"
+
+msgid "advertising contract with"
+msgstr "рекламный контракт с"
+
+msgid "campaign services for"
+msgstr "услуги для кампании"
+
+msgid "commercial engagement with"
+msgstr "коммерческое сотрудничество с"
+
+msgid "documented equity in"
+msgstr "документированная доля в"
+
+msgid "matching records"
+msgstr "подходящих записей"
+
+msgid "operated by"
+msgstr "оператор"
+
+msgid "product of"
+msgstr "продукт бренда"
+
+msgid "promoted"
+msgstr "продвигал(а)"
+
+msgid "represents"
+msgstr "представляет"
+
+msgid "sponsors media"
+msgstr "спонсирует СМИ"
+
+msgid "total"
+msgstr "всего"

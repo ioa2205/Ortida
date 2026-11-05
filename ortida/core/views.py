@@ -1,0 +1,161 @@
+import hashlib
+import hmac
+from collections import defaultdict
+
+from django import forms
+from django.conf import settings
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.db import DatabaseError
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET, require_http_methods
+
+from .graph import graph_data
+from .i18n import LABELS, PREDICATE_LABELS, set_locale
+from .models import Assertion, CorrectionCase, CoverageWindow, DatasetPublication, Entity, PublicationClock
+from .presentation import present_revision
+from .query import ExplorerQuery, paginate, query_metadata, query_records
+from .services import public_revisions
+
+
+@never_cache
+@require_GET
+def health(request):
+    try:
+        ready = PublicationClock.objects.filter(pk=1).exists()
+    except DatabaseError:
+        ready = False
+    if not ready:
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return JsonResponse({"service": "ortida", "mode": settings.ORTIDA_MODE, "status": "ok"})
+
+
+@require_GET
+def explore(request, locale):
+    set_locale(request, locale)
+    try:
+        query = ExplorerQuery.parse(request.GET)
+        all_records = query_records(query)
+        records, next_cursor = paginate(all_records, query)
+        view = request.GET.get("view", "list")
+        if view not in {"list", "map", "timeline"}:
+            raise ValidationError({"view": "Choose list, map or timeline."})
+    except ValidationError as exc:
+        return render(request, "error.html", {"errors": exc.message_dict}, status=400)
+    rows = [present_revision(r, locale) for r in records]
+    selected = next((r for r in rows if r["id"] == request.GET.get("selected")), rows[0] if rows else None)
+    groups = defaultdict(list)
+    for row in rows:
+        key = row["published_at"][:7] if query.date_mode == "published" else row["month"]
+        groups[key].append(row)
+    graph = graph_data(all_records, query, locale) if view == "map" and query.focus else None
+    entities = Entity.objects.filter(is_public=True, restricted=False, is_synthetic=True).order_by("original_name")
+    return render(request, "explore.html", {"query": query, "rows": rows, "total": len(all_records),
+        "view": view, "spotlight": selected, "timeline_groups": list(groups.items()), "graph": graph,
+        "entities": [{"id": str(e.pk), "name": e.name(locale), "kind": e.kind} for e in entities],
+        "predicate_options": PREDICATE_LABELS, "basis_options": {key: LABELS[key] for key in ("direct_observation", "explicit_disclosure", "primary_documentation")},
+        "meta": query_metadata(query), "next_cursor": next_cursor})
+
+
+@require_GET
+def entity_detail(request, locale, entity_id):
+    set_locale(request, locale)
+    entity = get_object_or_404(Entity, pk=entity_id, is_public=True, restricted=False, is_synthetic=True)
+    params = request.GET.copy()
+    params["focus"] = str(entity.pk)
+    try:
+        query = ExplorerQuery.parse(params)
+        records = query_records(query)
+    except ValidationError as exc:
+        return render(request, "error.html", {"errors": exc.message_dict}, status=400)
+    return render(request, "profile.html", {"entity": entity, "entity_name": entity.name(locale),
+        "rows": [present_revision(r, locale) for r in records], "meta": query_metadata(query),
+        "windows": entity.coverage_windows.all()})
+
+
+@require_GET
+def record_detail(request, locale, assertion_id, number=None):
+    set_locale(request, locale)
+    public_assertion = Assertion.objects.filter(pk=assertion_id, revisions__publication__isnull=False).distinct().first()
+    if public_assertion and public_assertion.restricted:
+        return render(request, "restricted.html", {"reference": public_assertion.reference}, status=410)
+    version = None
+    if number is not None:
+        publication = DatasetPublication.objects.filter(revision__assertion_id=assertion_id, revision__number=number).first()
+        if not publication:
+            raise Http404
+        version = publication.version
+    revision = public_revisions(version).filter(assertion_id=assertion_id).first()
+    if revision is None:
+        raise Http404
+    return render(request, "record.html", {"row": present_revision(revision, locale), "historical": number is not None,
+        "history": DatasetPublication.objects.filter(revision__assertion_id=assertion_id).order_by("version").select_related("revision")})
+
+
+@require_GET
+def source_detail(request, locale, source_id):
+    set_locale(request, locale)
+    records = public_revisions().filter(citations__source_id=source_id).distinct()
+    rows = [present_revision(r, locale) for r in records]
+    citations = {c["id"]: c for row in rows for c in row["citations"] if c["source_id"] == str(source_id)}
+    if not citations:
+        raise Http404
+    return render(request, "source.html", {"citations": list(citations.values()), "rows": rows})
+
+
+@require_GET
+def coverage(request, locale):
+    set_locale(request, locale)
+    return render(request, "coverage.html", {"windows": CoverageWindow.objects.filter(entity__is_public=True, entity__restricted=False).select_related("entity")})
+
+
+@require_GET
+def methodology(request, locale):
+    set_locale(request, locale)
+    return render(request, "methodology.html")
+
+
+class CorrectionForm(forms.Form):
+    disputed_field = forms.ChoiceField(label=_("Disputed field"), choices=[("identity", _("Identity / account")), ("meaning", _("Relationship / compensation")), ("date", _("Date / scope")), ("evidence", _("Evidence / rights")), ("other", _("Other"))])
+    explanation = forms.CharField(label=_("Explanation"), min_length=20, max_length=2000, widget=forms.Textarea(attrs={"rows": 6}))
+
+
+def session_hash(request):
+    if not request.session.session_key:
+        request.session.create()
+    return hmac.new(settings.SECRET_KEY.encode(), request.session.session_key.encode(), hashlib.sha256).hexdigest()
+
+
+@require_http_methods(["GET", "POST"])
+def correction(request, locale, assertion_id):
+    set_locale(request, locale)
+    revision = public_revisions().filter(assertion_id=assertion_id).first()
+    if revision is None:
+        raise Http404
+    form = CorrectionForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        owner_hash = session_hash(request)
+        address_hash = hmac.new(settings.SECRET_KEY.encode(), request.META.get("REMOTE_ADDR", "unknown").encode(), hashlib.sha256).hexdigest()
+        rate_limited = False
+        for identifier in (owner_hash, address_hash):
+            bucket = f"case:{identifier}:{timezone.now().strftime('%Y%m%d%H')}"
+            cache.add(bucket, 0, 3600)
+            rate_limited |= cache.incr(bucket) > 5
+        if rate_limited:
+            return render(request, "error.html", {"errors": {"request": ["Please try again after this hour; your form was not submitted."]}}, status=429)
+        case = CorrectionCase.objects.create(assertion=revision.assertion, session_hash=owner_hash, **form.cleaned_data)
+        return redirect("receipt", locale=locale, case_id=case.pk)
+    return render(request, "correction.html", {"form": form, "row": present_revision(revision, locale)})
+
+
+@require_GET
+def receipt(request, locale, case_id):
+    set_locale(request, locale)
+    if not request.session.session_key:
+        raise Http404
+    case = get_object_or_404(CorrectionCase, pk=case_id, session_hash=session_hash(request))
+    return render(request, "receipt.html", {"case": case})

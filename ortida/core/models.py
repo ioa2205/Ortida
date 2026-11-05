@@ -1,0 +1,355 @@
+import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
+
+from ortida.domain.taxonomy import PREDICATES
+from ortida.domain.temporal import TemporalValue
+
+_service_write = ContextVar("ortida_service_write", default=False)
+
+
+@contextmanager
+def service_write():
+    """Trusted domain services only. Not exposed through forms, admin or APIs."""
+    token = _service_write.set(True)
+    try:
+        yield
+    finally:
+        _service_write.reset(token)
+
+
+class SyntheticModel(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    is_synthetic = models.BooleanField(default=True, editable=False)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+
+    class Meta:
+        abstract = True
+
+    def save(self, *args, **kwargs):
+        if settings.ORTIDA_MODE == "synthetic" and not self.is_synthetic:
+            raise ValidationError("Real records are not accepted in the synthetic environment.")
+        super().save(*args, **kwargs)
+
+
+class Entity(SyntheticModel):
+    class Kind(models.TextChoices):
+        PERSON = "person", "Person"
+        BRAND = "brand", "Brand"
+        PRODUCT = "product", "Product"
+        ORGANIZATION = "organization", "Organization"
+
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    names = models.JSONField(default=dict)
+    original_name = models.CharField(max_length=240)
+    roles = models.JSONField(default=list)
+    description = models.TextField(blank=True, max_length=2000)
+    is_public = models.BooleanField(default=False)
+    restricted = models.BooleanField(default=False)
+    merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
+
+    def save(self, *args, **kwargs):
+        old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
+        if old and self.kind != old.kind:
+            raise ValidationError("Entity kind is immutable; use reviewed migration.")
+        if (self.is_public and (old is None or not old.is_public)) and not _service_write.get():
+            raise ValidationError("Profile publication requires the domain service.")
+        super().save(*args, **kwargs)
+
+    def name(self, locale="en"):
+        return self.names.get(locale) or self.original_name
+
+    def __str__(self):
+        return self.original_name
+
+
+class Alias(SyntheticModel):
+    entity = models.ForeignKey(Entity, related_name="aliases", on_delete=models.PROTECT)
+    value = models.CharField(max_length=240)
+    search_key = models.CharField(max_length=240, db_index=True)
+    language = models.CharField(max_length=20)
+    provenance = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["entity", "value", "language"], name="alias_entity_value_language")]
+
+
+class RegistryIdentifier(SyntheticModel):
+    """A sourced organization identifier, kept separate from public profile IDs."""
+
+    entity = models.ForeignKey(Entity, related_name="registry_identifiers", on_delete=models.PROTECT)
+    scheme = models.SlugField(max_length=60)
+    jurisdiction = models.CharField(max_length=40)
+    value = models.CharField(max_length=200)
+    provenance = models.CharField(max_length=300)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["scheme", "jurisdiction", "value", "entity"], name="registry_id_entity_key",
+        )]
+
+    @staticmethod
+    def lookup_key(scheme, jurisdiction, value):
+        return scheme.strip().lower(), jurisdiction.strip().upper(), value.strip()
+
+    def clean(self):
+        if self.entity_id and not Entity.objects.filter(pk=self.entity_id, kind=Entity.Kind.ORGANIZATION).exists():
+            raise ValidationError({"entity": "Registry identifiers require an organization."})
+
+    def save(self, *args, **kwargs):
+        self.scheme, self.jurisdiction, self.value = self.lookup_key(self.scheme, self.jurisdiction, self.value)
+        self.provenance = self.provenance.strip()
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+
+class SocialAccount(SyntheticModel):
+    platform = models.CharField(max_length=40)
+    platform_id = models.CharField(max_length=200)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["platform", "platform_id"], name="account_platform_external_id")]
+
+
+class AccountAttribution(SyntheticModel):
+    account = models.ForeignKey(SocialAccount, related_name="attributions", on_delete=models.PROTECT)
+    entity = models.ForeignKey(Entity, related_name="account_attributions", on_delete=models.PROTECT)
+    handle = models.CharField(max_length=200)
+    valid_from = models.DateField()
+    valid_to = models.DateField(null=True, blank=True)
+    provenance = models.CharField(max_length=300)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(valid_to__isnull=True) | models.Q(valid_to__gte=models.F("valid_from")), name="attribution_dates_ordered")]
+
+
+class SourcePolicy(SyntheticModel):
+    name = models.CharField(max_length=200)
+    domain = models.CharField(max_length=200)
+    source_class = models.CharField(max_length=60)
+    owner_ref = models.CharField(max_length=200)
+    terms_ref = models.CharField(max_length=300)
+    legal_basis_ref = models.CharField(max_length=300)
+    scope = models.TextField(max_length=2000)
+    active = models.BooleanField(default=False)
+    review_due = models.DateTimeField()
+    can_fetch = models.BooleanField(default=False)
+    can_store_original = models.BooleanField(default=False)
+    can_publish_excerpt = models.BooleanField(default=False)
+    can_export = models.BooleanField(default=False)
+    can_derive_analytics = models.BooleanField(default=False)
+    can_process_with_ml = models.BooleanField(default=False)
+    refresh_rule = models.CharField(max_length=300)
+    deletion_rule = models.CharField(max_length=300)
+
+    def permits(self, action, at=None):
+        if action not in {"can_fetch", "can_store_original", "can_publish_excerpt", "can_export", "can_derive_analytics", "can_process_with_ml"}:
+            return False
+        return (self.active and self.review_due > (at or timezone.now()) and bool(getattr(self, action))
+                and all((self.owner_ref, self.terms_ref, self.legal_basis_ref, self.scope, self.refresh_rule, self.deletion_rule)))
+
+
+class SourceItem(SyntheticModel):
+    policy = models.ForeignKey(SourcePolicy, related_name="items", on_delete=models.PROTECT)
+    external_id = models.CharField(max_length=200)
+    url = models.URLField(blank=True, max_length=1000)
+    title = models.CharField(max_length=300)
+    publisher = models.CharField(max_length=200)
+    original_language = models.CharField(max_length=20)
+    published_date = models.JSONField(default=dict)
+    captured_at = models.DateTimeField()
+    last_checked_at = models.DateTimeField()
+    availability = models.CharField(max_length=30, default="not_rechecked")
+    original_inspectable = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["policy", "external_id"], name="source_policy_external_id")]
+
+
+class SealedQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if not _service_write.get():
+            raise ValidationError("Use the domain service for immutable editorial objects.")
+        return super().update(**kwargs)
+
+    def delete(self):
+        if not _service_write.get():
+            raise ValidationError("Deletion requires the authorized domain service.")
+        return super().delete()
+
+    def bulk_create(self, *args, **kwargs):
+        if not _service_write.get():
+            raise ValidationError("Bulk writes cannot bypass editorial validation.")
+        return super().bulk_create(*args, **kwargs)
+
+
+class Assertion(SyntheticModel):
+    reference = models.CharField(max_length=40, unique=True)
+    restricted = models.BooleanField(default=False)
+    restriction_reason = models.CharField(max_length=300, blank=True)
+    current_revision = models.ForeignKey("AssertionRevision", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
+    objects = SealedQuerySet.as_manager()
+
+    def save(self, *args, **kwargs):
+        old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
+        if not _service_write.get() and (self.current_revision_id or self.restricted or (old and old.restricted)):
+            raise ValidationError("Published pointers and restrictions require domain transitions.")
+        super().save(*args, **kwargs)
+
+
+class AssertionRevision(SyntheticModel):
+    assertion = models.ForeignKey(Assertion, related_name="revisions", on_delete=models.PROTECT)
+    number = models.PositiveIntegerField()
+    subject = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="subject_revisions")
+    object = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="object_revisions")
+    predicate = models.CharField(max_length=40, choices=[(p, p) for p in PREDICATES])
+    scope = models.CharField(max_length=500)
+    narrative = models.TextField(max_length=3000, blank=True)
+    temporal = models.JSONField()
+    details = models.JSONField(default=dict)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="authored_revisions")
+    editorial_state = models.CharField(max_length=30, default="draft")
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    methodology_version = models.CharField(max_length=20, default="1.0")
+    objects = SealedQuerySet.as_manager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["assertion", "number"], name="assertion_revision_number")]
+        indexes = [models.Index(fields=["subject", "predicate", "object"]), models.Index(fields=["object", "predicate", "subject"])]
+
+    def save(self, *args, **kwargs):
+        if not _service_write.get():
+            old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
+            if (old and old.submitted_at) or self.published_at or self.submitted_at or self.editorial_state != "draft":
+                raise ValidationError("Submitted revisions are immutable; use the domain service.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if not _service_write.get():
+            raise ValidationError("Revision deletion requires authorized erasure.")
+        return super().delete(*args, **kwargs)
+
+    @property
+    def time_value(self):
+        return TemporalValue.parse(self.temporal)
+
+
+class Citation(SyntheticModel):
+    revision = models.ForeignKey(AssertionRevision, related_name="citations", on_delete=models.PROTECT)
+    source = models.ForeignKey(SourceItem, related_name="citations", on_delete=models.PROTECT)
+    stance = models.CharField(max_length=20, choices=[(s, s) for s in ("supports", "contradicts", "context")])
+    fields = models.JSONField(default=list)
+    locator = models.CharField(max_length=300)
+    excerpt = models.TextField(max_length=4000, blank=True)
+    public_excerpt = models.BooleanField(default=False)
+    objects = SealedQuerySet.as_manager()
+
+    def save(self, *args, **kwargs):
+        if not _service_write.get() and self.revision.submitted_at:
+            raise ValidationError("Citations on submitted revisions are immutable.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        if not _service_write.get() and self.revision.submitted_at:
+            raise ValidationError("Submitted citation deletion requires authorized erasure.")
+        return super().delete(*args, **kwargs)
+
+
+class EditorialMembership(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="editorial")
+    can_prepare = models.BooleanField(default=False)
+    can_review = models.BooleanField(default=False)
+    can_senior_review = models.BooleanField(default=False)
+    can_restrict = models.BooleanField(default=False)
+
+
+class ReviewDecision(SyntheticModel):
+    revision = models.ForeignKey(AssertionRevision, related_name="reviews", on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    level = models.CharField(max_length=20, choices=[("independent", "Independent"), ("senior", "Senior")])
+    checklist = models.JSONField()
+    reason = models.CharField(max_length=1000)
+    conflict_free = models.BooleanField(default=False)
+    objects = SealedQuerySet.as_manager()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["revision", "actor", "level"], name="review_revision_actor_level")]
+
+    def save(self, *args, **kwargs):
+        if not _service_write.get() or not self._state.adding:
+            raise ValidationError("Review decisions are append-only through the domain service.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Review decisions are append-only; use authorized erasure procedures.")
+
+
+class PublicationClock(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    version = models.PositiveBigIntegerField(default=0)
+    restriction_epoch = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="one_publication_clock")]
+
+
+class DatasetPublication(SyntheticModel):
+    version = models.PositiveBigIntegerField(unique=True)
+    revision = models.OneToOneField(AssertionRevision, on_delete=models.PROTECT, related_name="publication")
+    public_reason = models.CharField(max_length=500)
+    objects = SealedQuerySet.as_manager()
+
+    def save(self, *args, **kwargs):
+        if not _service_write.get() or not self._state.adding:
+            raise ValidationError("Publication records are immutable service outputs.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Publication history cannot be deleted through ordinary model operations.")
+
+
+class AuditEvent(SyntheticModel):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=60)
+    target = models.CharField(max_length=80)
+    metadata = models.JSONField(default=dict)
+
+
+class OutboxEvent(SyntheticModel):
+    event_key = models.CharField(max_length=200, unique=True)
+    event_type = models.CharField(max_length=60)
+    payload = models.JSONField(default=dict)
+    dispatched_at = models.DateTimeField(null=True, blank=True)
+
+
+class CoverageWindow(SyntheticModel):
+    entity = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="coverage_windows")
+    start = models.DateField()
+    end = models.DateField()
+    state = models.CharField(max_length=40, default="not_monitored")
+    expected_checks = models.PositiveIntegerField(default=0)
+    completed_checks = models.PositiveIntegerField(default=0)
+    failed_checks = models.PositiveIntegerField(default=0)
+    backlog = models.PositiveIntegerField(default=0)
+    note = models.CharField(max_length=500)
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(end__gte=models.F("start")), name="coverage_dates_ordered"),
+            models.CheckConstraint(condition=models.Q(completed_checks__lte=models.F("expected_checks")), name="coverage_checks_bounded"),
+        ]
+
+
+class CorrectionCase(SyntheticModel):
+    assertion = models.ForeignKey(Assertion, on_delete=models.PROTECT, related_name="cases")
+    session_hash = models.CharField(max_length=64, db_index=True)
+    disputed_field = models.CharField(max_length=100)
+    explanation = models.TextField(max_length=2000)
+    status = models.CharField(max_length=30, default="submitted")

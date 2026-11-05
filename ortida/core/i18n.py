@@ -1,0 +1,75 @@
+from django.http import Http404
+from django.utils import translation
+from django.utils.translation import gettext_lazy as _
+
+LANGUAGES = {"uz": ("uz-Latn", "O‘zbekcha"), "ru": ("ru", "Русский"), "en": ("en", "English")}
+
+LABELS = {
+    "subject": _("Subject"), "target": _("Target"), "dates": _("Dates"),
+    "financial_stage": _("Financial stage"), "compensation": _("Compensation"), "amount": _("Amount"),
+    "ownership_basis": _("Ownership basis"), "share": _("Share"), "source_published": _("Source publication date"),
+    "compensation_unknown": _("Whether compensation was received is not established."),
+    "cash_unknown": _("Whether cash compensation was received is not established."),
+    "payment_completion_unknown": _("Completion of payment is not established."),
+    "amount_unknown": _("The amount is not established."),
+    "scope_boundary": _("No broader relationship is established beyond this documented scope."),
+    "receipt_title": _("Request received"), "submitted": _("Submitted"),
+    "receipt_note": _("Synthetic rehearsal. This private receipt is accessible only in the browser session that submitted it."),
+    "rehearsal_notice": _("Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."),
+    "status": _("Status"), "language": _("Language"), "skip": _("Skip to main content"),
+    "explore": _("Explore"), "methodology": _("Methodology"), "coverage": _("Coverage"),
+    "synthetic": _("Fictional demonstration · No real-world claims"),
+    "eyebrow": _("Documented connections. Clear boundaries."),
+    "headline": _("Every connection starts with evidence."),
+    "intro": _("Explore who promoted what, when it happened, and what the sources actually support."),
+    "search": _("Search"), "search_placeholder": _("Names, brands, products…"),
+    "list": _("List"), "map": _("Map"), "timeline": _("Timeline"), "filters": _("Filters"),
+    "apply": _("Apply filters"), "clear": _("Clear filters"), "from": _("From"), "to": _("To"),
+    "relationship": _("Relationship"), "all_relationships": _("All relationships"),
+    "evidence_basis": _("Evidence basis"), "all_evidence": _("All evidence"),
+    "include_undated": _("Include undated records"), "date_axis": _("Date axis"),
+    "event_axis": _("When it happened"), "publication_axis": _("When Ortida published it"),
+    "records": _("matching records"), "version": _("Dataset version"),
+    "inspect": _("Inspect record"), "view_evidence": _("View evidence"),
+    "payment_unknown": _("Payment not established"), "fee_agreed": _("Fee agreement documented"),
+    "payment_recorded": _("Payment recorded"), "reviewed": _("Editorial review · simulated"),
+    "direct_observation": _("Direct observation"), "explicit_disclosure": _("Explicit disclosure"),
+    "primary_documentation": _("Primary documentation"), "person": _("Person"), "brand": _("Brand"),
+    "product": _("Product"), "organization": _("Organization"), "undated": _("Undated"),
+    "evidence_spotlight": _("Evidence spotlight"), "supports": _("What this supports"),
+    "unknowns": _("What remains unknown"), "original_language": _("Source text is shown in its original language."),
+    "date_precision": _("Date precision"), "source": _("Source"), "locator": _("Exact locator"),
+    "captured": _("Accessed / captured"), "published": _("Published in Ortida"),
+    "correction": _("Request correction"), "back": _("Back to exploration"),
+    "empty": _("No matching published records"), "empty_note": _("Change your filters. No matches do not prove that a relationship never existed."),
+    "map_entry": _("Choose an entity to explore its connections"),
+    "map_note": _("One step at a time. Position and proximity do not establish payment, control, or wrongdoing."),
+    "neighbors": _("Equivalent relationship list"), "fit": _("Fit selection"), "zoom_in": _("Zoom in"), "zoom_out": _("Zoom out"),
+    "showing": _("Displayed"), "total": _("total"), "more": _("Next page"),
+    "no_monitoring": _("No real accounts monitored"), "coverage_note": _("These windows illustrate coverage states. They are not collection results."),
+    "footer": _("A connection is a question to investigate. The source is where verification begins."),
+    "error": _("Please check the filters"), "history": _("Revision history"),
+    "translation_missing": _("Translation not yet available"), "focus": _("Explore connections"),
+    "record": _("Record"), "scope": _("Scope"), "precision_note": _("Event dates and capture dates are separate."),
+    "restricted": _("This record is currently unavailable"), "restricted_note": _("Current restrictions also apply to historical revisions and evidence."),
+}
+PREDICATE_LABELS = {
+    "promoted": _("promoted"), "commercial_engagement": _("commercial engagement with"),
+    "product_of_brand": _("product of"), "operated_by": _("operated by"),
+    "represents": _("represents"), "provides_campaign_services": _("campaign services for"),
+    "owns_equity_in": _("documented equity in"), "sponsors_media": _("sponsors media"),
+    "public_ad_contract": _("advertising contract with"),
+}
+
+
+def context(request):
+    locale = getattr(request, "locale", "uz")
+    return {"locale": locale, "html_lang": LANGUAGES[locale][0], "languages": LANGUAGES, "t": LABELS,
+            "search_params": [(key, value) for key in request.GET if key not in {"q", "cursor", "selected"} for value in request.GET.getlist(key)]}
+
+
+def set_locale(request, locale):
+    if locale not in LANGUAGES:
+        raise Http404
+    request.locale = locale
+    translation.activate(locale)

@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "ORT-011": {
+    "written_legal_review_ref": null,
+    "effective_law_review_ref": null,
+    "operational_checklist_ref": null
+  },
+  "ORT-012": {
+    "source_access_decision_ref": null,
+    "authorized_access_reports_ref": null
+  },
+  "ORT-013": {
+    "handbook_approval_ref": null,
+    "staffing_commitments_ref": null,
+    "tabletop_report_ref": null,
+    "legal_reconciliation_ref": null
+  },
+  "ORT-014": {
+    "prototype_ref": null,
+    "usability_report_ref": null,
+    "accessibility_observations_ref": null,
+    "participants": 0,
+    "uz_Latn": 0,
+    "ru": 0,
+    "en": 0,
+    "primarily_mobile": 0,
+    "comprehension_passes": 0,
+    "source_discovery_passes": 0
+  },
+  "ORT-015": {
+    "pilot_register_ref": null,
+    "rights_records_ref": null,
+    "quality_audit_ref": null,
+    "capacity_calculation_ref": null,
+    "candidate_count": 0,
+    "usable_count": 0,
+    "permitted_source_class_count": 0
+  },
+  "ORT-016": {
+    "decision": "pending",
+    "go_no_go_ref": null,
+    "operating_commitments_ref": null,
+    "vendor_quotes_ref": null,
+    "name_domain_review_ref": null,
+    "funding_runway_ref": null,
+    "scope_revision_ref": null
+  }
+}

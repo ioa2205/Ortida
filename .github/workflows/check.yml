@@ -1,0 +1,62 @@
+name: Ortida checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: ortida
+          POSTGRES_USER: ortida
+          POSTGRES_PASSWORD: ci-synthetic-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ortida" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql://ortida:ci-synthetic-only@127.0.0.1:5432/ortida
+      DJANGO_DEBUG: "1"
+      ORTIDA_MODE: synthetic
+      CELERY_BROKER_URL: redis://127.0.0.1:6379/0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history for secrets
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/repo,readonly" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:b109bc5f8f76a38196a3e413704fc5b9e3c32360bce4e4b603bd6f45b3721dbb \
+            git --log-opts=--all --redact=100 --no-banner /repo
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.6"
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: npm ci --no-fund --no-audit
+      - run: npm run build
+      - run: uv run --frozen python tools/compile_catalogs.py
+      - run: uv run --frozen python manage.py collectstatic --noinput
+      - run: uv run --frozen python manage.py check
+      - run: uv run --frozen python manage.py makemigrations --check --dry-run
+      - run: uv run --frozen ruff check ortida tests tools manage.py
+      - run: uv run --frozen mypy ortida/domain
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python tools/verify_ph0.py
+      - run: uv run --frozen pip-audit --local
+      - run: npm audit --ignore-scripts
+      - run: docker build --pull -t ortida:verified .
+      - run: uv run --frozen python tools/smoke_container.py ortida:verified
+      # No deployment job. Live deployment requires the user's final review and release gates.

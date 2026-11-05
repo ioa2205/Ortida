@@ -1,0 +1,172 @@
+"""Atomic editorial transitions. All public reads apply current source/restriction rules."""
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Exists, Max, OuterRef, Q, Subquery
+from django.utils import timezone
+
+from ortida.domain.taxonomy import SENIOR_PREDICATES, validate_meaning
+from ortida.domain.temporal import DateValue
+
+from .models import (
+    Assertion,
+    AssertionRevision,
+    AuditEvent,
+    Citation,
+    DatasetPublication,
+    OutboxEvent,
+    PublicationClock,
+    ReviewDecision,
+    service_write,
+)
+
+CHECKLIST = {"identity", "meaning", "scope", "dates", "field_support", "contradictions", "rights", "redaction", "conflicts", "response", "translation"}
+
+
+def require_role(actor, flag):
+    membership = getattr(actor, "editorial", None)
+    if not actor.is_authenticated or not actor.is_active or not membership or not getattr(membership, flag, False):
+        raise PermissionDenied("An explicit editorial role is required.")
+
+
+def validate_revision(revision):
+    validate_meaning(revision.predicate, revision.subject.kind, revision.object.kind,
+                     revision.subject.roles, revision.object.roles, revision.details)
+    revision.time_value.validate()
+    if revision.subject_id == revision.object_id or not revision.scope.strip():
+        raise ValidationError("Distinct endpoints and explicit scope required.")
+    if not revision.subject.is_public or not revision.object.is_public or revision.subject.restricted or revision.object.restricted:
+        raise ValidationError("Endpoints must be published, unambiguous and unrestricted.")
+    citations = list(revision.citations.select_related("source__policy"))
+    required = {"subject", "object", "predicate", "time", "scope"}
+    if revision.details.get("financial_stage", "not_established") != "not_established":
+        required |= {"details.financial_stage", "details.compensation_kind", "details.financial_documentation"}
+        if revision.details.get("money") is not None:
+            required.add("details.money")
+    if revision.predicate == "owns_equity_in":
+        required.add("details.ownership_basis")
+        if revision.details.get("share") is not None:
+            required.add("details.share")
+    supported, inspectable = set(), False
+    for citation in citations:
+        if not citation.locator.strip() or citation.stance not in {"supports", "contradicts", "context"}:
+            raise ValidationError("Every citation requires a stance and exact locator.")
+        source, policy = citation.source, citation.source.policy
+        DateValue.parse(source.published_date)
+        if not policy.permits("can_publish_excerpt"):
+            raise ValidationError("Current source policy does not permit display.")
+        if citation.stance == "supports":
+            supported.update(citation.fields)
+            inspectable |= bool((source.original_inspectable and source.url.startswith("https://") and source.availability == "available")
+                                or (citation.public_excerpt and citation.excerpt.strip()))
+    if not required.issubset(supported) or not inspectable:
+        raise ValidationError(f"Qualifying public support required for fields: {', '.join(sorted(required - supported))}")
+    if revision.predicate == "promoted":
+        duplicate = public_revisions().filter(subject_id=revision.subject_id, object_id=revision.object_id,
+            predicate="promoted", scope=revision.scope, citations__source_id__in=[c.source_id for c in citations if c.stance == "supports"])
+        if duplicate.exclude(assertion_id=revision.assertion_id).exists():
+            raise ValidationError("A current promotion already covers this actor/source/target/scope.")
+
+
+@transaction.atomic
+def submit_revision(revision_id, actor):
+    require_role(actor, "can_prepare")
+    revision = AssertionRevision.objects.select_for_update().select_related("subject", "object").get(pk=revision_id)
+    if revision.author_id != actor.pk or revision.submitted_at:
+        raise PermissionDenied("Only the draft author can submit this revision once.")
+    validate_revision(revision)
+    with service_write():
+        revision.submitted_at = timezone.now()
+        revision.editorial_state = "in_review"
+        revision.save(update_fields=["submitted_at", "editorial_state"])
+    return revision
+
+
+@transaction.atomic
+def approve_revision(revision_id, actor, *, level="independent", checklist=None, reason="", conflict_free=False):
+    require_role(actor, "can_senior_review" if level == "senior" else "can_review")
+    revision = AssertionRevision.objects.select_for_update().get(pk=revision_id)
+    if level not in {"independent", "senior"} or not revision.submitted_at or revision.published_at:
+        raise ValidationError("Only a submitted unpublished revision can be reviewed.")
+    if actor.pk == revision.author_id:
+        raise PermissionDenied("Authors cannot approve their own revision.")
+    if not conflict_free or not reason.strip() or not isinstance(checklist, dict) or set(checklist) != CHECKLIST or any(v is not True for v in checklist.values()):
+        raise ValidationError("Complete affirmative checklist, reason and conflict declaration required.")
+    if revision.reviews.filter(actor=actor).exclude(level=level).exists():
+        raise PermissionDenied("The additional senior reviewer must be a different person.")
+    validate_revision(revision)
+    with service_write():
+        return ReviewDecision.objects.create(revision=revision, actor=actor, level=level,
+            checklist=checklist, reason=reason, conflict_free=True)
+
+
+@transaction.atomic
+def publish_revision(revision_id, actor, *, reason="Initial publication"):
+    require_role(actor, "can_review")
+    # Serialize publication and restriction commits before checking their dependent rows.
+    clock = PublicationClock.objects.select_for_update().get(pk=1)
+    revision = AssertionRevision.objects.select_for_update().select_related("subject", "object", "assertion").get(pk=revision_id)
+    assertion = Assertion.objects.select_for_update().get(pk=revision.assertion_id)
+    if revision.published_at:
+        return revision.publication  # Retry after commit is idempotent.
+    if not revision.submitted_at or assertion.restricted:
+        raise ValidationError("Submitted unrestricted revision required.")
+    if actor.pk == revision.author_id:
+        raise PermissionDenied("Author cannot publish their own revision.")
+    validate_revision(revision)
+    reviews = revision.reviews.filter(conflict_free=True).exclude(actor_id=revision.author_id)
+    if not reviews.filter(level="independent").exists():
+        raise ValidationError("Independent approval required.")
+    if revision.predicate in SENIOR_PREDICATES and not reviews.filter(level="senior").exists():
+        raise ValidationError("Additional senior approval required.")
+    latest_number = assertion.revisions.filter(published_at__isnull=False).aggregate(n=Max("number"))["n"]
+    if latest_number is not None and revision.number <= latest_number:
+        raise ValidationError("An older revision cannot replace a newer publication.")
+    with service_write():
+        revision.published_at = timezone.now()
+        revision.editorial_state = "approved"
+        revision.save(update_fields=["published_at", "editorial_state"])
+        clock.version += 1
+        clock.save(update_fields=["version"])
+        publication = DatasetPublication.objects.create(version=clock.version, revision=revision, public_reason=reason)
+        assertion.current_revision = revision
+        assertion.save(update_fields=["current_revision"])
+        OutboxEvent.objects.create(event_key=f"publish:{revision.pk}", event_type="publication", payload={"revision_id": str(revision.pk), "dataset_version": clock.version})
+        AuditEvent.objects.create(actor=actor, action="publish", target=str(assertion.pk), metadata={"revision_id": str(revision.pk), "version": clock.version})
+    return publication
+
+
+@transaction.atomic
+def restrict_assertion(assertion_id, actor, *, public_reason):
+    require_role(actor, "can_restrict")
+    clock = PublicationClock.objects.select_for_update().get(pk=1)
+    assertion = Assertion.objects.select_for_update().get(pk=assertion_id)
+    if not public_reason.strip() or len(public_reason) > 300:
+        raise ValidationError("A concise public-safe restriction reason is required.")
+    with service_write():
+        assertion.restricted = True
+        assertion.restriction_reason = public_reason
+        assertion.save(update_fields=["restricted", "restriction_reason"])
+        clock.restriction_epoch += 1
+        clock.save(update_fields=["restriction_epoch"])
+        OutboxEvent.objects.get_or_create(event_key=f"restrict:{assertion.pk}:{clock.restriction_epoch}",
+            defaults={"event_type": "restriction", "payload": {"assertion_id": str(assertion.pk), "epoch": clock.restriction_epoch}})
+        AuditEvent.objects.create(actor=actor, action="restrict", target=str(assertion.pk), metadata={"epoch": clock.restriction_epoch})
+    return assertion
+
+
+def public_revisions(version=None):
+    """Latest published revision at version, always with current visibility overlay."""
+    version = version if version is not None else PublicationClock.objects.get(pk=1).version
+    latest = DatasetPublication.objects.filter(revision__assertion_id=OuterRef("assertion_id"), version__lte=version).order_by("-version").values("revision_id")[:1]
+    valid_policy = Q(source__policy__active=True, source__policy__can_publish_excerpt=True, source__policy__review_due__gt=timezone.now())
+    for field in ("owner_ref", "terms_ref", "legal_basis_ref", "scope", "refresh_rule", "deletion_rule"):
+        valid_policy &= ~Q(**{f"source__policy__{field}": ""})
+    denied = Citation.objects.filter(revision_id=OuterRef("pk")).filter(~valid_policy)
+    inspectable = Citation.objects.filter(revision_id=OuterRef("pk"), stance="supports").filter(
+        (Q(public_excerpt=True) & ~Q(excerpt="")) | Q(source__original_inspectable=True, source__availability="available", source__url__startswith="https://"))
+    return AssertionRevision.objects.alias(denied_source=Exists(denied), inspectable_support=Exists(inspectable)).filter(
+        denied_source=False, inspectable_support=True, pk=Subquery(latest), editorial_state="approved", assertion__restricted=False,
+        subject__is_public=True, subject__restricted=False, object__is_public=True, object__restricted=False,
+        is_synthetic=True).select_related("assertion", "subject", "object", "publication").prefetch_related(
+            "subject__aliases", "object__aliases", "citations__source__policy")

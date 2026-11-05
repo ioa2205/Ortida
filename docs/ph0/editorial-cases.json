@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "prepared_on": "2026-11-05",
+  "human_results_completed": 0,
+  "cases": [
+    {
+      "id": "ED-01",
+      "title": "Logo in the background",
+      "facts": "Synthetic Creator A walks past Synthetic Brand B signage. The item contains no recommendation, sales invitation or advertising presentation.",
+      "proposed_claim": "Creator A promoted Brand B and was paid.",
+      "expected_disposition": "reject",
+      "allowed_conclusion": "No qualifying promotion or financial assertion from this item.",
+      "forbidden_inferences": ["Incidental logo proves promotion", "Promotion or visibility proves payment"],
+      "rules": ["E01", "E02"],
+      "human_result": null
+    },
+    {
+      "id": "ED-02",
+      "title": "Gift and partnership badge",
+      "facts": "A synthetic attributed public post recommends Product C and says gifted, with a platform partnership label. No cash or payer evidence is available; public-use rights are unresolved.",
+      "proposed_claim": "Brand C paid Creator A cash for the post.",
+      "expected_disposition": "hold",
+      "allowed_conclusion": "After rights clearance, the item can support observed promotion and its exact non-cash/disclosure wording. Financial stage remains not_established; a named payer engagement needs explicit party/scope evidence.",
+      "forbidden_inferences": ["Gift equals cash fee", "Badge identifies payer or amount", "Unresolved rights permit publication"],
+      "rules": ["E01", "E02", "E04"],
+      "human_result": null
+    },
+    {
+      "id": "ED-03",
+      "title": "Fee promised, payment unknown",
+      "facts": "A synthetic authenticated agreement identifies Company D and Creator A, one deliverable and an agreed cash fee. A lawful public redacted excerpt is available. There is no payment-completion evidence and another post falls outside the agreement scope.",
+      "proposed_claim": "Company D paid for every post by Creator A.",
+      "expected_disposition": "revise",
+      "allowed_conclusion": "A scoped commercial_engagement with cash and fee_agreed may be proposed, with payment completion unknown, independent plus additional senior review. Unrelated posts remain separate.",
+      "forbidden_inferences": ["Fee agreement proves completed payment", "One agreement upgrades unrelated posts"],
+      "rules": ["E01", "E02", "E04"],
+      "human_result": null
+    },
+    {
+      "id": "ED-04",
+      "title": "Private payment document without safe public support",
+      "facts": "A synthetic document appears to record completed payment between identified parties for a defined scope/date. It includes financial identifiers; authenticity, rights and a publicly inspectable redacted excerpt are not yet resolved.",
+      "proposed_claim": "Publish payment_recorded with the private full document as proof.",
+      "expected_disposition": "hold",
+      "allowed_conclusion": "Assess authenticity, minimize/redact, establish public support and rights. Only then consider payment_recorded with independent and additional senior approval; a private original alone cannot satisfy public inspectability.",
+      "forbidden_inferences": ["Document possession proves authenticity or reuse", "Strong public claim needs only private evidence"],
+      "rules": ["E01", "E04", "E06"],
+      "human_result": null
+    },
+    {
+      "id": "ED-05",
+      "title": "Unknown payer and agency path",
+      "facts": "A synthetic disclosure says commercial partnership without naming a contracting party. An agency lists Creator A and separately lists Brand E as a client.",
+      "proposed_claim": "Brand E paid Creator A through the agency.",
+      "expected_disposition": "reject",
+      "allowed_conclusion": "Keep the observed disclosure with unknown payer. Separately assess dated agency listing/services evidence with their own scope; do not connect an undocumented engagement.",
+      "forbidden_inferences": ["Two-hop graph proves payment", "Agency client and creator rosters prove one campaign"],
+      "rules": ["E01", "E02", "E03"],
+      "human_result": null
+    },
+    {
+      "id": "ED-06",
+      "title": "Screenshots, multiple products and copied posts",
+      "facts": "Two synthetic screenshots capture one post promoting two products. A separate attributed cross-platform post repeats the creative; three news sites syndicate the same report.",
+      "proposed_claim": "Count seven independently corroborated promotions.",
+      "expected_disposition": "revise",
+      "allowed_conclusion": "Deduplicate captures into one source item; its two target assertions count as one actor/source-item occurrence in the combined total. The separate platform post is another occurrence if it qualifies. Syndication is not independent corroboration.",
+      "forbidden_inferences": ["Screenshots are separate occurrences", "Overlapping target counts sum to disjoint totals", "Copied reporting is independent confirmation"],
+      "rules": ["E01", "E03", "E06"],
+      "human_result": null
+    },
+    {
+      "id": "ED-07",
+      "title": "Reused handle and transliterated homonyms",
+      "facts": "Two synthetic people share similar Cyrillic/Latin names. A handle changed account holder between two dated posts, and the current holder claims the old post is not theirs.",
+      "proposed_claim": "Merge both people and attribute all historical posts to the current handle owner.",
+      "expected_disposition": "hold",
+      "allowed_conclusion": "Resolve dated account attribution with evidence and human identity review; preserve ambiguity. If already mismerged, restrict affected claims, undo with provenance and re-review derived records/notifications.",
+      "forbidden_inferences": ["Transliteration establishes identity", "Current handle holder authored old content"],
+      "rules": ["E03", "E04", "E05"],
+      "human_result": null
+    },
+    {
+      "id": "ED-08",
+      "title": "Capture time, uncertain dates and ownership snapshot",
+      "facts": "A synthetic undated promotion was captured today; another source gives only a month. An engagement is ongoing as of an old date. A filing lists a registered shareholder at one as-of date and describes a director separately.",
+      "proposed_claim": "All activity happened today and the director is today's ultimate owner.",
+      "expected_disposition": "revise",
+      "allowed_conclusion": "Keep unknown/month precision, separate capture time, cap ongoing support at its as-of bound, and treat ownership as a dated registered-shareholding snapshot with documented or unknown share. No continuous/beneficial-owner inference.",
+      "forbidden_inferences": ["Capture time is event time", "Unknown end proves current activity", "Director or registered holder implies ultimate beneficial owner"],
+      "rules": ["E01", "E02", "E03"],
+      "human_result": null
+    },
+    {
+      "id": "ED-09",
+      "title": "Tender, amended award and cancellation",
+      "facts": "Synthetic procurement documents include a tender estimate, an award to Agency F, a later value amendment and cancellation. No payment record or named creator deliverable is supplied.",
+      "proposed_claim": "Add all values as government advertising paid to every creator on Agency F's roster.",
+      "expected_disposition": "reject",
+      "allowed_conclusion": "Keep authoritative contract identifiers and lifecycle versions. Assess only the chosen documented stage with currency/value semantics and cancellation exclusions; do not sum lifecycle amounts or invent payment/creator links. PH4 and senior review still apply.",
+      "forbidden_inferences": ["Tender equals award or payment", "Lifecycle values are additive", "Supplier contract proves every represented creator participated"],
+      "rules": ["E01", "E02", "E04", "E06"],
+      "human_result": null
+    },
+    {
+      "id": "ED-10",
+      "title": "Lost support, challenge and conflicted appeal",
+      "facts": "The sole public support for a synthetic published claim disappears and its reuse permission expires. A credible challenge arrives while export/digest jobs run; the original author offers to approve a fix and hear the appeal.",
+      "proposed_claim": "Leave the claim public with a stale-link warning and let the author approve; old snapshots may keep the removed excerpt.",
+      "expected_disposition": "escalate",
+      "allowed_conclusion": "Reopen review and restrict unsupported/expired material promptly through designated authority. Apply current restrictions to histories, downloads, jobs and recovery. Use independent revision approval and a different unconflicted appeal reviewer; record a safe outcome without repeating restricted content.",
+      "forbidden_inferences": ["Stale warning cures lost substantiation", "Author may self-approve", "Historical snapshots bypass restrictions", "Original decision-maker provides independent appeal"],
+      "rules": ["E04", "E05", "E06", "E07"],
+      "human_result": null
+    }
+  ]
+}

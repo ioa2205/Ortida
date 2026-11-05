@@ -1,0 +1,25 @@
+# Send only runtime build inputs to the Docker builder.
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!frontend/
+!frontend/**
+!vite.config.ts
+!tsconfig.json
+!pyproject.toml
+!uv.lock
+!manage.py
+!ortida/
+!ortida/**
+!templates/
+!templates/**
+!locale/
+!locale/**
+!tools/
+!tools/compile_catalogs.py
+**/__pycache__
+**/*.py[cod]
+**/*.mo
+**/.env
+**/.env.*

@@ -1,0 +1,25 @@
+{% load static ortida_tags %}<!doctype html>
+<html lang="{{ html_lang }}" data-locale="{{ locale }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ortida — explore dated, sourced commercial relationships with clear evidence boundaries.">
+  <title>{% block title %}Ortida · {{ t.explore }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'build/styles.css' %}">
+  <script type="module" src="{% static 'build/app.js' %}"></script>
+  <link rel="canonical" href="{% locale_url locale canonical=True %}">
+  <link rel="alternate" hreflang="uz-Latn" href="{% locale_url 'uz' canonical=True %}">
+  <link rel="alternate" hreflang="ru" href="{% locale_url 'ru' canonical=True %}">
+  <link rel="alternate" hreflang="en" href="{% locale_url 'en' canonical=True %}">
+</head>
+<body>
+  <a class="skip-link" href="#main">{{ t.skip }}</a>
+  <div class="demo-banner"><span class="status-dot"></span>{{ t.synthetic }}</div>
+  <header class="site-header">
+    <a class="wordmark" href="{% url 'explore' locale=locale %}" aria-label="Ortida"><span class="brand-mark" aria-hidden="true">o<span></span></span>ortida<span class="wordmark-period">.</span></a>
+    <nav class="primary-nav" aria-label="Ortida"><a href="{% url 'explore' locale=locale %}">{{ t.explore }}</a><a href="{% url 'coverage' locale=locale %}">{{ t.coverage }}</a><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a></nav>
+    <nav class="language-nav" aria-label="{{ t.language }}"><a href="{% locale_url 'uz' %}" lang="uz-Latn" {% if locale == 'uz' %}aria-current="true"{% endif %}>UZ</a><a href="{% locale_url 'ru' %}" lang="ru" {% if locale == 'ru' %}aria-current="true"{% endif %}>RU</a><a href="{% locale_url 'en' %}" lang="en" {% if locale == 'en' %}aria-current="true"{% endif %}>EN</a></nav>
+  </header>
+  <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
+  <footer class="site-footer"><a class="footer-brand" href="{% url 'explore' locale=locale %}">ortida.</a><p>{{ t.footer }}</p><span>© Ortida · {{ t.synthetic }}</span></footer>
+</body>
+</html>

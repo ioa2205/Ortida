@@ -1,0 +1,25 @@
+from django.shortcuts import redirect
+from django.urls import path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+from ortida.core import api, views
+
+urlpatterns = [
+    path("", lambda request: redirect("explore", locale="uz")),
+    path("healthz", views.health, name="health"),
+    path("api/schema", SpectacularAPIView.as_view(permission_classes=[]), name="schema"),
+    path("api/docs", SpectacularSwaggerView.as_view(url_name="schema", permission_classes=[]), name="api-docs"),
+    path("api/v1/assertions", api.assertions),
+    path("api/v1/assertions/<uuid:assertion_id>", api.assertion_detail),
+    path("api/v1/graph", api.graph),
+    path("<str:locale>/", views.explore),
+    path("<str:locale>/explore", views.explore, name="explore"),
+    path("<str:locale>/entities/<uuid:entity_id>", views.entity_detail, name="entity"),
+    path("<str:locale>/records/<uuid:assertion_id>", views.record_detail, name="record"),
+    path("<str:locale>/records/<uuid:assertion_id>/revisions/<int:number>", views.record_detail, name="revision"),
+    path("<str:locale>/records/<uuid:assertion_id>/correct", views.correction, name="correction"),
+    path("<str:locale>/sources/<uuid:source_id>", views.source_detail, name="source"),
+    path("<str:locale>/coverage", views.coverage, name="coverage"),
+    path("<str:locale>/methodology", views.methodology, name="methodology"),
+    path("<str:locale>/requests/<uuid:case_id>", views.receipt, name="receipt"),
+]

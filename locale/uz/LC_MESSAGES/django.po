@@ -1,0 +1,339 @@
+# Authored draft translations. Native-editor sign-off pending.
+msgid ""
+msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+
+msgid "A connection is a question to investigate. The source is where verification begins."
+msgstr "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi."
+
+msgid "Accessed / captured"
+msgstr "Ko‘rilgan / saqlangan vaqt"
+
+msgid "All evidence"
+msgstr "Barcha dalillar"
+
+msgid "All relationships"
+msgstr "Barcha aloqalar"
+
+msgid "Amount"
+msgstr "Summa"
+
+msgid "Apply filters"
+msgstr "Filtrlarni qo‘llash"
+
+msgid "Back to exploration"
+msgstr "O‘rganishga qaytish"
+
+msgid "Brand"
+msgstr "Brend"
+
+msgid "Change your filters. No matches do not prove that a relationship never existed."
+msgstr "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi."
+
+msgid "Choose an entity to explore its connections"
+msgstr "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang"
+
+msgid "Clear filters"
+msgstr "Filtrlarni tozalash"
+
+msgid "Compensation"
+msgstr "Haq turi"
+
+msgid "Completion of payment is not established."
+msgstr "To‘lov yakunlangani tasdiqlanmagan."
+
+msgid "Coverage"
+msgstr "Qamrov"
+
+msgid "Current restrictions also apply to historical revisions and evidence."
+msgstr "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli."
+
+msgid "Dataset version"
+msgstr "Ma’lumotlar versiyasi"
+
+msgid "Date / scope"
+msgstr "Sana / doira"
+
+msgid "Date axis"
+msgstr "Sana turi"
+
+msgid "Date precision"
+msgstr "Sananing aniqligi"
+
+msgid "Dates"
+msgstr "Sanalar"
+
+msgid "Direct observation"
+msgstr "Bevosita kuzatuv"
+
+msgid "Displayed"
+msgstr "Ko‘rsatilgan"
+
+msgid "Disputed field"
+msgstr "Bahsli maydon"
+
+msgid "Documented connections. Clear boundaries."
+msgstr "Hujjatli aloqalar. Aniq chegaralar."
+
+msgid "Editorial review · simulated"
+msgstr "Tahririyat tekshiruvi · namuna"
+
+msgid "Equivalent relationship list"
+msgstr "Xuddi shu aloqalar ro‘yxati"
+
+msgid "Event dates and capture dates are separate."
+msgstr "Voqea sanasi va saqlash sanasi alohida."
+
+msgid "Every connection starts with evidence."
+msgstr "Har bir aloqa dalildan boshlanadi."
+
+msgid "Evidence / rights"
+msgstr "Dalil / huquqlar"
+
+msgid "Evidence basis"
+msgstr "Dalil asosi"
+
+msgid "Evidence spotlight"
+msgstr "Dalilga nazar"
+
+msgid "Exact locator"
+msgstr "Manbadagi aniq joy"
+
+msgid "Explanation"
+msgstr "Izoh"
+
+msgid "Explicit disclosure"
+msgstr "Ochiq ko‘rsatilgan hamkorlik"
+
+msgid "Explore"
+msgstr "O‘rganish"
+
+msgid "Explore connections"
+msgstr "Aloqalarni o‘rganish"
+
+msgid "Explore who promoted what, when it happened, and what the sources actually support."
+msgstr "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing."
+
+msgid "Fee agreement documented"
+msgstr "Haq to‘lash kelishuvi hujjatlashtirilgan"
+
+msgid "Fictional demonstration · No real-world claims"
+msgstr "To‘qima namuna · Haqiqiy shaxslar haqida da’vo yo‘q"
+
+msgid "Filters"
+msgstr "Filtrlar"
+
+msgid "Financial stage"
+msgstr "Moliyaviy bosqich"
+
+msgid "Fit selection"
+msgstr "Tanlovni sig‘dirish"
+
+msgid "From"
+msgstr "Boshlanish"
+
+msgid "Identity / account"
+msgstr "Shaxs / akkaunt"
+
+msgid "Include undated records"
+msgstr "Sanasi noma’lum yozuvlar ham"
+
+msgid "Inspect record"
+msgstr "Yozuvni ko‘rish"
+
+msgid "Language"
+msgstr "Til"
+
+msgid "List"
+msgstr "Ro‘yxat"
+
+msgid "Map"
+msgstr "Xarita"
+
+msgid "Methodology"
+msgstr "Metodologiya"
+
+msgid "Names, brands, products…"
+msgstr "Ismlar, brendlar, mahsulotlar…"
+
+msgid "Next page"
+msgstr "Keyingi sahifa"
+
+msgid "No broader relationship is established beyond this documented scope."
+msgstr "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan."
+
+msgid "No matching published records"
+msgstr "Mos e’lon qilingan yozuvlar yo‘q"
+
+msgid "No real accounts monitored"
+msgstr "Haqiqiy akkauntlar kuzatilmagan"
+
+msgid "One step at a time. Position and proximity do not establish payment, control, or wrongdoing."
+msgstr "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi."
+
+msgid "Organization"
+msgstr "Tashkilot"
+
+msgid "Other"
+msgstr "Boshqa"
+
+msgid "Ownership basis"
+msgstr "Egalik asosi"
+
+msgid "Payment not established"
+msgstr "To‘lov tasdiqlanmagan"
+
+msgid "Payment recorded"
+msgstr "To‘lov hujjatda qayd etilgan"
+
+msgid "Person"
+msgstr "Shaxs"
+
+msgid "Please check the filters"
+msgstr "Filtrlarni tekshiring"
+
+msgid "Primary documentation"
+msgstr "Birlamchi hujjat"
+
+msgid "Product"
+msgstr "Mahsulot"
+
+msgid "Published in Ortida"
+msgstr "Ortida’da e’lon qilingan"
+
+msgid "Record"
+msgstr "Yozuv"
+
+msgid "Relationship"
+msgstr "Aloqa"
+
+msgid "Relationship / compensation"
+msgstr "Aloqa / haq"
+
+msgid "Request correction"
+msgstr "Tuzatish so‘rash"
+
+msgid "Request received"
+msgstr "So‘rov qabul qilindi"
+
+msgid "Revision history"
+msgstr "O‘zgarishlar tarixi"
+
+msgid "Scope"
+msgstr "Doira"
+
+msgid "Search"
+msgstr "Qidirish"
+
+msgid "Share"
+msgstr "Ulush"
+
+msgid "Skip to main content"
+msgstr "Asosiy mazmunga o‘tish"
+
+msgid "Source"
+msgstr "Manba"
+
+msgid "Source publication date"
+msgstr "Manba e’lon qilingan sana"
+
+msgid "Source text is shown in its original language."
+msgstr "Manba matni asl tilida berilgan."
+
+msgid "Status"
+msgstr "Holat"
+
+msgid "Subject"
+msgstr "Subyekt"
+
+msgid "Submitted"
+msgstr "Yuborilgan"
+
+msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
+msgstr "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi."
+
+msgid "Synthetic rehearsal. This private receipt is accessible only in the browser session that submitted it."
+msgstr "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer seansida ochiladi."
+
+msgid "Target"
+msgstr "Obyekt"
+
+msgid "The amount is not established."
+msgstr "Summa tasdiqlanmagan."
+
+msgid "These windows illustrate coverage states. They are not collection results."
+msgstr "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas."
+
+msgid "This record is currently unavailable"
+msgstr "Bu yozuv hozir mavjud emas"
+
+msgid "Timeline"
+msgstr "Vaqt chizig‘i"
+
+msgid "To"
+msgstr "Tugash"
+
+msgid "Translation not yet available"
+msgstr "Tarjima hali mavjud emas"
+
+msgid "Undated"
+msgstr "Sana noma’lum"
+
+msgid "View evidence"
+msgstr "Dalilni ko‘rish"
+
+msgid "What remains unknown"
+msgstr "Nima noma’lum qolmoqda"
+
+msgid "What this supports"
+msgstr "Bu nimani tasdiqlaydi"
+
+msgid "When Ortida published it"
+msgstr "Ortida e’lon qilgan vaqt"
+
+msgid "When it happened"
+msgstr "Voqea sodir bo‘lgan vaqt"
+
+msgid "Whether cash compensation was received is not established."
+msgstr "Pul shaklida haq olingani tasdiqlanmagan."
+
+msgid "Whether compensation was received is not established."
+msgstr "Haq olingani tasdiqlanmagan."
+
+msgid "Zoom in"
+msgstr "Yaqinlashtirish"
+
+msgid "Zoom out"
+msgstr "Uzoqlashtirish"
+
+msgid "advertising contract with"
+msgstr "bilan reklama shartnomasi"
+
+msgid "campaign services for"
+msgstr "uchun kampaniya xizmatlari"
+
+msgid "commercial engagement with"
+msgstr "bilan tijoriy kelishuv"
+
+msgid "documented equity in"
+msgstr "hujjatli ulushga ega"
+
+msgid "matching records"
+msgstr "mos yozuv"
+
+msgid "operated by"
+msgstr "operatori"
+
+msgid "product of"
+msgstr "brendiga tegishli mahsulot"
+
+msgid "promoted"
+msgstr "targ‘ib qilgan"
+
+msgid "represents"
+msgstr "vakillik qiladi"
+
+msgid "sponsors media"
+msgstr "OAV homiysi"
+
+msgid "total"
+msgstr "jami"

@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="detail-container prose"><p class="eyebrow">{{ reference }}</p><h1>{{ t.restricted }}</h1><p>{{ t.restricted_note }}</p><a class="button button-outline" href="{% url 'explore' locale=locale %}">{{ t.back }}</a></section>{% endblock %}

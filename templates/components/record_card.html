@@ -1,0 +1,6 @@
+{% load ortida_tags %}<article class="record-card">
+  <div class="record-meta"><span class="reference">{{ row.reference }}</span><span>{{ row.event_label }}</span></div>
+  <h3 class="relationship-sentence"><a href="{% url 'entity' locale=locale entity_id=row.subject.id %}">{{ row.subject.name }}</a> <span class="predicate"><span aria-hidden="true">→</span> {{ row.predicate_label }}</span> <a href="{% url 'entity' locale=locale entity_id=row.object.id %}">{{ row.object.name }}</a></h3>
+  <div class="record-tags"><span class="badge evidence-badge"><span aria-hidden="true">◈</span> {{ row.evidence_label }}</span>{% if row.financial_label %}<span class="badge {% if row.financial_stage != 'not_established' %}financial-badge{% endif %}">{{ row.financial_label }}</span>{% endif %}</div>
+  <div class="record-actions"><span class="record-source">{{ row.citations|length }} {{ t.source }} · {{ t.reviewed }}</span><a href="{% url 'record' locale=locale assertion_id=row.id %}">{{ t.inspect }} <span aria-hidden="true">↗</span></a></div>
+</article>
