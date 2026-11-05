@@ -111,6 +111,17 @@ def test_unscoped_and_person_identifiers_are_rejected():
         registry_candidates(scheme="demo-register", jurisdiction=" ", value="Demo-ID")
 
 
+def test_dated_alias_candidate_preserves_the_original_value():
+    entity = Entity.objects.create(kind=Entity.Kind.PERSON, original_name="Demo current name")
+    Alias.objects.create(
+        entity=entity, value="Демо Қадим", search_key="demo qadim", language="uz-Cyrl", provenance=PROVENANCE,
+        valid_from=date(2026, 8, 1), valid_to=date(2026, 8, 31),
+    )
+    assert identity_candidates("Demo Qadim", [entity], observed_on=date(2026, 8, 31)) == [entity]
+    assert identity_candidates("Demo Qadim", [entity], observed_on=date(2026, 9, 1)) == []
+    assert entity.aliases.get().value == "Демо Қадим"
+
+
 def test_account_lookup_requires_one_identifier_and_calendar_date():
     with pytest.raises(ValidationError, match="exactly one"):
         account_candidates(platform="demo", observed_on=date(2026, 9, 1), platform_id="demo", handle="@demo")

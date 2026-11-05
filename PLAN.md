@@ -1,6 +1,6 @@
 # Ortida — Product and Delivery Plan
 
-Version: 1.2 · Research baseline: 2026-11-05 · Status: PH0 preparation and local synthetic app available. External validation and phase acceptance remain open.
+Version: 1.3 · Research baseline: 2026-11-05 · Status: PH0 preparation, creator research queue and local synthetic app available. External validation and phase acceptance remain open.
 
 Ortida documents commercial relationships connected to Uzbekistan. Its basic unit is a reviewable, dated assertion supported by identifiable evidence. The map is one way to explore those assertions; it is never evidence by itself.
 
@@ -33,6 +33,7 @@ The market need and willingness to contribute or pay remain hypotheses. No inter
 
 - Initial audience: people researching commercial promotion connected to Uzbekistan, in Uzbek, Russian, and English. Launch UI uses Uzbek Latin (`uz-Latn`), Russian (`ru`), and English (`en`); Uzbek Cyrillic content and queries are supported. A full Cyrillic UI is a later, separately estimated option.
 - Proposed pilot cohort: 30 adult creators/accounts, 15 brands, up to 30 products, and their documented organizations; two consumer categories selected after interviews. Select across platforms, languages, and regions, record the method, and disclose that this is a purposive sample.
+- The initial creator preview has a user-requested floor of 20. [ORT-018](TRACKER.md#ort-018) adds a local public-reference shortlist and a 20-creator synthetic rehearsal. The approved cohort and evidence floors remain subject to the PH0 decision.
 - Initial observation window: a clearly stated 90-day period. Older records are exceptional, evidence-led additions and must not imply equal historical coverage.
 - Proposed launch content floor: 200 reviewed promotion occurrences and 100% compliance with publication requirements. If lawful access cannot support this, reduce scope explicitly or remain in private alpha; never lower the evidence standard to hit a count.
 - Delivery capacity assumption: two full-time engineers, one full-time editor/researcher, a second independent reviewer available at least half-time, a designer half-time during discovery/alpha, and retained Uzbek counsel/security support. Names, funding, and availability are unconfirmed.
@@ -272,6 +273,8 @@ Durations below are estimates for the assumed team, not commitments. PH0–PH3 s
 Tasks: [ORT-010](TRACKER.md#ort-010) through [ORT-016](TRACKER.md#ort-016). Dependencies: completed planning baseline.
 
 [ORT-017](TRACKER.md#ort-017) adds the [PH0 fieldwork and decision packet](docs/ph0/README.md): discovery protocol/empty results, counsel brief, documentation-only source register, draft editorial handbook/ten synthetic cases, and local integrity checks. It prepares ORT-010–013 without moving or weakening their acceptance criteria. The gate still requires actual interviews, professional/legal and editorial decisions, authorized access outcomes, usability testing, lawful pilot evidence and operating commitments from ORT-010–016. Packet checks establish structural consistency only; they do not authenticate external evidence or authorize the next phase.
+
+[ORT-018](TRACKER.md#ort-018) prepares a [creator research queue and synthetic rehearsal](docs/ph0/creator-pilot.md). Verified identity, eligibility, source permission and editorial evidence remain required for the real-data pilot in ORT-015.
 
 Deliver interviews, permission/retention matrix, legal decision, editorial handbook, synthetic prototype, and a 50-candidate source pilot. At least 30 pilot candidates must be legally usable and independently reviewable across at least two source classes, with recorded rejection reasons and review time. The final go/no-go records achievable cohort size, launch content budget, named staffing, and sustainable cost. If access is insufficient, narrow the sample or keep the service private.
 

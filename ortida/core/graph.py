@@ -12,9 +12,9 @@ def graph_data(records, query, locale="en", *, node_limit=75, edge_limit=150):
         raise ValidationError("Graph exceeds the hard 200-node/400-edge budget.")
     entities, groups = {}, defaultdict(list)
     for revision in records:
-        for entity in (revision.subject, revision.object):
+        for entity in (revision.public_subject, revision.public_object):
             entities[str(entity.pk)] = entity
-        groups[(str(revision.subject_id), revision.predicate, str(revision.object_id))].append(revision)
+        groups[(str(revision.public_subject.pk), revision.predicate, str(revision.public_object.pk))].append(revision)
     node_ids = sorted(entities, key=lambda id: (id != query.focus, entities[id].original_name, id))[:node_limit]
     included = set(node_ids)
     edges = []

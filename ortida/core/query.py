@@ -6,13 +6,14 @@ from uuid import UUID
 
 from django.core import signing
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.utils import timezone
 
 from ortida.domain.taxonomy import PREDICATES
 
-from .identity import name_matches, search_key
+from .identity import alias_targets_at, name_matches, search_key, visible_profiles_at
 from .models import DatasetPublication, PublicationClock
-from .services import public_revisions
+from .services import project_public_revisions, public_revisions
 
 FACETS = {
     "entity_kind": {"person", "brand", "product", "organization"}, "predicate": set(PREDICATES),
@@ -54,7 +55,7 @@ class ExplorerQuery:
             errors["q"] = "Query/cursor exceeds its size limit."
         if result.focus:
             try:
-                UUID(result.focus)
+                result.focus = str(UUID(result.focus))
             except ValueError:
                 errors["focus"] = "Invalid entity ID."
         for key, attr in (("from", "start"), ("to", "end")):
@@ -95,6 +96,10 @@ class ExplorerQuery:
                 result.facets[facet] = values
         if errors:
             raise ValidationError(errors)
+        if result.focus:
+            resolved = visible_profiles_at(result.dataset_version).filter(pk=result.focus).values_list("resolved_id", flat=True).first()
+            if resolved:
+                result.focus = str(resolved)
         return result
 
     def normalized(self):
@@ -109,16 +114,19 @@ class ExplorerQuery:
 
 
 def query_records(query):
-    records = list(public_revisions(query.dataset_version))
+    records = public_revisions(query.dataset_version)
+    if query.focus:
+        records = records.filter(Q(resolved_subject_id=query.focus) | Q(resolved_object_id=query.focus))
+    records = project_public_revisions(records)
     selected = []
     term = search_key(query.q)
+    alias_targets = alias_targets_at(query.dataset_version, term) if term else set()
     for revision in records:
-        if query.focus and query.focus not in {str(revision.subject_id), str(revision.object_id)}:
-            continue
         if term and not (
             term in search_key(revision.assertion.reference)
-            or name_matches(term, revision.subject)
-            or name_matches(term, revision.object)
+            or name_matches(term, revision.public_subject)
+            or name_matches(term, revision.public_object)
+            or revision.public_subject.pk in alias_targets or revision.public_object.pk in alias_targets
         ):
             continue
         citations = list(revision.citations.all())
@@ -147,7 +155,7 @@ def query_records(query):
     if query.sort == "published":
         selected.sort(key=lambda r: (r.publication.version, str(r.pk)), reverse=True)
     elif query.sort == "relevance" and term:
-        selected.sort(key=lambda r: (search_key(r.subject.original_name) != term and search_key(r.object.original_name) != term, r.assertion.reference))
+        selected.sort(key=lambda r: (search_key(r.public_subject.original_name) != term and search_key(r.public_object.original_name) != term, r.assertion.reference))
     else:
         selected.sort(key=lambda r: (r.time_value.bounds() is None, -(r.time_value.bounds()[0].toordinal()) if r.time_value.bounds() else 0, r.assertion.reference))
     return selected

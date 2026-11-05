@@ -2,12 +2,13 @@
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Exists, Max, OuterRef, Q, Subquery
+from django.db.models import Exists, F, Max, OuterRef, Q, Subquery
 from django.utils import timezone
 
 from ortida.domain.taxonomy import SENIOR_PREDICATES, validate_meaning
 from ortida.domain.temporal import DateValue
 
+from .identity import resolved_id_at, visible_entities
 from .models import (
     Assertion,
     AssertionRevision,
@@ -33,12 +34,19 @@ def validate_revision(revision):
     validate_meaning(revision.predicate, revision.subject.kind, revision.object.kind,
                      revision.subject.roles, revision.object.roles, revision.details)
     revision.time_value.validate()
-    if revision.subject_id == revision.object_id or not revision.scope.strip():
+    subject_id = revision.subject.merged_into_id or revision.subject_id
+    object_id = revision.object.merged_into_id or revision.object_id
+    if subject_id == object_id or not revision.scope.strip():
         raise ValidationError("Distinct endpoints and explicit scope required.")
-    if not revision.subject.is_public or not revision.object.is_public or revision.subject.restricted or revision.object.restricted:
+    entity_ids = {revision.subject_id, revision.object_id, subject_id, object_id}
+    if visible_entities().filter(pk__in=entity_ids).count() != len(entity_ids):
         raise ValidationError("Endpoints must be published, unambiguous and unrestricted.")
     citations = list(revision.citations.select_related("source__policy"))
     required = {"subject", "object", "predicate", "time", "scope"}
+    if revision.predicate == "promoted" and revision.details.get("evidence_basis") == "explicit_disclosure":
+        required.add("details.disclosure")
+        if revision.details.get("compensation_kind", "unknown") != "unknown":
+            required.add("details.compensation_kind")
     if revision.details.get("financial_stage", "not_established") != "not_established":
         required |= {"details.financial_stage", "details.compensation_kind", "details.financial_documentation"}
         if revision.details.get("money") is not None:
@@ -47,7 +55,7 @@ def validate_revision(revision):
         required.add("details.ownership_basis")
         if revision.details.get("share") is not None:
             required.add("details.share")
-    supported, inspectable = set(), False
+    supported = set()
     for citation in citations:
         if not citation.locator.strip() or citation.stance not in {"supports", "contradicts", "context"}:
             raise ValidationError("Every citation requires a stance and exact locator.")
@@ -55,15 +63,19 @@ def validate_revision(revision):
         DateValue.parse(source.published_date)
         if not policy.permits("can_publish_excerpt"):
             raise ValidationError("Current source policy does not permit display.")
-        if citation.stance == "supports":
+        original_visible = source.original_inspectable and source.url.startswith("https://") and source.availability == "available"
+        excerpt_visible = citation.public_excerpt and bool(citation.excerpt.strip())
+        if citation.stance == "supports" and (original_visible or excerpt_visible):
             supported.update(citation.fields)
-            inspectable |= bool((source.original_inspectable and source.url.startswith("https://") and source.availability == "available")
-                                or (citation.public_excerpt and citation.excerpt.strip()))
-    if not required.issubset(supported) or not inspectable:
+    if not required.issubset(supported):
         raise ValidationError(f"Qualifying public support required for fields: {', '.join(sorted(required - supported))}")
     if revision.predicate == "promoted":
-        duplicate = public_revisions().filter(subject_id=revision.subject_id, object_id=revision.object_id,
-            predicate="promoted", scope=revision.scope, citations__source_id__in=[c.source_id for c in citations if c.stance == "supports"])
+        duplicate = AssertionRevision.objects.filter(
+            Q(subject__merged_into_id=subject_id) | Q(subject_id=subject_id, subject__merged_into__isnull=True),
+            Q(object__merged_into_id=object_id) | Q(object_id=object_id, object__merged_into__isnull=True),
+            pk=F("assertion__current_revision_id"), predicate="promoted", scope=revision.scope,
+            citations__stance="supports", citations__source_id__in=[c.source_id for c in citations if c.stance == "supports"],
+        )
         if duplicate.exclude(assertion_id=revision.assertion_id).exists():
             raise ValidationError("A current promotion already covers this actor/source/target/scope.")
 
@@ -165,8 +177,35 @@ def public_revisions(version=None):
     denied = Citation.objects.filter(revision_id=OuterRef("pk")).filter(~valid_policy)
     inspectable = Citation.objects.filter(revision_id=OuterRef("pk"), stance="supports").filter(
         (Q(public_excerpt=True) & ~Q(excerpt="")) | Q(source__original_inspectable=True, source__availability="available", source__url__startswith="https://"))
-    return AssertionRevision.objects.alias(denied_source=Exists(denied), inspectable_support=Exists(inspectable)).filter(
+    visible = visible_entities()
+    return AssertionRevision.objects.annotate(
+        resolved_subject_id=resolved_id_at(version, "subject_id"),
+        resolved_object_id=resolved_id_at(version, "object_id"),
+    ).alias(denied_source=Exists(denied), inspectable_support=Exists(inspectable)).filter(
         denied_source=False, inspectable_support=True, pk=Subquery(latest), editorial_state="approved", assertion__restricted=False,
-        subject__is_public=True, subject__restricted=False, object__is_public=True, object__restricted=False,
+        subject_id__in=visible, object_id__in=visible, resolved_subject_id__in=visible, resolved_object_id__in=visible,
         is_synthetic=True).select_related("assertion", "subject", "object", "publication").prefetch_related(
             "subject__aliases", "object__aliases", "citations__source__policy")
+
+
+def project_public_revisions(revisions):
+    """Attach resolved display entities without changing recorded endpoints."""
+    records = list(revisions)
+    targets = {resolved for r in records for resolved, original in (
+        (r.resolved_subject_id, r.subject_id), (r.resolved_object_id, r.object_id),
+    ) if resolved != original}
+    entities = visible_entities().prefetch_related("aliases").in_bulk(targets)
+    projected = []
+    for revision in records:
+        subject = revision.subject if revision.resolved_subject_id == revision.subject_id else entities.get(revision.resolved_subject_id)
+        target = revision.object if revision.resolved_object_id == revision.object_id else entities.get(revision.resolved_object_id)
+        if subject is None or target is None:
+            continue
+        revision.public_subject, revision.public_object = subject, target
+        projected.append(revision)
+    return projected
+
+
+def public_record(assertion_id, version=None):
+    records = project_public_revisions(public_revisions(version).filter(assertion_id=assertion_id)[:1])
+    return next(iter(records), None)

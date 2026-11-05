@@ -37,6 +37,22 @@ class SyntheticModel(models.Model):
         super().save(*args, **kwargs)
 
 
+class EntityQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        if {"merged_into", "merged_into_id"}.intersection(kwargs) and not _service_write.get():
+            raise ValidationError("Identity mappings require a reviewed transition.")
+        return super().update(**kwargs)
+
+    def bulk_create(self, objs, *args, **kwargs):
+        objs = list(objs)
+        fields = kwargs.get("update_fields") or ()
+        if not _service_write.get() and (
+            {"merged_into", "merged_into_id"}.intersection(fields) or any(entity.merged_into_id for entity in objs)
+        ):
+            raise ValidationError("Identity mappings require a reviewed transition.")
+        return super().bulk_create(objs, *args, **kwargs)
+
+
 class Entity(SyntheticModel):
     class Kind(models.TextChoices):
         PERSON = "person", "Person"
@@ -52,6 +68,7 @@ class Entity(SyntheticModel):
     is_public = models.BooleanField(default=False)
     restricted = models.BooleanField(default=False)
     merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
+    objects = EntityQuerySet.as_manager()
 
     def save(self, *args, **kwargs):
         old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
@@ -59,6 +76,10 @@ class Entity(SyntheticModel):
             raise ValidationError("Entity kind is immutable; use reviewed migration.")
         if (self.is_public and (old is None or not old.is_public)) and not _service_write.get():
             raise ValidationError("Profile publication requires the domain service.")
+        fields = kwargs.get("update_fields")
+        if ((fields is None or {"merged_into", "merged_into_id"}.intersection(fields))
+                and self.merged_into_id != (old.merged_into_id if old else None) and not _service_write.get()):
+            raise ValidationError("Identity mappings require a reviewed transition.")
         super().save(*args, **kwargs)
 
     def name(self, locale="en"):
@@ -74,9 +95,18 @@ class Alias(SyntheticModel):
     search_key = models.CharField(max_length=240, db_index=True)
     language = models.CharField(max_length=20)
     provenance = models.CharField(max_length=300)
+    valid_from = models.DateField(null=True, blank=True)
+    valid_to = models.DateField(null=True, blank=True)
 
     class Meta:
-        constraints = [models.UniqueConstraint(fields=["entity", "value", "language"], name="alias_entity_value_language")]
+        constraints = [
+            models.UniqueConstraint(fields=["entity", "value", "language"], name="alias_entity_value_language"),
+            models.CheckConstraint(
+                condition=models.Q(valid_from__isnull=True) | models.Q(valid_to__isnull=True)
+                | models.Q(valid_to__gte=models.F("valid_from")),
+                name="alias_validity_ordered",
+            ),
+        ]
 
 
 class RegistryIdentifier(SyntheticModel):
@@ -187,6 +217,46 @@ class SealedQuerySet(models.QuerySet):
         if not _service_write.get():
             raise ValidationError("Bulk writes cannot bypass editorial validation.")
         return super().bulk_create(*args, **kwargs)
+
+
+class IdentityMerge(SyntheticModel):
+    """Private review record and version interval for one reversible mapping."""
+
+    duplicate = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="merge_proposals")
+    survivor = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="incoming_merges")
+    proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    proposal_reason = models.CharField(max_length=500)
+    evidence_refs = models.JSONField(default=list)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
+    approval_reason = models.CharField(max_length=500, blank=True)
+    approved_version = models.PositiveBigIntegerField(null=True, unique=True)
+    undone_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
+    undo_reason = models.CharField(max_length=500, blank=True)
+    undone_version = models.PositiveBigIntegerField(null=True, unique=True)
+    objects = SealedQuerySet.as_manager()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(duplicate=models.F("survivor")), name="merge_distinct_entities"),
+            models.UniqueConstraint(
+                fields=["duplicate"],
+                condition=models.Q(approved_version__isnull=False, undone_version__isnull=True),
+                name="one_active_merge_per_duplicate",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(undone_version__isnull=True)
+                | models.Q(approved_version__isnull=False, undone_version__gt=models.F("approved_version")),
+                name="merge_versions_ordered",
+            ),
+        ]
+
+    def save(self, *args, **kwargs):
+        if not _service_write.get():
+            raise ValidationError("Identity reviews require the domain service.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise ValidationError("Identity review history must be preserved.")
 
 
 class Assertion(SyntheticModel):

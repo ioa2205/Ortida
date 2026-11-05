@@ -18,13 +18,13 @@ $env:DATABASE_URL = 'postgresql://ortida:ortida-local-only@127.0.0.1:55432/ortid
 uv run python tools/compile_catalogs.py
 npm run build
 uv run python manage.py migrate --noinput
-uv run python manage.py seed_demo
+uv run python manage.py seed_demo --creator-cohort
 uv run python manage.py runserver 127.0.0.1:8000
 ```
 
 Open [the English explorer](http://127.0.0.1:8000/en/explore), [Uzbek explorer](http://127.0.0.1:8000/uz/explore), or [Russian explorer](http://127.0.0.1:8000/ru/explore). The map requires a focal entity; use a profile's “Explore connections” link. Filters survive switching views. Evidence is one action from a record and two from a profile. Correction receipts require the submitting browser session; their URL alone is insufficient.
 
-`seed_demo` is idempotent and never deletes existing work. Synthetic review actors have unusable passwords. Their automated decisions are fixtures, not professional/human approvals; no PH0 interview/result ledger is populated by seeding. `example.invalid` is never fetched. Real-source credentials, private evidence, contacts and production secrets must stay outside repository fixtures. Build static assets and compile catalogs again after changing frontend/catalog inputs.
+`seed_demo --creator-cohort` extends the default demo to 20 fictional creators and 26 fixture records. The command is idempotent and preserves existing work. Synthetic review actors have unusable passwords. Their automated decisions exercise the editorial workflow. Keep real-source credentials, evidence, contacts and production secrets outside repository fixtures. Build static assets and compile catalogs again after changing frontend or catalog inputs. The [creator pilot notes](docs/ph0/creator-pilot.md) cover the separate local public-reference research queue.
 
 The optional `.env.example` documents local variables. uv can load a private local copy using `uv run --env-file .env ...`; Django does not silently load it. The public local database password is for loopback-bound disposable development only. `docker compose stop` stops this project's services while preserving its volume; never remove unrelated Docker resources. Keep Docker running while using PostgreSQL/Redis tests.
 

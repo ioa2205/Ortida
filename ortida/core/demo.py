@@ -14,6 +14,7 @@ from .models import (
     CoverageWindow,
     EditorialMembership,
     Entity,
+    PublicationClock,
     SourceItem,
     SourcePolicy,
     service_write,
@@ -26,9 +27,33 @@ def day(value):
 
 
 @transaction.atomic
-def seed_demo():
-    if Assertion.objects.filter(reference="REL-DEMO-001").exists():
-        return {"created": False, "records": Assertion.objects.filter(reference__startswith="REL-DEMO-").count()}
+def seed_demo(*, creator_cohort=False):
+    PublicationClock.objects.select_for_update().get(pk=1)
+    records = Assertion.objects.filter(reference__startswith="REL-DEMO-")
+    before = records.count()
+    if not records.filter(reference="REL-DEMO-001").exists():
+        _seed_baseline()
+    if creator_cohort:
+        _seed_creators()
+    count = records.count()
+    return {"created": count > before, "records": count}
+
+
+def _demo_profile(kind, en, uz, ru, roles, description):
+    with service_write():
+        entity = Entity.objects.create(
+            kind=kind, original_name=en, names={"en": en, "uz": uz, "ru": ru},
+            roles=roles, description=description, is_public=True,
+        )
+    for language, value in entity.names.items():
+        Alias.objects.create(entity=entity, value=value, search_key=search_key(value), language=language,
+                             provenance="SYNTHETIC fixture name; no real account attribution")
+    CoverageWindow.objects.create(entity=entity, start=date(2026, 8, 1), end=date(2026, 10, 29),
+                                  state="synthetic_example", note="Illustrative window for fictional records.")
+    return entity
+
+
+def _seed_baseline():
     actors = []
     for role in ("AUTHOR", "REVIEWER", "SENIOR"):
         user, created = get_user_model().objects.get_or_create(username=f"SYNTHETIC_{role}")
@@ -49,14 +74,7 @@ def seed_demo():
         ("organization", "Demo · Navro‘z Studio", "Demo · Navro‘z Studio", "Демо · Навруз Студия", ["company"], "A fictional legal operator. No actual company is represented."),
         ("organization", "Demo · Yaqin Agency", "Demo · Yaqin Agentligi", "Демо · Агентство Якин", ["agency"], "A fictional agency; no implied client or payment links."),
     ]
-    entities = []
-    for kind, en, uz, ru, roles, description in specs:
-        with service_write():
-            entity = Entity.objects.create(kind=kind, original_name=en, names={"en": en, "uz": uz, "ru": ru}, roles=roles, description=description, is_public=True)
-        for language, value in entity.names.items():
-            Alias.objects.create(entity=entity, value=value, search_key=search_key(value), language=language, provenance="SYNTHETIC fixture name; no real account attribution")
-        CoverageWindow.objects.create(entity=entity, start=date(2026, 8, 1), end=date(2026, 10, 29), state="synthetic_example", note="Illustrative 90-day window. No real account was monitored.")
-        entities.append(entity)
+    entities = [_demo_profile(*spec) for spec in specs]
     a, b, brand, other_brand, cup, book, company, agency = entities
     policy = SourcePolicy.objects.create(name="Authored synthetic illustrations", domain="example.invalid", source_class="synthetic_document",
         owner_ref="Synthetic fixture author", terms_ref="Original fictional examples authored for Ortida tests",
@@ -83,18 +101,46 @@ def seed_demo():
         (brand, company, "operated_by", {"kind": "snapshot", "as_of_date": day("2026-09-01")}, {"evidence_basis": "primary_documentation"},
          "Illustrative business notice: Navro‘z is operated by Navro‘z Studio for this example scope as of 1 September 2026.", "A brand and its operator are separate. This assertion does not establish equity ownership."),
     ]
-    for index, (subject, target, predicate, temporal, details, excerpt, narrative) in enumerate(examples, 1):
-        assertion = Assertion.objects.create(reference=f"REL-DEMO-{index:03d}")
-        source = SourceItem.objects.create(policy=policy, external_id=f"SYNTHETIC-{index:03d}", title=f"Authored illustration {index:02d} — fictional source",
-            publisher="Ortida synthetic fixture", original_language="en", published_date=day("2026-10-01"), captured_at=timezone.now(), last_checked_at=timezone.now(), availability="available", original_inspectable=False)
-        revision = AssertionRevision.objects.create(assertion=assertion, number=1, subject=subject, object=target, predicate=predicate,
-            scope=f"Synthetic illustration {index:02d}", narrative=narrative, temporal=temporal, details=details, author=author)
-        fields = ["subject", "object", "predicate", "time", "scope"]
-        fields.extend(f"details.{key}" for key in ("financial_stage", "compensation_kind", "financial_documentation") if key in details)
-        Citation.objects.create(revision=revision, source=source, stance="supports", fields=fields, locator="Authored illustration, paragraph 1", excerpt=excerpt, public_excerpt=True)
-        submit_revision(revision.pk, author)
-        approve_revision(revision.pk, reviewer, checklist=dict.fromkeys(CHECKLIST, True), reason="Synthetic automated fixture review; no human approval claimed", conflict_free=True)
-        if predicate == "commercial_engagement":
-            approve_revision(revision.pk, senior, level="senior", checklist=dict.fromkeys(CHECKLIST, True), reason="Synthetic additional review for fixture coverage only", conflict_free=True)
-        publish_revision(revision.pk, reviewer, reason="Synthetic fixture publication; not a real-world assertion")
-    return {"created": True, "records": len(examples)}
+    for index, example in enumerate(examples, 1):
+        _publish_example(index, example, policy, author, reviewer, senior=senior)
+
+
+def _publish_example(index, example, policy, author, reviewer, *, senior=None):
+    subject, target, predicate, temporal, details, excerpt, narrative = example
+    assertion = Assertion.objects.create(reference=f"REL-DEMO-{index:03d}")
+    source = SourceItem.objects.create(policy=policy, external_id=f"SYNTHETIC-{index:03d}", title=f"Authored illustration {index:02d} — fictional source",
+        publisher="Ortida synthetic fixture", original_language="en", published_date=day("2026-10-01"), captured_at=timezone.now(), last_checked_at=timezone.now(), availability="available", original_inspectable=False)
+    revision = AssertionRevision.objects.create(assertion=assertion, number=1, subject=subject, object=target, predicate=predicate,
+        scope=f"Synthetic illustration {index:02d}", narrative=narrative, temporal=temporal, details=details, author=author)
+    fields = ["subject", "object", "predicate", "time", "scope"]
+    fields.extend(f"details.{key}" for key in ("financial_stage", "compensation_kind", "financial_documentation", "disclosure") if key in details)
+    Citation.objects.create(revision=revision, source=source, stance="supports", fields=fields, locator="Authored illustration, paragraph 1", excerpt=excerpt, public_excerpt=True)
+    submit_revision(revision.pk, author)
+    approve_revision(revision.pk, reviewer, checklist=dict.fromkeys(CHECKLIST, True), reason="Synthetic automated fixture review; no human approval claimed", conflict_free=True)
+    if predicate == "commercial_engagement":
+        approve_revision(revision.pk, senior, level="senior", checklist=dict.fromkeys(CHECKLIST, True), reason="Synthetic additional review for fixture coverage only", conflict_free=True)
+    publish_revision(revision.pk, reviewer, reason="Synthetic fixture publication; not a real-world assertion")
+
+
+def _seed_creators():
+    baseline = AssertionRevision.objects.filter(assertion__reference__in=("REL-DEMO-001", "REL-DEMO-003"), number=1)
+    cup_example, notebook_example = baseline.select_related("object", "author").order_by("assertion__reference")
+    policy = cup_example.citations.get(stance="supports").source.policy
+    reviewer = get_user_model().objects.get(username="SYNTHETIC_REVIEWER", is_active=True)
+    if reviewer.has_usable_password() or cup_example.author.has_usable_password():
+        raise ValueError("The synthetic cohort requires non-interactive fixture actors.")
+    existing = set(Assertion.objects.filter(reference__startswith="REL-DEMO-1").values_list("reference", flat=True))
+    for number in range(3, 21):
+        index = 100 + number
+        if f"REL-DEMO-{index}" in existing:
+            continue
+        creator = _demo_profile("person", f"Demo · Creator {number:02d}", f"Demo · Muallif {number:02d}",
+                                f"Демо · Автор {number:02d}", [], "Fictional creator for a synthetic cohort rehearsal.")
+        target = (cup_example, notebook_example)[number % 2].object
+        example = (
+            creator, target, "promoted", {"kind": "event", "event_date": day(f"2026-09-{number:02d}")},
+            {"promotion_signals": ["recommendation"], "evidence_basis": "direct_observation"},
+            f"Fictional example {number:02d}: I recommend this product for everyday use.",
+            "The authored recommendation illustrates an observed promotion with unknown compensation.",
+        )
+        _publish_example(index, example, policy, cup_example.author, reviewer)

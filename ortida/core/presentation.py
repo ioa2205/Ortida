@@ -7,6 +7,7 @@ from .i18n import LABELS, PREDICATE_LABELS
 
 
 def present_revision(revision, locale="en"):
+    subject, target = revision.public_subject, revision.public_object
     stage = revision.details.get("financial_stage", "not_established")
     temporal = revision.time_value
     bounds = temporal.bounds()
@@ -23,7 +24,8 @@ def present_revision(revision, locale="en"):
         unknowns.append(str(LABELS["scope_boundary"]))
     field_labels = {"subject": LABELS["subject"], "object": LABELS["target"], "predicate": LABELS["relationship"],
         "time": LABELS["dates"], "scope": LABELS["scope"], "details.financial_stage": LABELS["financial_stage"],
-        "details.compensation_kind": LABELS["compensation"], "details.financial_documentation": LABELS["primary_documentation"],
+        "details.compensation_kind": LABELS["compensation"], "details.disclosure": LABELS["explicit_disclosure"],
+        "details.financial_documentation": LABELS["primary_documentation"],
         "details.money": LABELS["amount"], "details.ownership_basis": LABELS["ownership_basis"], "details.share": LABELS["share"]}
     fields_in_claim = {"subject", "object", "predicate", "time", "scope"} | {f"details.{key}" for key in revision.details}
     citations = []
@@ -40,8 +42,8 @@ def present_revision(revision, locale="en"):
             "original_url": source.url if source.original_inspectable and source.url.startswith("https://") else None})
     return {"id": str(revision.assertion_id), "revision_id": str(revision.pk), "reference": revision.assertion.reference,
         "revision": revision.number, "predicate": revision.predicate, "predicate_label": str(PREDICATE_LABELS[revision.predicate]),
-        "subject": {"id": str(revision.subject_id), "name": revision.subject.name(locale), "kind": revision.subject.kind},
-        "object": {"id": str(revision.object_id), "name": revision.object.name(locale), "kind": revision.object.kind},
+        "subject": {"id": str(subject.pk), "name": subject.name(locale), "kind": subject.kind},
+        "object": {"id": str(target.pk), "name": target.name(locale), "kind": target.kind},
         "event_label": str(LABELS["undated"]) if temporal.kind == "unknown" else temporal.label,
         "month": bounds[0].strftime("%Y-%m") if bounds else str(LABELS["undated"]),
         "temporal": revision.temporal, "scope": revision.scope, "narrative": revision.narrative,

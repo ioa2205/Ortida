@@ -120,7 +120,7 @@ def smoke(image):
             docker("run", "--rm", *app_options, image, *shlex.split(command), env=env)
         docker("exec", app, "python", "manage.py", "migrate", "--check")
         docker("exec", app, "python", "manage.py", "check", "--deploy", "--fail-level", "WARNING")
-        docker("exec", app, "python", "manage.py", "seed_demo")
+        docker("exec", app, "python", "manage.py", "seed_demo", "--creator-cohort")
         docker(*probe_args, "200", QUERY_MARKER)
         logs = docker("logs", app, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
         if QUERY_MARKER in logs or "GET 200 " not in logs:

@@ -7,8 +7,10 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
+from django.db.models import F
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -16,10 +18,11 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .graph import graph_data
 from .i18n import LABELS, PREDICATE_LABELS, set_locale
-from .models import Assertion, CorrectionCase, CoverageWindow, DatasetPublication, Entity, PublicationClock
+from .identity import visible_entities, visible_profiles_at
+from .models import Assertion, CorrectionCase, CoverageWindow, DatasetPublication, PublicationClock
 from .presentation import present_revision
 from .query import ExplorerQuery, paginate, query_metadata, query_records
-from .services import public_revisions
+from .services import project_public_revisions, public_record, public_revisions
 
 
 @never_cache
@@ -53,7 +56,7 @@ def explore(request, locale):
         key = row["published_at"][:7] if query.date_mode == "published" else row["month"]
         groups[key].append(row)
     graph = graph_data(all_records, query, locale) if view == "map" and query.focus else None
-    entities = Entity.objects.filter(is_public=True, restricted=False, is_synthetic=True).order_by("original_name")
+    entities = visible_profiles_at(query.dataset_version).filter(pk=F("resolved_id")).order_by("original_name")
     return render(request, "explore.html", {"query": query, "rows": rows, "total": len(all_records),
         "view": view, "spotlight": selected, "timeline_groups": list(groups.items()), "graph": graph,
         "entities": [{"id": str(e.pk), "name": e.name(locale), "kind": e.kind} for e in entities],
@@ -61,17 +64,23 @@ def explore(request, locale):
         "meta": query_metadata(query), "next_cursor": next_cursor})
 
 
+@never_cache
 @require_GET
 def entity_detail(request, locale, entity_id):
     set_locale(request, locale)
-    entity = get_object_or_404(Entity, pk=entity_id, is_public=True, restricted=False, is_synthetic=True)
     params = request.GET.copy()
-    params["focus"] = str(entity.pk)
+    params["focus"] = str(entity_id)
     try:
         query = ExplorerQuery.parse(params)
-        records = query_records(query)
     except ValidationError as exc:
         return render(request, "error.html", {"errors": exc.message_dict}, status=400)
+    entity = get_object_or_404(visible_profiles_at(query.dataset_version), pk=entity_id)
+    if entity.resolved_id != entity.pk:
+        destination = reverse("entity", kwargs={"locale": locale, "entity_id": entity.resolved_id})
+        if request.GET:
+            destination += f"?{request.GET.urlencode()}"
+        return redirect(destination)
+    records = query_records(query)
     return render(request, "profile.html", {"entity": entity, "entity_name": entity.name(locale),
         "rows": [present_revision(r, locale) for r in records], "meta": query_metadata(query),
         "windows": entity.coverage_windows.all()})
@@ -89,7 +98,7 @@ def record_detail(request, locale, assertion_id, number=None):
         if not publication:
             raise Http404
         version = publication.version
-    revision = public_revisions(version).filter(assertion_id=assertion_id).first()
+    revision = public_record(assertion_id, version)
     if revision is None:
         raise Http404
     return render(request, "record.html", {"row": present_revision(revision, locale), "historical": number is not None,
@@ -99,7 +108,7 @@ def record_detail(request, locale, assertion_id, number=None):
 @require_GET
 def source_detail(request, locale, source_id):
     set_locale(request, locale)
-    records = public_revisions().filter(citations__source_id=source_id).distinct()
+    records = project_public_revisions(public_revisions().filter(citations__source_id=source_id).distinct())
     rows = [present_revision(r, locale) for r in records]
     citations = {c["id"]: c for row in rows for c in row["citations"] if c["source_id"] == str(source_id)}
     if not citations:
@@ -110,7 +119,8 @@ def source_detail(request, locale, source_id):
 @require_GET
 def coverage(request, locale):
     set_locale(request, locale)
-    return render(request, "coverage.html", {"windows": CoverageWindow.objects.filter(entity__is_public=True, entity__restricted=False).select_related("entity")})
+    windows = CoverageWindow.objects.filter(entity_id__in=visible_entities(), is_synthetic=True).select_related("entity")
+    return render(request, "coverage.html", {"windows": windows})
 
 
 @require_GET
@@ -133,7 +143,7 @@ def session_hash(request):
 @require_http_methods(["GET", "POST"])
 def correction(request, locale, assertion_id):
     set_locale(request, locale)
-    revision = public_revisions().filter(assertion_id=assertion_id).first()
+    revision = public_record(assertion_id)
     if revision is None:
         raise Http404
     form = CorrectionForm(request.POST if request.method == "POST" else None)

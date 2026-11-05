@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from .graph import graph_data
 from .presentation import present_revision
 from .query import ExplorerQuery, paginate, query_metadata, query_records
-from .services import public_revisions
+from .services import public_record
 
 
 @extend_schema(operation_id="v1_assertions_list", parameters=[OpenApiParameter("q", str), OpenApiParameter("focus", str), OpenApiParameter("dataset_version", str)], responses={200: dict})
@@ -29,7 +29,7 @@ def assertions(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def assertion_detail(request, assertion_id):
-    revision = public_revisions().filter(assertion_id=assertion_id).first()
+    revision = public_record(assertion_id)
     if revision is None:
         return Response({"code": "not_found"}, status=404)
     return Response(present_revision(revision, request.query_params.get("locale", "en")))

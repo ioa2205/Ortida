@@ -13,6 +13,7 @@ PREDICATES: dict[str, tuple[set[str], set[str]]] = {
     "public_ad_contract": ({"organization"}, {"organization"}),
 }
 SENIOR_PREDICATES = {"commercial_engagement", "owns_equity_in", "public_ad_contract"}
+PROMOTION_SIGNALS = {"recommendation", "sales_invitation", "discount_code", "affiliate_call_to_action", "explicit_advertising"}
 
 
 def validate_meaning(predicate: str, subject_kind: str, object_kind: str, subject_roles: list[str],
@@ -36,12 +37,22 @@ def validate_meaning(predicate: str, subject_kind: str, object_kind: str, subjec
     if stage != "not_established":
         if predicate != "commercial_engagement" or basis != "primary_documentation" or compensation not in {"cash", "mixed"}:
             raise ValueError("Financial documentation belongs to a separately supported engagement")
-        if not details.get("financial_documentation"):
+        documentation = details.get("financial_documentation")
+        if not isinstance(documentation, str) or not documentation.strip():
             raise ValueError("Financial stage needs explicit scoped documentation")
     if predicate not in {"promoted", "commercial_engagement"} and (stage != "not_established" or compensation != "unknown"):
         raise ValueError("Compensation is not applicable to this predicate")
-    if predicate == "promoted" and not details.get("promotion_signals"):
-        raise ValueError("Affirmative promotion signals required; a logo/tag alone is insufficient")
+    if predicate == "promoted":
+        signals = details.get("promotion_signals")
+        if not isinstance(signals, list) or not any(isinstance(signal, str) and signal in PROMOTION_SIGNALS for signal in signals):
+            raise ValueError("Affirmative promotion signals required; a logo/tag alone is insufficient")
+        if compensation in {"cash", "mixed"}:
+            raise ValueError("Cash compensation belongs to a separately supported engagement")
+        if compensation != "unknown" and basis != "explicit_disclosure":
+            raise ValueError("Promotion compensation needs an explicit disclosure")
+        disclosure = details.get("disclosure")
+        if basis == "explicit_disclosure" and (not isinstance(disclosure, str) or not disclosure.strip()):
+            raise ValueError("Record the observed wording of the disclosure")
     if predicate == "owns_equity_in":
         if details.get("ownership_basis") not in {"registered", "beneficial"} or basis != "primary_documentation":
             raise ValueError("Documented ownership basis required")

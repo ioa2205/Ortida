@@ -11,6 +11,7 @@ from ortida.core.models import (
     AssertionRevision,
     Citation,
     DatasetPublication,
+    Entity,
     OutboxEvent,
     PublicationClock,
     SourcePolicy,
@@ -51,6 +52,16 @@ def test_demo_seed_is_idempotent_and_has_no_interactive_staff_passwords(dataset)
     assert all(not user.has_usable_password() for user in get_user_model().objects.all())
 
 
+def test_creator_cohort_extends_existing_demo_idempotently(dataset):
+    baseline_ids = {revision.pk for revision in dataset.values()}
+    assert seed_demo(creator_cohort=True) == {"created": True, "records": 26}
+    assert seed_demo(creator_cohort=True) == {"created": False, "records": 26}
+    assert Entity.objects.filter(kind=Entity.Kind.PERSON, is_public=True, is_synthetic=True).count() == 20
+    revisions = public_revisions().filter(predicate="promoted")
+    assert revisions.values("subject_id").distinct().count() == 20
+    assert baseline_ids <= set(public_revisions().values_list("pk", flat=True))
+
+
 def test_author_cannot_self_approve(dataset):
     revision = draft(dataset)
     author, _, _ = actors()
@@ -76,11 +87,40 @@ def test_missing_field_support_blocks_submission(dataset):
         submit_revision(revision.pk, actors()[0])
 
 
-def test_incidental_logo_cannot_be_published_as_promotion(dataset):
+@pytest.mark.parametrize("signals", [[], ["logo"], ["tag"], "recommendation"])
+def test_incidental_logo_cannot_be_published_as_promotion(dataset, signals):
     revision = draft(dataset)
-    revision.details = {"promotion_signals": []}
+    revision.details = {"promotion_signals": signals}
     revision.save()
     with pytest.raises(ValueError, match="Affirmative"):
+        submit_revision(revision.pk, actors()[0])
+
+
+def test_promotion_cannot_claim_cash_with_unknown_financial_stage(dataset):
+    revision = draft(dataset)
+    revision.details = {**revision.details, "compensation_kind": "cash"}
+    revision.save()
+    with pytest.raises(ValueError, match="separately supported engagement"):
+        submit_revision(revision.pk, actors()[0])
+
+
+def test_promotion_disclosure_requires_a_material_field_citation(dataset):
+    revision = draft(dataset)
+    revision.details = {**revision.details, "compensation_kind": "non_cash", "evidence_basis": "explicit_disclosure",
+                        "disclosure": "Synthetic gifted disclosure"}
+    revision.save()
+    with pytest.raises(ValidationError, match="details.disclosure"):
+        submit_revision(revision.pk, actors()[0])
+
+
+def test_private_only_citation_cannot_supply_a_material_public_field(dataset):
+    revision = draft(dataset)
+    public = revision.citations.get()
+    public.fields.remove("scope")
+    public.save(update_fields=["fields"])
+    Citation.objects.create(revision=revision, source=public.source, stance="supports", fields=["scope"],
+                            locator="Private synthetic field", excerpt="Private evidence", public_excerpt=False)
+    with pytest.raises(ValidationError, match="scope"):
         submit_revision(revision.pk, actors()[0])
 
 
@@ -143,6 +183,17 @@ def test_current_restriction_applies_to_historical_version(dataset):
     assert not public_revisions(1).filter(pk=revision.pk).exists()
     assert not public_revisions().filter(pk=revision.pk).exists()
     assert PublicationClock.objects.get(pk=1).restriction_epoch == 1
+
+
+def test_restricted_current_promotion_still_blocks_a_duplicate(dataset):
+    original = dataset["REL-DEMO-001"]
+    duplicate = draft(dataset)
+    duplicate.scope = original.scope
+    duplicate.save(update_fields=["scope"])
+    restrict_assertion(original.assertion_id, actors()[2], public_reason="Synthetic restriction drill")
+    assert not public_revisions().filter(pk=original.pk).exists()
+    with pytest.raises(ValidationError, match="already covers"):
+        submit_revision(duplicate.pk, actors()[0])
 
 
 def test_expired_or_revoked_display_rights_remove_all_public_reads(dataset):

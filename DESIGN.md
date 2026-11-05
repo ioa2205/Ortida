@@ -1,6 +1,6 @@
 # Ortida — Product and Technical Design
 
-Version: 1.2 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation and a locally tested synthetic application slice.
+Version: 1.3 · Date: 2026-11-05 · Status: implementation specification with PH0 preparation and a locally tested synthetic application slice.
 
 Scope, research, and policy are in [PLAN.md](PLAN.md). Execution and gates are in [TRACKER.md](TRACKER.md). This specification uses the same PH0–PH5 phases and ORT task IDs. All example people, products, brands, records, and numbers below are fictional design fixtures.
 
@@ -331,6 +331,7 @@ The publication service rejects a revision unless all applicable conditions hold
 
 - Allowed endpoint kinds/roles, unambiguous identity attribution, correct predicate and scope.
 - Material fields supported by citations with usable locators; at least one qualifying publicly inspectable original or legally displayable redacted excerpt.
+- A new promotion needs a recognized affirmative signal. A non-cash or unspecified commercial disclosure needs a citation for its observed wording and compensation kind. New submitted revisions require inspectable support for each material field.
 - Temporal fields are consistent and uncertainty is explicit; source date is not substituted for event date without a stated supported basis.
 - Source policy permits the intended storage/display; all public assets scanned and redacted; a restricted private original alone cannot substantiate a strong public claim with no inspectable support.
 - Independent reviewer approval; an additional senior approval for financial documentation, ownership, public contracts, or escalated risk. Author is neither approver.
@@ -380,6 +381,8 @@ Generate candidates from exact allowed identifiers, verified account attribution
 The synthetic candidate service keeps organization registry identifiers in a private `RegistryIdentifier` table keyed by scheme, jurisdiction, value and entity. Multiple claims to the same scoped ID stay separate for review. Dated account lookup returns every sourced attribution on the requested platform whose recorded interval covers the observed day. The explorer continues to search names and aliases without displaying registry or account provenance.
 
 Merge approval records the survivor, aliases/identifiers moved, affected references, reviewer, reason, and reversible mapping. Existing public URLs redirect to the survivor; original provenance does not disappear. Unmerge restores identities and re-evaluates affected assertions, alerts, and metrics. A reused handle creates a new attribution interval rather than silently transferring old promotions.
+
+The current implementation projects the approved mapping over immutable record endpoints and retains original alias and registry rows. Approval and undo allocate dataset versions on the publication clock and emit audit and outbox events. A merge is one hop. Resolve active chains, conflicting registry identifiers, self-relationships and overlapping published promotions before approval. Profile redirects are temporary so undo restores the original URL. Historical reads resolve mappings at their requested version and check current restrictions on both the recorded and resolved profiles.
 
 Exact duplicate captures attach to the same source item. Duplicate promotion assertions are merged by reviewed subject/source-item/target/scope identity; their evidence accumulates. Identical media across different platforms stays separate occurrences, optionally in a reviewed content/campaign group. A syndicated news story is not independent corroboration merely because multiple domains republished it.
 

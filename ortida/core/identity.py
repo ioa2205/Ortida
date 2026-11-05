@@ -4,9 +4,10 @@ import unicodedata
 from datetime import date
 
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import F, OuterRef, Q, Subquery, UUIDField
+from django.db.models.functions import Coalesce
 
-from .models import AccountAttribution, RegistryIdentifier
+from .models import AccountAttribution, Entity, IdentityMerge, RegistryIdentifier
 
 APOSTROPHES = str.maketrans({c: "'" for c in "ʻ‘’ʼ`"})
 CYRILLIC = dict(zip("абвгдеёзийклмнопрстуфхцэьыъ", ["a", "b", "v", "g", "d", "e", "yo", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t", "u", "f", "x", "ts", "e", "", "i", ""], strict=True))
@@ -18,17 +19,21 @@ def search_key(value):
     return " ".join("".join(CYRILLIC.get(c, c) for c in value).split())
 
 
-def name_matches(key, entity):
-    names = [entity.original_name, *entity.names.values(), *(alias.value for alias in entity.aliases.all())]
+def name_matches(key, entity, *, observed_on=None):
+    names = [entity.original_name, *entity.names.values()]
+    names.extend(alias.value for alias in entity.aliases.all() if observed_on is None or (
+        (alias.valid_from is None or alias.valid_from <= observed_on)
+        and (alias.valid_to is None or alias.valid_to >= observed_on)
+    ))
     return any(key in search_key(name) for name in names)
 
 
-def identity_candidates(query, entities):
+def identity_candidates(query, entities, *, observed_on=None):
     """Return distinct candidates, including ambiguous homonyms. No writes."""
     key = search_key(query)
     if not key:
         return []
-    matches = {entity.pk: entity for entity in entities if name_matches(key, entity)}
+    matches = {entity.pk: entity for entity in entities if name_matches(key, entity, observed_on=observed_on)}
     return list(matches.values())
 
 
@@ -56,3 +61,36 @@ def account_candidates(*, platform, observed_on, platform_id="", handle=""):
         account__platform=platform, valid_from__lte=observed_on,
         is_synthetic=True, account__is_synthetic=True, entity__is_synthetic=True, provenance__regex=r"\S",
     ).select_related("account", "entity")
+
+
+def visible_entities():
+    """Current restrictions also hide a duplicate whose active survivor is restricted."""
+    return Entity.objects.filter(is_public=True, restricted=False, is_synthetic=True).filter(
+        Q(merged_into__isnull=True)
+        | Q(merged_into__is_public=True, merged_into__restricted=False, merged_into__is_synthetic=True),
+    )
+
+
+def mappings_at(version):
+    return IdentityMerge.objects.filter(approved_version__lte=version).filter(
+        Q(undone_version__isnull=True) | Q(undone_version__gt=version),
+    )
+
+
+def resolved_id_at(version, field):
+    survivor = mappings_at(version).filter(duplicate_id=OuterRef(field)).values("survivor_id")[:1]
+    return Coalesce(Subquery(survivor), F(field), output_field=UUIDField())
+
+
+def visible_profiles_at(version):
+    visible = visible_entities()
+    return visible.annotate(resolved_id=resolved_id_at(version, "pk")).filter(resolved_id__in=visible)
+
+
+def alias_targets_at(version, key):
+    visible = visible_entities()
+    mappings = mappings_at(version).filter(duplicate_id__in=visible, survivor_id__in=visible)
+    return {
+        mapping.survivor_id for mapping in mappings.select_related("duplicate").prefetch_related("duplicate__aliases")
+        if name_matches(key, mapping.duplicate)
+    }
