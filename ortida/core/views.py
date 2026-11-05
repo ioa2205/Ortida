@@ -45,6 +45,7 @@ from .models import (
     PublicationClock,
 )
 from .presentation import present_revision
+from .preview_coverage import primary_review
 from .query import ExplorerQuery, paginate, query_metadata, query_records
 from .services import project_public_revisions, public_record, public_revisions
 
@@ -116,9 +117,10 @@ def creator_detail(request, locale, slug):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    creator = get_object_or_404(CreatorPreviewProfile, pk=slug)
+    creator = get_object_or_404(CreatorPreviewProfile.objects.prefetch_related("source_reviews"), pk=slug)
     records = [record for record in preview_records() if record["creator"].pk == creator.pk]
     return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True,
+        "primary_review": primary_review(creator),
         "counterpart_count": len({record["destination"] for record in records}),
         "dated_records": [record for record in records if record["source_date"]]})
 
@@ -270,6 +272,18 @@ def coverage(request, locale):
             "manual_records": [record for record in records if not record["monitor"]]})
     windows = CoverageWindow.objects.filter(entity_id__in=visible_entities(), is_synthetic=True).select_related("entity")
     return render(request, "coverage.html", {"windows": windows})
+
+
+@never_cache
+@require_GET
+def creator_account_coverage(request, locale):
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    profiles = CreatorPreviewProfile.objects.prefetch_related("source_reviews")
+    page = Paginator(profiles, 20).get_page(request.GET.get("page"))
+    accounts = [(profile, primary_review(profile)) for profile in page]
+    return render(request, "creator_account_coverage.html", {"creator_page": True, "page": page, "accounts": accounts})
 
 
 @never_cache

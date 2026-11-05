@@ -6,6 +6,7 @@ import unicodedata
 from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 
 CHANNELS = ("caption", "disclosure", "on_screen", "speech", "publisher")
@@ -17,7 +18,8 @@ SIGNALS = {
     "promo_code": r"\b(?:promo[\s-]*kod\w*|promo[\s-]*code\w*|promotional code|промокод\w*)\b",
     "offer": r"\b(?:chegirma\w*|чегирма\w*|discount\w*|скидк\w*|cashback|к[еэ]шб[еэ]к)\b",
     "action": r"\b(?:buyurtma bering|буюртма беринг|ro'yxatdan o't\w*|рўйхатдан ўт\w*|"
-              r"havola orqali|ссылка в профиле|по ссылке|закаж\w*|shop now|link in bio|use (?:my|the) code)\b",
+              r"havola orqali|yuklab oling\w*|kanaliga kir(?:ing|ila)|ссылка в профиле|по ссылке|"
+              r"закаж\w*|скачайте|shop now|link in bio|use (?:my|the) code)\b",
     "campaign_credit": r"\b(?:ambassador\w*|амбассадор\w*|brend elchisi|бренд элчиси|"
                        r"campaign partner|партн[её]р кампании|integration with|интеграция с)\b",
 }
@@ -49,7 +51,7 @@ def clean_text(text):
     return CONTACTS.sub("…", " ".join(text.split()))
 
 
-def canonical_post_url(url):
+def canonical_post_url(url, *, allow_account=False):
     if not isinstance(url, str) or len(url) > 500 or "\\" in url or any(c.isspace() for c in url):
         raise ValueError("Use a public HTTPS source URL.")
     URLValidator(schemes=["https"])(url)
@@ -65,23 +67,37 @@ def canonical_post_url(url):
         raise ValueError("Use a public source hostname.")
 
     if host in {"instagram.com", "www.instagram.com"}:
-        post = re.fullmatch(r"/(p|reel|reels|tv)/([A-Za-z0-9_-]{4,32})/?", parts.path)
+        post = re.fullmatch(r"/(?:[A-Za-z0-9_.]{1,30}/)?(p|reel|reels|tv)/([A-Za-z0-9_-]{4,32})/?", parts.path)
         if not post:
+            account = re.fullmatch(r"/([A-Za-z0-9_.]{1,30})/?", parts.path)
+            if allow_account and account:
+                return f"https://www.instagram.com/{account[1].lower()}/"
             raise ValueError("Use an Instagram post or Reel permalink.")
         route = "reel" if post[1] in {"reel", "reels"} else post[1]
         return f"https://www.instagram.com/{route}/{post[2]}/"
     if host == "t.me":
         post = re.fullmatch(r"/(?:s/)?([A-Za-z0-9_]+)/([1-9]\d*)/?", parts.path)
         if not post:
+            account = re.fullmatch(r"/(?:s/)?([A-Za-z0-9_]{1,64})/?", parts.path)
+            if allow_account and account:
+                return f"https://t.me/s/{account[1].lower()}"
             raise ValueError("Use a Telegram post permalink.")
         return f"https://t.me/s/{post[1].lower()}/{post[2]}"
 
     pairs = parse_qsl(parts.query, keep_blank_values=True)
-    if any(re.search(r"(token|signature|password|credential|^key$|^x-amz-)", key, re.I) for key, _ in pairs):
+    sensitive = r"(token|signature|password|credential|session|^auth$|^authorization$|^key$|^x-amz-)"
+    if any(re.search(sensitive, key, re.I) for key, _ in pairs + parse_qsl(parts.fragment)):
         raise ValueError("Use a public permalink without access tokens or signatures.")
     query = [(key, value) for key, value in pairs
              if not key.lower().startswith("utm_") and key.lower() not in {"fbclid", "gclid", "si"}]
     return urlunsplit(("https", host, parts.path or "/", urlencode(query), parts.fragment))
+
+
+def preview_source_identity(url):
+    try:
+        return canonical_post_url(url, allow_account=True)
+    except (ValueError, ValidationError):
+        return url
 
 
 def target_patterns(names, aliases):
@@ -126,8 +142,8 @@ def local_cues(inputs, patterns):
             cues.append(make_cue("disclosure", unit.channel, unit.locator, text,
                                  matching_targets(normalize(text[:MAX_EXCERPT_LENGTH]), patterns)))
         for kind, match in hits:
-            start = max(0, match.start() - 30)
-            stop = match.end() + 90
+            start = max(0, min(match.start() - 65, len(text) - MAX_EXCERPT_LENGTH))
+            stop = min(match.end() + 65, start + MAX_EXCERPT_LENGTH)
             cues.append(make_cue(kind, unit.channel, unit.locator, text[start:stop],
                                  matching_targets(normalize(text[start:stop]), patterns)))
         if spans:

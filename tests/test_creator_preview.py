@@ -119,3 +119,13 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
     with pytest.raises(CommandError, match="incompatible target type"):
         call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest))
     assert CreatorPreviewConnection.objects.get().target.kind == "brand"
+
+    document["targets"][0]["kind"] = "brand"
+    connection = document["connections"][0]
+    connection["source_url"] = "https://www.instagram.com/example/reel/Fixture_ID/"
+    document["connections"].append({**connection, "slug": "duplicate-promo",
+                                    "source_url": "https://www.instagram.com/reel/Fixture_ID/?igsh=fixture"})
+    connection_manifest.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(CommandError, match="duplicates a slug or source"):
+        call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest))
+    assert CreatorPreviewConnection.objects.get().source_url == "https://example.org/post"

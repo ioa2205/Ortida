@@ -11,8 +11,17 @@ msgstr "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtira
 msgid "Access blocked"
 msgstr "Kirish cheklangan"
 
+msgid "Access limited"
+msgstr "Kirish cheklangan"
+
 msgid "Accessed / captured"
 msgstr "Ko‘rilgan / saqlangan vaqt"
+
+msgid "Account content review recorded"
+msgstr "Akkaunt kontenti tekshiruvi qayd etilgan"
+
+msgid "Account coverage"
+msgstr "Akkauntlar qamrovi"
 
 msgid "Advertising contact"
 msgstr "Reklama uchun aloqa"
@@ -79,6 +88,9 @@ msgstr "Harakatga chaqiriq"
 
 msgid "Campaign"
 msgstr "Kampaniya"
+
+msgid "Campaign and publisher sources"
+msgstr "Kampaniya va nashr manbalari"
 
 msgid "Campaign credit"
 msgstr "Kampaniyadagi ishtirok"
@@ -158,6 +170,9 @@ msgstr "Ijodkor postlari, noshir ro‘yxatlari, birlamchi hujjatlar va xabarlar 
 msgid "Creators"
 msgstr "Blogerlar"
 
+msgid "Creator’s advertising account"
+msgstr "Ijodkorning reklama akkaunti"
+
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli."
 
@@ -185,6 +200,9 @@ msgstr "Sanalar"
 msgid "Dates and source checks"
 msgstr "Sanalar va manba tekshiruvlari"
 
+msgid "Dates queried"
+msgstr "So‘rov davri"
+
 msgid "Direct observation"
 msgstr "Bevosita kuzatuv"
 
@@ -211,6 +229,9 @@ msgstr "Hujjatli aloqalar. Aniq chegaralar."
 
 msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
 msgstr "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarni ko‘rish uchun uni oching."
+
+msgid "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service."
+msgstr "Natija ko‘rsatilgan manba va sanalar oralig‘iga tegishli. Hamkorlik qidiruvi xizmat qayd etgan reklama belgilarini qamrab oladi."
 
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
@@ -326,6 +347,12 @@ msgstr "Ro‘yxat"
 msgid "Inspect record"
 msgstr "Yozuvni ko‘rish"
 
+msgid "Instagram profile"
+msgstr "Instagram profili"
+
+msgid "Items checked"
+msgstr "Tekshirilgan materiallar"
+
 msgid "Key"
 msgstr "Asosiy"
 
@@ -358,6 +385,9 @@ msgstr "Media"
 
 msgid "Media needs inspection"
 msgstr "Media tekshirilishi kerak"
+
+msgid "Meta branded content search"
+msgstr "Meta hamkorlik qidiruvi"
 
 msgid "Methodology"
 msgstr "Metodologiya"
@@ -458,6 +488,9 @@ msgstr "Umumiy ko‘rinish"
 msgid "Ownership basis"
 msgstr "Egalik asosi"
 
+msgid "Partially checked"
+msgstr "Qisman tekshirildi"
+
 msgid "Payment not established"
 msgstr "To‘lov tasdiqlanmagan"
 
@@ -484,6 +517,9 @@ msgstr "Ehtimoliy moslik"
 
 msgid "Previous page"
 msgstr "Oldingi sahifa"
+
+msgid "Primary account content review pending"
+msgstr "Asosiy akkaunt kontenti hali tekshirilmagan"
 
 msgid "Primary document"
 msgstr "Birlamchi hujjat"
@@ -578,6 +614,9 @@ msgstr "Qidirish"
 msgid "Search creators, brands, shows…"
 msgstr "Bloger, brend yoki ko‘rsatuvni izlash…"
 
+msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
+msgstr "Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring."
+
 msgid "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending."
 msgstr "Tanlangan ochiq ijodkor va noshir sahifalari. Sonlar kiritilgan dalillarni ifodalaydi, umumiy faoliyat yoki xarajatlarni o‘lchamaydi."
 
@@ -635,6 +674,9 @@ msgstr "Subyekt"
 msgid "Submitted"
 msgstr "Yuborilgan"
 
+msgid "Supplied public post references"
+msgstr "Taqdim etilgan ochiq post havolalari"
+
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi."
 
@@ -643,6 +685,9 @@ msgstr "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer
 
 msgid "Target"
 msgstr "Obyekt"
+
+msgid "Telegram channel"
+msgstr "Telegram kanali"
 
 msgid "Text rules"
 msgstr "Matn qoidalari"
@@ -730,6 +775,12 @@ msgstr "Pul shaklida haq olingani tasdiqlanmagan."
 
 msgid "Whether compensation was received is not established."
 msgstr "Haq olingani tasdiqlanmagan."
+
+msgid "Window checked"
+msgstr "Davr tekshirildi"
+
+msgid "YouTube channel"
+msgstr "YouTube kanali"
 
 msgid "Zoom in"
 msgstr "Yaqinlashtirish"

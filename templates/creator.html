@@ -17,6 +17,12 @@
     <h2>{{ t.creator_source }}</h2>
     <p><a href="{{ creator.source_url }}" rel="noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></p>
     <p class="preview-muted">{{ t.creator_checked }} · <time datetime="{{ creator.checked_on|date:'Y-m-d' }}">{{ creator.checked_on|date:'Y-m-d' }}</time></p>
-  </aside><section>{% if records %}{% include 'components/preview_observations.html' %}{% else %}<p class="empty-copy">{{ t.map_empty }}</p>{% endif %}</section></div>
+  </aside><div>
+    <section class="coverage-section account-profile-coverage">
+      <h2>{{ t.account_coverage }}</h2>
+      {% include 'components/preview_account_reviews.html' with account=creator %}
+    </section>
+    <section>{% if records %}{% include 'components/preview_observations.html' %}{% else %}<p class="empty-copy">{{ t.map_empty }}</p>{% endif %}</section>
+  </div></div>
 </article>
 {% endblock %}

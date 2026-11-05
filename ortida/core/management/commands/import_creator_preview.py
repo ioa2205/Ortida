@@ -9,6 +9,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, CreatorPreviewTarget
+from ortida.core.preview_triage import preview_source_identity
 
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
 TARGET_FIELDS = {"slug", "display_name", "kind"}
@@ -104,7 +105,7 @@ def load_connections(path, creator_ids):
         check_source(connection.source_url, label, connection.reviewed_on)
         if connection.reviewed_on and connection.source_date and connection.reviewed_on < connection.source_date:
             raise ValueError(f"{label} cannot have been reviewed before the source was published.")
-        source = (connection.creator_id, connection.target_id, connection.kind, connection.source_url)
+        source = (connection.creator_id, connection.target_id, connection.kind, preview_source_identity(connection.source_url))
         if connection.slug in connections or source in sources:
             raise ValueError(f"{label} duplicates a slug or source.")
         sources.add(source)

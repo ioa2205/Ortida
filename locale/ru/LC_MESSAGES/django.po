@@ -11,8 +11,17 @@ msgstr "Линия объединяет наблюдения с одинаков
 msgid "Access blocked"
 msgstr "Доступ заблокирован"
 
+msgid "Access limited"
+msgstr "Доступ ограничен"
+
 msgid "Accessed / captured"
 msgstr "Дата доступа / фиксации"
+
+msgid "Account content review recorded"
+msgstr "Проверка публикаций аккаунта зафиксирована"
+
+msgid "Account coverage"
+msgstr "Охват аккаунтов"
 
 msgid "Advertising contact"
 msgstr "Контакт для рекламы"
@@ -79,6 +88,9 @@ msgstr "Призыв к действию"
 
 msgid "Campaign"
 msgstr "Кампания"
+
+msgid "Campaign and publisher sources"
+msgstr "Материалы кампаний и издателей"
 
 msgid "Campaign credit"
 msgstr "Участие в кампании"
@@ -158,6 +170,9 @@ msgstr "Посты авторов, списки издателей, первич
 msgid "Creators"
 msgstr "Авторы"
 
+msgid "Creator’s advertising account"
+msgstr "Рекламный аккаунт автора"
+
 msgid "Current restrictions also apply to historical revisions and evidence."
 msgstr "Текущие ограничения действуют и для старых версий и доказательств."
 
@@ -185,6 +200,9 @@ msgstr "Даты"
 msgid "Dates and source checks"
 msgstr "Даты и проверки источников"
 
+msgid "Dates queried"
+msgstr "Период поиска"
+
 msgid "Direct observation"
 msgstr "Прямое наблюдение"
 
@@ -211,6 +229,9 @@ msgstr "Документированные связи. Ясные границы
 
 msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
 msgstr "Каждая линия объединяет наблюдения одной связи. Откройте её, чтобы изучить даты и источники."
+
+msgid "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service."
+msgstr "Результат относится к указанному источнику и периоду. Поиск партнёрств охватывает маркировку, которую зафиксировал сервис."
 
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
@@ -326,6 +347,12 @@ msgstr "Указатель"
 msgid "Inspect record"
 msgstr "Открыть запись"
 
+msgid "Instagram profile"
+msgstr "Профиль Instagram"
+
+msgid "Items checked"
+msgstr "Проверено материалов"
+
 msgid "Key"
 msgstr "Основные"
 
@@ -358,6 +385,9 @@ msgstr "Медиа"
 
 msgid "Media needs inspection"
 msgstr "Медиа требует просмотра"
+
+msgid "Meta branded content search"
+msgstr "Поиск партнёрств Meta"
 
 msgid "Methodology"
 msgstr "Методология"
@@ -458,6 +488,9 @@ msgstr "Обзор"
 msgid "Ownership basis"
 msgstr "Основание владения"
 
+msgid "Partially checked"
+msgstr "Проверено частично"
+
 msgid "Payment not established"
 msgstr "Оплата не установлена"
 
@@ -484,6 +517,9 @@ msgstr "Возможное совпадение"
 
 msgid "Previous page"
 msgstr "Предыдущая страница"
+
+msgid "Primary account content review pending"
+msgstr "Публикации основного аккаунта ещё не проверены"
 
 msgid "Primary document"
 msgstr "Первичный документ"
@@ -578,6 +614,9 @@ msgstr "Поиск"
 msgid "Search creators, brands, shows…"
 msgstr "Поиск авторов, брендов, шоу…"
 
+msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
+msgstr "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."
+
 msgid "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending."
 msgstr "Выбранные публичные страницы авторов и издателей. Числа описывают импортированные свидетельства, а не общий объём деятельности или расходов."
 
@@ -635,6 +674,9 @@ msgstr "Субъект"
 msgid "Submitted"
 msgstr "Отправлено"
 
+msgid "Supplied public post references"
+msgstr "Предоставленные ссылки на публичные публикации"
+
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
 
@@ -643,6 +685,9 @@ msgstr "Учебный пример. Эта личная квитанция до
 
 msgid "Target"
 msgstr "Объект"
+
+msgid "Telegram channel"
+msgstr "Канал Telegram"
 
 msgid "Text rules"
 msgstr "Правила анализа текста"
@@ -730,6 +775,12 @@ msgstr "Получение денежного вознаграждения не 
 
 msgid "Whether compensation was received is not established."
 msgstr "Получение вознаграждения не установлено."
+
+msgid "Window checked"
+msgstr "Период проверен"
+
+msgid "YouTube channel"
+msgstr "Канал YouTube"
 
 msgid "Zoom in"
 msgstr "Увеличить"

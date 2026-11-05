@@ -89,6 +89,16 @@ def test_brand_excerpt_keeps_late_literal_match_and_ignores_redacted_urls():
     assert "The Fixture Lamp appears here." in cues[0]["text"]
 
 
+def test_handle_prefixed_instagram_reel_and_uzbek_app_promotion():
+    assert canonical_post_url("https://www.instagram.com/example.ads/reel/ABcd1234/?igsh=fixture") == (
+        "https://www.instagram.com/reel/ABcd1234/"
+    )
+    patterns = target_patterns({"sample-app": "Sample App"}, {})
+    caption = "Sample App billing tizimida yangi xizmatlar. Hoziroq Play market yoki Appstore dan yuklab oling!"
+    cues = local_cues([TextInput("caption", "", caption)], patterns)
+    assert any(cue["kind"] == "action" and cue["targets"] == ["sample-app"] for cue in cues)
+
+
 def test_model_requires_cleared_input_and_reuses_response_across_sources(tmp_path, preview_source, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "synthetic-key")
     monkeypatch.setenv("ORTIDA_GEMINI_PAID", "1")

@@ -6,6 +6,10 @@
   <dl class="profile-stats"><div><dt>{{ t.creators }}</dt><dd>{{ creator_count }}</dd></div><div><dt>{{ t.organizations }}</dt><dd>{{ target_count }}</dd></div><div><dt>{{ t.observations }}</dt><dd>{{ records|length }}</dd></div><div><dt>{{ t.map_sources }}</dt><dd>{{ source_count }}</dd></div></dl>
   <div class="workspace-columns"><aside class="section-rail"><h2 class="map-kicker">{{ t.coverage_scope }}</h2><p class="preview-muted">{{ t.coverage_scope_text }}</p><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }} ↗</a></aside><div>
     <section class="coverage-section">
+      <h2><a href="{% url 'creator_account_coverage' locale=locale %}">{{ t.account_coverage }} ↗</a><small>{{ creator_count }}</small></h2>
+      <p>{{ t.account_coverage_intro }}</p>
+    </section>
+    <section class="coverage-section">
       <h2><a href="{% url 'creator_content_leads' locale=locale %}">{{ t.content_leads }} ↗</a><small>{{ content_lead_count }}</small></h2>
       <p>{{ t.content_leads_intro }}</p>
     </section>

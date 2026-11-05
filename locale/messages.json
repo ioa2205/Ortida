@@ -258,5 +258,22 @@
   "Product placement": ["Mahsulot tasviri", "Появление продукта в кадре"],
   "Possible match": ["Ehtimoliy moslik", "Возможное совпадение"],
   "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection.": ["Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avval akkaunt, tijoriy belgi va ikkinchi tomonni tasdiqlang.", "Доказательством служат источник и указанный момент. Проверьте аккаунт, коммерческий признак и вторую сторону перед записью связи."],
-  "Previous page": ["Oldingi sahifa", "Предыдущая страница"]
+  "Previous page": ["Oldingi sahifa", "Предыдущая страница"],
+  "Account coverage": ["Akkauntlar qamrovi", "Охват аккаунтов"],
+  "See which sources were checked for each creator, their query dates and the gaps that remain.": ["Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring.", "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."],
+  "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service.": ["Natija ko‘rsatilgan manba va sanalar oralig‘iga tegishli. Hamkorlik qidiruvi xizmat qayd etgan reklama belgilarini qamrab oladi.", "Результат относится к указанному источнику и периоду. Поиск партнёрств охватывает маркировку, которую зафиксировал сервис."],
+  "Primary account content review pending": ["Asosiy akkaunt kontenti hali tekshirilmagan", "Публикации основного аккаунта ещё не проверены"],
+  "Account content review recorded": ["Akkaunt kontenti tekshiruvi qayd etilgan", "Проверка публикаций аккаунта зафиксирована"],
+  "Dates queried": ["So‘rov davri", "Период поиска"],
+  "Items checked": ["Tekshirilgan materiallar", "Проверено материалов"],
+  "Instagram profile": ["Instagram profili", "Профиль Instagram"],
+  "Creator’s advertising account": ["Ijodkorning reklama akkaunti", "Рекламный аккаунт автора"],
+  "Meta branded content search": ["Meta hamkorlik qidiruvi", "Поиск партнёрств Meta"],
+  "Telegram channel": ["Telegram kanali", "Канал Telegram"],
+  "YouTube channel": ["YouTube kanali", "Канал YouTube"],
+  "Campaign and publisher sources": ["Kampaniya va nashr manbalari", "Материалы кампаний и издателей"],
+  "Supplied public post references": ["Taqdim etilgan ochiq post havolalari", "Предоставленные ссылки на публичные публикации"],
+  "Window checked": ["Davr tekshirildi", "Период проверен"],
+  "Partially checked": ["Qisman tekshirildi", "Проверено частично"],
+  "Access limited": ["Kirish cheklangan", "Доступ ограничен"]
 }

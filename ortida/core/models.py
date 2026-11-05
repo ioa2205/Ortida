@@ -8,6 +8,7 @@ from django.core.validators import RegexValidator, URLValidator
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from ortida.domain.taxonomy import PREDICATES
 from ortida.domain.temporal import TemporalValue
@@ -247,6 +248,47 @@ class CreatorPreviewLead(models.Model):
     class Meta:
         ordering = ["-checked_at", "-pk"]
         constraints = [models.UniqueConstraint(fields=["creator", "source_url"], name="preview_lead_source")]
+
+
+class CreatorPreviewSourceReview(models.Model):
+    """A dated, scoped content review, distinct from account attribution and availability."""
+
+    class Surface(models.TextChoices):
+        INSTAGRAM = "instagram", _("Instagram profile")
+        INSTAGRAM_ADS = "instagram_ads", _("Creator’s advertising account")
+        BRANDED_CONTENT = "branded_content", _("Meta branded content search")
+        TELEGRAM = "telegram", _("Telegram channel")
+        YOUTUBE = "youtube", _("YouTube channel")
+        PUBLISHER = "publisher", _("Campaign and publisher sources")
+        SUBMITTED = "submitted", _("Supplied public post references")
+
+    class Status(models.TextChoices):
+        CHECKED = "checked", _("Window checked")
+        PARTIAL = "partial", _("Partially checked")
+        BLOCKED = "blocked", _("Access limited")
+
+    creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="source_reviews")
+    surface = models.CharField(max_length=20, choices=Surface.choices)
+    source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
+    from_on = models.DateField()
+    through_on = models.DateField()
+    checked_on = models.DateField()
+    status = models.CharField(max_length=12, choices=Status.choices)
+    items_checked = models.PositiveIntegerField(null=True, blank=True)
+    note = models.CharField(max_length=280, blank=True)
+
+    class Meta:
+        ordering = ["-checked_on", "-through_on", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["creator", "surface", "source_url", "from_on", "through_on"],
+                                    name="preview_source_review_key"),
+            models.CheckConstraint(condition=models.Q(from_on__lte=models.F("through_on"),
+                                                      through_on__lte=models.F("checked_on")),
+                                   name="preview_review_date_order"),
+            models.CheckConstraint(condition=(models.Q(status="blocked", items_checked__isnull=True)
+                                              | models.Q(status__in=["checked", "partial"], items_checked__isnull=False)),
+                                   name="preview_review_result_count"),
+        ]
 
 
 class Alias(SyntheticModel):

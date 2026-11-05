@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.account_coverage }} · Ortida{% endblock %}
+{% block content %}
+<div class="workspace-page coverage-page">
+  <header class="page-heading">
+    <a class="map-kicker" href="{% url 'coverage' locale=locale %}">← {{ t.coverage }}</a>
+    <h1>{{ t.account_coverage }}</h1>
+    <p class="page-deck">{{ t.account_coverage_intro }}</p>
+  </header>
+  <div class="workspace-columns">
+    <aside class="section-rail"><h2 class="map-kicker">{{ t.coverage_scope }}</h2><p class="preview-muted">{{ t.account_coverage_note }}</p></aside>
+    <section aria-label="{{ t.creators }}">
+      <ul class="account-roster">
+        {% for account, primary_review in accounts %}
+        <li>
+          <h2><a href="{% url 'creator' locale=locale slug=account.slug %}">{{ account.display_name }} ↗</a></h2>
+          <p class="map-kicker"><a href="{{ account.account_url }}" rel="noreferrer">{{ account.get_platform_display }} · @{{ account.handle }}</a></p>
+          {% include 'components/preview_account_reviews.html' %}
+        </li>
+        {% empty %}<li>{{ t.creator_empty }}</li>{% endfor %}
+      </ul>
+      {% if page.has_other_pages %}
+      <nav class="section-caption" aria-label="{{ t.account_coverage }}">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
+        <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
+      </nav>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

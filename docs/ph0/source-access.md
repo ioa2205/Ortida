@@ -19,6 +19,10 @@ The [machine-readable register](source-register.json) covers all eight required 
 
 To reproduce a documentation check, open its exact linked URL and record date, method, extraction/access outcome and narrow statement supported. Do not treat example “200 OK” responses in API documentation as requests made by Ortida. Do not retry blocked routes using alternate identities or endpoints. Preserve no user content, cookies or credentials in this register.
 
+### Local public Instagram observations
+
+On 2026-11-05 the public Branded Content Library resolved two exact Uzbek creator handles. A 28-day search and a 90-day search each returned zero labeled items. Separate public profile and Reel checks exposed original author, caption and bio evidence, including a creator's linked advertising account. These are manual access observations for the local pilot. The scoped API test, approved fields and operating permissions remain open. The current Telegram content licensing terms limit uses outside ordinary platform access. A broader Telegram archive requires a scoped source route. [Local pilot](../product-review.md#direct-instagram-pilot), [Meta library](https://www.facebook.com/ads/library/branded_content/), [Telegram content licensing](https://telegram.org/tos/content-licensing)
+
 ## Authorized access spike protocol (not executed)
 
 1. Assign the source owner; name an exact candidate endpoint/document/file and intended fields, purpose and six uses. Obtain counsel/source authority and any app approval before a request; distinguish provider API eligibility from copyright/personal-data permission.

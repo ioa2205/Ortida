@@ -58,6 +58,18 @@ The worker checks due jobs each minute and recovers expired five-minute leases. 
 
 The [coverage page](http://127.0.0.1:8000/en/coverage) shows source state, next due dates and discovery candidates. Automatic availability checks and manual content review have different dates. Websites, video descriptions and unsupported evidence stay on manual review. The [product review](docs/product-review.md) records known coverage and release gaps.
 
+### Creator account coverage
+
+The [account roster](http://127.0.0.1:8000/en/coverage/accounts) and creator profiles show which sources were reviewed and their date windows. The worklist includes every profile and the public source for its identity. With `--due`, it includes accounts awaiting an initial review or a repeat check after three days. A verified advertising account has its own due date.
+
+```powershell
+$env:ORTIDA_CREATOR_PREVIEW = '1'
+uv run --frozen python manage.py review_creator_sources --days 90 --due
+uv run --frozen python manage.py review_creator_sources --import artifacts/creator-preview/source-reviews.json
+```
+
+A `schema_version: 1` manifest contains a `reviews` array. Each entry has `creator_id`, `surface`, `source_url`, `from_on`, `through_on`, `checked_on`, `status` and `items_checked`. Dates use `YYYY-MM-DD`. Surfaces are `instagram`, `instagram_ads`, `branded_content`, `telegram`, `youtube`, `publisher` and `submitted`. Use `checked` for the named query you completed, `partial` for selected items, or `blocked` with `items_checked: null` for an access failure. A short `note` is required for partial or blocked results and for the attribution of an advertising account. An observed zero from the branded content service applies to that search. The import is atomic and a newer dated review survives re-import of an older one. The command reads local metadata and saves coverage evidence independently of map records.
+
 ### Local commercial content review
 
 Collect the original post link, caption or short notes from a named source. Record where each cue appears, such as a timestamp, a disclosure label or a campaign-deck page. The manifest uses `schema_version: 1` and a `posts` array with `creator_id`, `source_url`, optional `source_date`, `caption` and `notes`. A note has `channel` (`disclosure`, `on_screen`, `speech` or `publisher`), `locator` and `text`. The optional `aliases` object maps existing target slugs to literal names. Put input manifests in ignored `artifacts/`.

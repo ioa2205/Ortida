@@ -119,6 +119,12 @@
 .monitor-meta { display: flex; gap: 28px; flex-wrap: wrap; margin: 12px 0 0; }
 .monitor-meta dt { color: var(--muted); font: 10px/1.7 var(--mono); }
 .monitor-meta dd { margin: 3px 0 0; font: 11px/1.5 var(--mono); }
+.account-roster, .account-review-list { list-style: none; margin: 0; padding: 0; }
+.account-roster > li { padding: 14px 0 26px; }
+.account-roster h2 { margin: 0 0 6px; font-size: 22px; font-weight: 480; letter-spacing: -.02em; }
+.account-review-list > li { padding: 10px 0 14px; }
+.account-review-list p { max-width: 620px; font-size: 13px; line-height: 1.6; }
+.account-profile-coverage { padding-bottom: 18px; }
 .candidate-list li { display: flex; flex-wrap: wrap; gap: 15px; padding: 12px 0; font: 12px/1.6 var(--mono); }
 .candidate-list time, .candidate-list span { color: var(--muted); }
 .content-lead { padding: 12px 0 18px; }

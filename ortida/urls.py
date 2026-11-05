@@ -26,6 +26,7 @@ urlpatterns = [
     path("<str:locale>/records/<uuid:assertion_id>/correct", views.correction, name="correction"),
     path("<str:locale>/sources/<uuid:source_id>", views.source_detail, name="source"),
     path("<str:locale>/coverage", views.coverage, name="coverage"),
+    path("<str:locale>/coverage/accounts", views.creator_account_coverage, name="creator_account_coverage"),
     path("<str:locale>/coverage/leads", views.creator_content_leads, name="creator_content_leads"),
     path("<str:locale>/methodology", views.methodology, name="methodology"),
     path("<str:locale>/requests/<uuid:case_id>", views.receipt, name="receipt"),
