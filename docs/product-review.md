@@ -19,7 +19,7 @@ Reviewed by Codex on 2026-11-05, with a coverage continuation on 2026-11-06, aga
 
 ## Collection
 
-The local corpus contains **34 creator profiles, 90 targets, 148 observations and 108 distinct source URLs**. All 34 profiles have an imported connection. The first expansion focused on posts from Texnoplov, Axror Alixonov, Xushnudbek and Abdukarim Mirzayev. Subsequent work added campaign credits, publisher sponsorships, original Instagram evidence and founder credits. Coverage varies by account and time period. [Earlier research evidence](ph0/creator-pilot.md#commercial-content-review), [direct Instagram pilot](#direct-instagram-pilot)
+The local corpus contains **34 creator profiles, 92 targets, 154 observations and 112 distinct source URLs**. All 34 profiles have an imported connection. The first expansion focused on posts from Texnoplov, Axror Alixonov, Xushnudbek and Abdukarim Mirzayev. Subsequent work added campaign credits, publisher sponsorships, original Instagram evidence and founder credits. Coverage varies by account and time period. [Earlier research evidence](ph0/creator-pilot.md#commercial-content-review), [direct Instagram pilot](#direct-instagram-pilot)
 
 Examples include Texnoplov's explicitly labeled Yandex Lavka advertisement, a Wolt discount code, a declared TAFU collaboration, Xushnudbek's labeled Ucell offer and Abdukarim Mirzayev's Rahimov School enrollment advertisement. Each local record identifies its publication date and exact post. Third-party allegations, inferred payments, personal contact details and unrelated sensitive content were excluded from this batch. [Yandex Lavka post](https://t.me/s/texnoplov/5872), [Wolt post](https://t.me/s/texnoplov/5290), [TAFU announcement](https://t.me/s/texnoplov/5456), [Ucell post](https://t.me/s/xushnudbek/34621), [Rahimov School post](https://t.me/s/abdukarim_mirzayev_tv/6913)
 
@@ -83,6 +83,10 @@ ISOMTV's public episode announcements show description previews with an Aviasale
 Repeat import preserved the earlier rows and added eight scoped reviews. HTTP checks verified all eight record pages and evidence links, three creator profiles and a map of 124 nodes and 131 typed edges. The 90-day worklist still lists all 34 profiles. Five have zero local promotion or campaign records. `--fewest-commercial-records` puts those five first. Repeat due dates use the end of the covered period. The pass used zero Gemini calls and inspected public text only. Five accounts still need more first-party or campaign evidence. [Account roster](http://127.0.0.1:8000/en/coverage/accounts)
 
 The local worker checked four exact Telegram post URLs. Both ISOMTV posts and the Idea post were available. The Asialuxe permalink and the live archive lacked the matching message during the availability check. Its two credits remain scoped to the cached public caption and show the original as unavailable. The recorded elapsed time includes source discovery, retries and overlapping implementation, so independent reviewer time and advertisement recall remain open.
+
+### Advertiser posts and episode credits
+
+Four exact advertiser posts supplied six observations. UZCARD names Momin Live in a Tez QR demonstration and invites viewers to try the feature. Aroma Parfum names him in a video announcement. Artel credits Momin Live, Aslbek Emir and Elmurod Haqnazarov in two episodes of its series. The video announcement and episode roles carry separate labels from the UZCARD promotion. Live checks matched each caption and supplied the post dates. The local import added six scoped reviews, preserved earlier observations and made zero Gemini calls. [UZCARD](https://t.me/s/uzcard/1682), [Aroma Parfum](https://t.me/s/Aroma_Parfum/458), [Artel episode](https://t.me/s/artelelectronics/1545), [Artel final](https://t.me/s/artelelectronics/1633)
 
 ## Remaining priorities
 
