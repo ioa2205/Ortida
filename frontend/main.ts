@@ -1,6 +1,7 @@
 import './styles.css';
 import './creator-map.css';
 import './workspace.css';
+import { trackEvent } from './analytics';
 
 document.documentElement.classList.add('has-js');
 document.querySelector<HTMLElement>('[data-error-summary]')?.focus();
@@ -19,6 +20,19 @@ document.querySelectorAll<HTMLButtonElement>('[data-toggle-filters]').forEach(bu
     button.setAttribute('aria-expanded', String(!expanded));
     panel?.classList.toggle('is-open', !expanded);
   });
+});
+
+document.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const sourceLink = event.target.closest<HTMLElement>('[data-analytics-source]');
+  if (sourceLink?.dataset.analyticsSource) {
+    trackEvent({ event_type: 'source_click', connection_slug: sourceLink.dataset.analyticsSource });
+    return;
+  }
+  const mapSelect = event.target.closest<HTMLElement>('[data-map-select]');
+  if (mapSelect?.dataset.mapSelect?.startsWith('record=')) {
+    trackEvent({ event_type: 'connection_click', connection_slug: mapSelect.dataset.mapSelect.slice('record='.length) });
+  }
 });
 
 const creatorMap = document.querySelector<HTMLElement>('[data-creator-map]');

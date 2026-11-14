@@ -14,6 +14,12 @@ msgstr "Упоминание основателя отражает роль, у�
 msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
 msgstr "Линия объединяет наблюдения с одинаковыми участниками и типом связи. Её положение и длина определяются раскладкой. Общие связи подтверждают только отдельные утверждения в соответствующих записях."
 
+msgid "AI & Model Routing"
+msgstr "ИИ и маршрутизация моделей"
+
+msgid "API cost (USD)"
+msgstr "Стоимость API (USD)"
+
 msgid "Access blocked"
 msgstr "Доступ заблокирован"
 
@@ -31,6 +37,12 @@ msgstr "Охват аккаунтов"
 
 msgid "Account mentioned"
 msgstr "Упоминание аккаунта"
+
+msgid "Active visitors"
+msgstr "Активные посетители"
+
+msgid "Admin dashboard"
+msgstr "Панель администратора"
 
 msgid "Advertising contact"
 msgstr "Контакт для рекламы"
@@ -164,6 +176,9 @@ msgstr "Вид коммерческого вознаграждения не ус
 msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
 msgstr "Коммерческие ключевые слова выявляют кандидатов. Перед добавлением на карту проверяются авторство и содержание связи."
 
+msgid "Company"
+msgstr "Компания"
+
 msgid "Compensation"
 msgstr "Вознаграждение"
 
@@ -199,6 +214,15 @@ msgstr "Идентификатор договора или лота"
 
 msgid "Contradicting evidence"
 msgstr "Противоречащее свидетельство"
+
+msgid "Corporate affiliation"
+msgstr "Корпоративная связь"
+
+msgid "Course / Program"
+msgstr "Курс / программа"
+
+msgid "Course instructor"
+msgstr "Инструктор курса"
 
 msgid "Coverage"
 msgstr "Охват"
@@ -293,6 +317,12 @@ msgstr "Редакционные черновики"
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
 
+msgid "Educator"
+msgstr "Преподаватель / ментор"
+
+msgid "Elevated scrutiny"
+msgstr "Повышенное внимание"
+
 msgid "Entities"
 msgstr "Объекты"
 
@@ -383,14 +413,38 @@ msgstr "Упоминание основателя"
 msgid "From"
 msgstr "С"
 
+msgid "Gemini Flash 3.8"
+msgstr "Gemini Flash 3.8"
+
+msgid "Gemini Flash Lite"
+msgstr "Gemini Flash Lite"
+
 msgid "Gemini suggestion"
 msgstr "Подсказка Gemini"
+
+msgid "High-risk & investigated only"
+msgstr "Только высокий риск и расследования"
+
+msgid "High-risk & scandal watch"
+msgstr "Мониторинг высоких рисков и скандалов"
+
+msgid "High-risk / financial controversy"
+msgstr "Высокий риск / финансовый спор"
+
+msgid "High-risk / investigated entity"
+msgstr "Субъект высокого риска / под расследованием"
+
+msgid "High-risk / investigated promotion"
+msgstr "Рисковое / расследуемое промо"
 
 msgid "Highlight a type"
 msgstr "Выделить тип"
 
 msgid "Historical offer. Availability and terms may have changed."
 msgstr "Предложение относится к дате публикации. Доступность и условия могли измениться."
+
+msgid "IT course"
+msgstr "IT-курс"
 
 msgid "Identity / account"
 msgstr "Личность / аккаунт"
@@ -410,6 +464,12 @@ msgstr "Открыть запись"
 msgid "Instagram profile"
 msgstr "Профиль Instagram"
 
+msgid "Investigated / High-risk"
+msgstr "Под расследованием / высокий риск"
+
+msgid "Investigated entity"
+msgstr "Расследуемый субъект"
+
 msgid "Items checked"
 msgstr "Проверено материалов"
 
@@ -425,6 +485,9 @@ msgstr "Последняя попытка"
 msgid "Last successful check"
 msgstr "Последняя успешная проверка"
 
+msgid "Learning center"
+msgstr "Учебный центр"
+
 msgid "Linked profile"
 msgstr "Связанный профиль"
 
@@ -436,6 +499,9 @@ msgstr "Ручная проверка"
 
 msgid "Map"
 msgstr "Карта"
+
+msgid "Map & evidence clicks"
+msgstr "Клики по карте и источникам"
 
 msgid "Media"
 msgstr "Медиа"
@@ -469,6 +535,9 @@ msgstr "Методология"
 
 msgid "Model check needs attention"
 msgstr "Проверка моделью требует внимания"
+
+msgid "Most-viewed connections"
+msgstr "Самые просматриваемые связи"
 
 msgid "Name or @handle"
 msgstr "Имя или @аккаунт"
@@ -515,6 +584,9 @@ msgstr "Наблюдений по этим фильтрам нет."
 msgid "No real accounts monitored"
 msgstr "Реальные аккаунты не отслеживались"
 
+msgid "No risk flag"
+msgstr "Флаг риска отсутствует"
+
 msgid "No sourced connections in this view."
 msgstr "Здесь нет связей с источниками."
 
@@ -529,6 +601,9 @@ msgstr "Скрыть"
 
 msgid "Offer described in the source"
 msgstr "Предложение в источнике"
+
+msgid "Offers course"
+msgstr "Предлагает курс"
 
 msgid "On-screen text or visual"
 msgstr "Текст или изображение на экране"
@@ -566,6 +641,9 @@ msgstr "Обзор"
 msgid "Ownership basis"
 msgstr "Основание владения"
 
+msgid "Page views"
+msgstr "Просмотры страниц"
+
 msgid "Partially checked"
 msgstr "Проверено частично"
 
@@ -580,6 +658,9 @@ msgstr "Люди и организации"
 
 msgid "Person"
 msgstr "Человек"
+
+msgid "Pipeline Status"
+msgstr "Статус пайплайна"
 
 msgid "Platform"
 msgstr "Платформа"
@@ -632,8 +713,17 @@ msgstr "Источник профиля"
 msgid "Promo code"
 msgstr "Промокод"
 
+msgid "Promo network"
+msgstr "Промо-сеть"
+
+msgid "Promo network member"
+msgstr "Участник промо-сети"
+
 msgid "Promotion"
 msgstr "Промо"
+
+msgid "Public figure"
+msgstr "Публичная фигура"
 
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
@@ -674,6 +764,9 @@ msgstr "Перенаправление · ручная проверка"
 msgid "Registered shareholder"
 msgstr "Зарегистрированный акционер"
 
+msgid "Related courses, centers & affiliates"
+msgstr "Связанные курсы, центры и компании"
+
 msgid "Relationship"
 msgstr "Связь"
 
@@ -704,6 +797,9 @@ msgstr "История изменений"
 msgid "Role stated in the source"
 msgstr "Роль, указанная в источнике"
 
+msgid "Run pipeline batch"
+msgstr "Запустить пайплайн"
+
 msgid "Scope"
 msgstr "Область утверждения"
 
@@ -712,6 +808,9 @@ msgstr "Поиск"
 
 msgid "Search creators, brands, shows…"
 msgstr "Поиск авторов, брендов, шоу…"
+
+msgid "Search queries"
+msgstr "Поисковые запросы"
 
 msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
 msgstr "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."
@@ -797,6 +896,9 @@ msgstr "Предоставленные ссылки на публичные пу
 msgid "Supporting evidence"
 msgstr "Подтверждающее свидетельство"
 
+msgid "Sync expanded network"
+msgstr "Синхронизировать расширенную сеть"
+
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
 
@@ -805,6 +907,12 @@ msgstr "Учебный пример. Эта личная квитанция до
 
 msgid "Target"
 msgstr "Объект"
+
+msgid "Teaches / Specialty"
+msgstr "Преподаёт / специализация"
+
+msgid "Teaches at"
+msgstr "Преподаёт в"
 
 msgid "Telegram channel"
 msgstr "Канал Telegram"
@@ -857,6 +965,9 @@ msgstr "Хронология"
 msgid "To"
 msgstr "По"
 
+msgid "Token usage"
+msgstr "Расход токенов"
+
 msgid "Translation not yet available"
 msgstr "Перевод пока недоступен"
 
@@ -868,6 +979,9 @@ msgstr "Не проверено"
 
 msgid "Undated"
 msgstr "Без даты"
+
+msgid "User Analytics"
+msgstr "Аналитика пользователей"
 
 msgid "Uzbekistan’s creator network"
 msgstr "Сеть авторов Узбекистана"
@@ -889,6 +1003,9 @@ msgstr "Видео"
 
 msgid "View evidence"
 msgstr "Открыть доказательство"
+
+msgid "Watchlist"
+msgstr "В списке наблюдения"
 
 msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
 msgstr "Сайты, описания видео и документы, требующие ручного просмотра, сохраняют дату проверки содержания."

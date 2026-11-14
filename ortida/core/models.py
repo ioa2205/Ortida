@@ -94,6 +94,15 @@ class Entity(SyntheticModel):
         return self.original_name
 
 
+RISK_LEVEL_CHOICES = [
+    ("none", "No risk flag"),
+    ("watch", "Watchlist"),
+    ("elevated", "Elevated scrutiny"),
+    ("high_risk", "High-risk / financial controversy"),
+    ("investigated", "Investigated entity"),
+]
+
+
 class CreatorPreviewProfile(models.Model):
     """A public account reference for the local directory, separate from published assertions."""
 
@@ -101,11 +110,22 @@ class CreatorPreviewProfile(models.Model):
         INSTAGRAM = "instagram", "Instagram"
         TELEGRAM = "telegram", "Telegram"
         YOUTUBE = "youtube", "YouTube"
+        TIKTOK = "tiktok", "TikTok"
+        WEB = "web", "Web / Publisher"
+
+    class Category(models.TextChoices):
+        CREATOR = "creator", "Blogger / Influencer"
+        PUBLIC_FIGURE = "public_figure", "Public figure"
+        EDUCATOR = "educator", "Educator / Instructor"
+        COMPANY_REP = "company_rep", "Founder / Executive"
 
     slug = models.SlugField(max_length=80, primary_key=True)
     display_name = models.CharField(max_length=120)
     platform = models.CharField(max_length=12, choices=Platform.choices)
     handle = models.CharField(max_length=64, validators=[RegexValidator(r"\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,63}\Z")])
+    category = models.CharField(max_length=24, choices=Category.choices, default=Category.CREATOR)
+    specialty = models.CharField(max_length=120, blank=True)
+    risk_level = models.CharField(max_length=16, choices=RISK_LEVEL_CHOICES, default="none")
     source_title = models.CharField(max_length=150)
     source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
     checked_on = models.DateField()
@@ -120,21 +140,39 @@ class CreatorPreviewProfile(models.Model):
             self.Platform.INSTAGRAM: "https://www.instagram.com/",
             self.Platform.TELEGRAM: "https://t.me/",
             self.Platform.YOUTUBE: "https://www.youtube.com/@",
+            self.Platform.TIKTOK: "https://www.tiktok.com/@",
+            self.Platform.WEB: "https://",
         }
+        if self.platform == self.Platform.WEB and self.source_url:
+            return self.source_url
         return f"{prefixes[self.platform]}{self.handle}"
 
 
 class CreatorPreviewTarget(models.Model):
     class Kind(models.TextChoices):
         BRAND = "brand", "Brand"
+        COMPANY = "company", "Company"
         ORGANIZATION = "organization", "Organization"
+        PUBLIC_FIGURE = "public_figure", "Public figure"
         AGENCY = "agency", "Agency"
         EVENT = "event", "Event"
         MEDIA = "media", "Media"
+        IT_COURSE = "it_course", "IT course"
+        LEARNING_CENTER = "learning_center", "Learning center"
+        EDUCATOR = "educator", "Educator"
+        PROMO_NETWORK = "promo_network", "Promo network"
+        INVESTIGATED = "investigated", "Investigated / High-risk"
 
     slug = models.SlugField(max_length=80, primary_key=True)
     display_name = models.CharField(max_length=120)
-    kind = models.CharField(max_length=12, choices=Kind.choices)
+    kind = models.CharField(max_length=24, choices=Kind.choices)
+    parent_target = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="sub_targets",
+    )
+    risk_level = models.CharField(max_length=16, choices=RISK_LEVEL_CHOICES, default="none")
+    risk_category = models.CharField(max_length=40, blank=True)
+    risk_summary = models.CharField(max_length=500, blank=True)
+    metadata = models.JSONField(default=dict, blank=True)
 
 
 class CreatorPreviewConnection(models.Model):
@@ -146,11 +184,17 @@ class CreatorPreviewConnection(models.Model):
         AWARD = "award", "Award listing"
         CONTACT = "contact", "Advertising contact"
         FOUNDING = "founding", "Founder credit"
+        TEACHES_AT = "teaches_at", "Teaches at"
+        INSTRUCTS_COURSE = "instructs_course", "Course instructor"
+        OFFERS_COURSE = "offers_course", "Offers course"
+        NETWORK_MEMBER = "network_member", "Promo network member"
+        HIGH_RISK_PROMO = "high_risk_promo", "High-risk / investigated promotion"
+        AFFILIATED_WITH = "affiliated_with", "Corporate affiliation"
 
     slug = models.SlugField(max_length=80, primary_key=True)
     creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="connections")
     target = models.ForeignKey(CreatorPreviewTarget, on_delete=models.CASCADE, related_name="connections")
-    kind = models.CharField(max_length=16, choices=Kind.choices)
+    kind = models.CharField(max_length=24, choices=Kind.choices)
     summary = models.CharField(max_length=1200)
     source_title = models.CharField(max_length=150)
     source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
@@ -163,11 +207,48 @@ class CreatorPreviewConnection(models.Model):
     ])
     disclosure = models.CharField(max_length=120, blank=True)
     offer = models.CharField(max_length=240, blank=True)
+    is_high_risk = models.BooleanField(default=False)
+    risk_flag_reason = models.CharField(max_length=280, blank=True)
+    discovered_by_model = models.CharField(max_length=48, blank=True)
+    confidence_score = models.FloatField(null=True, blank=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
         constraints = [models.UniqueConstraint(
             fields=["creator", "target", "kind", "source_url"], name="preview_connection_source_key",
+        )]
+
+
+class TargetConnection(models.Model):
+    """Sourced relationship between two non-creator targets (e.g. educator -> course -> learning center)."""
+
+    slug = models.SlugField(max_length=100, primary_key=True)
+    source_target = models.ForeignKey(
+        CreatorPreviewTarget, on_delete=models.CASCADE, related_name="outgoing_connections",
+    )
+    target = models.ForeignKey(
+        CreatorPreviewTarget, on_delete=models.CASCADE, related_name="incoming_connections",
+    )
+    kind = models.CharField(max_length=24, choices=CreatorPreviewConnection.Kind.choices)
+    summary = models.CharField(max_length=1200)
+    source_title = models.CharField(max_length=150)
+    source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
+    source_date = models.DateField(null=True, blank=True)
+    reviewed_on = models.DateField(null=True, blank=True)
+    source_locator = models.CharField(max_length=160, blank=True)
+    evidence_basis = models.CharField(max_length=20, blank=True, choices=[
+        ("post", "Creator post"), ("publisher", "Publisher listing"),
+        ("document", "Primary document"), ("report", "Reported listing"),
+    ])
+    is_high_risk = models.BooleanField(default=False)
+    risk_flag_reason = models.CharField(max_length=280, blank=True)
+    discovered_by_model = models.CharField(max_length=48, blank=True)
+    confidence_score = models.FloatField(null=True, blank=True)
+
+    class Meta:
+        ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
+        constraints = [models.UniqueConstraint(
+            fields=["source_target", "target", "kind", "source_url"], name="preview_target_connection_key",
         )]
 
 
@@ -177,6 +258,7 @@ class CreatorPreviewMonitor(models.Model):
     url = models.URLField(max_length=500, unique=True, validators=[URLValidator(schemes=["https"])])
     creator = models.ForeignKey(CreatorPreviewProfile, null=True, blank=True,
                                 on_delete=models.CASCADE, related_name="monitors")
+    platform = models.CharField(max_length=16, default="telegram")
     is_feed = models.BooleanField(default=False)
     enabled = models.BooleanField(default=True)
     interval_hours = models.PositiveSmallIntegerField(default=72)
@@ -229,7 +311,7 @@ class CreatorPreviewInference(models.Model):
     """A single reserved model request for a versioned, byte-identical input."""
 
     key = models.CharField(max_length=64, primary_key=True)
-    model = models.CharField(max_length=40)
+    model = models.CharField(max_length=64)
     status = models.CharField(max_length=20, default="attempted")
     cues = models.JSONField(default=list)
     attempted_at = models.DateTimeField(default=timezone.now)
@@ -683,3 +765,150 @@ class CorrectionCase(SyntheticModel):
     disputed_field = models.CharField(max_length=100)
     explanation = models.TextField(max_length=2000)
     status = models.CharField(max_length=30, default="submitted")
+
+
+class SocialPostIngest(models.Model):
+    """An ingested post from Telegram, Instagram, YouTube or web sources queued for tiered analysis."""
+
+    class PipelineStatus(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        TRIAGED = "triaged", "Triaged"
+        ROUTED_PRIMARY = "routed_primary", "Analyzed (Flash Lite)"
+        ROUTED_FALLBACK = "routed_fallback", "Escalated (Flash 3.8)"
+        MAPPED = "mapped", "Mapped to graph"
+        FAILED = "failed", "Failed"
+
+    class RoutingTier(models.TextChoices):
+        NONE = "none", "Rules only"
+        PRIMARY = "primary", "Gemini Flash Lite"
+        FALLBACK = "fallback", "Gemini Flash 3.8"
+        BOTH = "both", "Flash Lite -> Flash 3.8"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    platform = models.CharField(max_length=16, db_index=True)
+    creator = models.ForeignKey(
+        CreatorPreviewProfile, null=True, blank=True, on_delete=models.SET_NULL, related_name="ingested_posts",
+    )
+    author_handle = models.CharField(max_length=80, blank=True)
+    source_url = models.URLField(max_length=500, unique=True)
+    source_date = models.DateField(null=True, blank=True)
+    raw_text = models.TextField(max_length=12000, blank=True)
+    media_urls = models.JSONField(default=list, blank=True)
+    mentioned_handles = models.JSONField(default=list, blank=True)
+    external_links = models.JSONField(default=list, blank=True)
+    content_hash = models.CharField(max_length=64, db_index=True)
+    pipeline_status = models.CharField(
+        max_length=24, choices=PipelineStatus.choices, default=PipelineStatus.QUEUED, db_index=True,
+    )
+    routing_tier = models.CharField(
+        max_length=16, choices=RoutingTier.choices, default=RoutingTier.NONE, db_index=True,
+    )
+    routing_reason = models.CharField(max_length=64, blank=True)
+    confidence_score = models.FloatField(null=True, blank=True)
+    extracted_entities = models.JSONField(default=list, blank=True)
+    extracted_connections = models.JSONField(default=list, blank=True)
+    risk_signals = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    processed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class AIUsageLog(models.Model):
+    """Per-request token, latency, routing tier and cost observability record."""
+
+    class Tier(models.TextChoices):
+        PRIMARY = "primary", "Primary (Flash Lite)"
+        FALLBACK = "fallback", "Fallback (Flash 3.8)"
+
+    class Status(models.TextChoices):
+        SUCCESS = "success", "Success"
+        FAILED = "failed", "Failed"
+        CACHED = "cached", "Cached"
+        ESCALATED = "escalated", "Escalated"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    inference = models.ForeignKey(
+        CreatorPreviewInference, null=True, blank=True, on_delete=models.SET_NULL, related_name="usage_logs",
+    )
+    ingest_post = models.ForeignKey(
+        SocialPostIngest, null=True, blank=True, on_delete=models.SET_NULL, related_name="ai_logs",
+    )
+    model_name = models.CharField(max_length=64, db_index=True)
+    tier = models.CharField(max_length=16, choices=Tier.choices, db_index=True)
+    routing_reason = models.CharField(max_length=64, default="routine_scrape")
+    prompt_tokens = models.PositiveIntegerField(default=0)
+    completion_tokens = models.PositiveIntegerField(default=0)
+    thought_tokens = models.PositiveIntegerField(default=0)
+    cached_tokens = models.PositiveIntegerField(default=0)
+    total_tokens = models.PositiveIntegerField(default=0)
+    estimated_cost_usd = models.DecimalField(max_digits=12, decimal_places=6, default=0)
+    latency_ms = models.PositiveIntegerField(default=0)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUCCESS)
+    confidence = models.FloatField(null=True, blank=True)
+    entities_found = models.PositiveSmallIntegerField(default=0)
+    connections_found = models.PositiveSmallIntegerField(default=0)
+    error_message = models.CharField(max_length=280, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class PipelineRunLog(models.Model):
+    """Execution telemetry for scheduled, CLI or admin-triggered scraping and mapping runs."""
+
+    class Status(models.TextChoices):
+        RUNNING = "running", "Running"
+        COMPLETED = "completed", "Completed"
+        PARTIAL = "partial", "Partial"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    trigger = models.CharField(max_length=24, default="manual_cli")
+    platforms = models.JSONField(default=list)
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.RUNNING)
+    posts_ingested = models.PositiveIntegerField(default=0)
+    entities_discovered = models.PositiveIntegerField(default=0)
+    connections_mapped = models.PositiveIntegerField(default=0)
+    high_risk_flagged = models.PositiveIntegerField(default=0)
+    primary_calls = models.PositiveIntegerField(default=0)
+    fallback_calls = models.PositiveIntegerField(default=0)
+    total_cost_usd = models.DecimalField(max_digits=12, decimal_places=6, default=0)
+    started_at = models.DateTimeField(default=timezone.now, db_index=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+    notes = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+
+class AnalyticsEvent(models.Model):
+    """Privacy-preserving public interaction and page-view telemetry."""
+
+    class EventType(models.TextChoices):
+        PAGE_VIEW = "page_view", "Page view"
+        NODE_CLICK = "node_click", "Map node click"
+        CONNECTION_CLICK = "connection_click", "Connection click"
+        SOURCE_CLICK = "source_click", "Evidence source click"
+        SEARCH_QUERY = "search_query", "Search query"
+        FILTER_APPLY = "filter_apply", "Filter applied"
+
+    session_hash = models.CharField(max_length=64, db_index=True)
+    event_type = models.CharField(max_length=24, choices=EventType.choices, db_index=True)
+    path = models.CharField(max_length=240, db_index=True)
+    locale = models.CharField(max_length=8, default="en")
+    entity_slug = models.CharField(max_length=120, blank=True, db_index=True)
+    connection_slug = models.CharField(max_length=120, blank=True, db_index=True)
+    search_term = models.CharField(max_length=120, blank=True, db_index=True)
+    metadata = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["event_type", "created_at"]),
+            models.Index(fields=["connection_slug", "created_at"]),
+            models.Index(fields=["entity_slug", "created_at"]),
+        ]

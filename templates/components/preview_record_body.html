@@ -1,10 +1,11 @@
-<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}</p>
+<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.is_high_risk %} · <span class="risk-pill" data-risk="{{ record.risk_level }}">{{ t.high_risk_flag }}</span>{% endif %}</p>
 {% if standalone %}<h1 class="inspector-title">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h1>
 {% else %}<h2 class="inspector-title" tabindex="-1">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h2>{% endif %}
+{% if record.is_high_risk %}<p class="source-alert">{{ t.high_risk_flag }}{% if record.risk_flag_reason %}: {{ record.risk_flag_reason }}{% endif %}</p>{% endif %}
 <section class="preview-source">
   <h3 class="map-kicker">{{ t.map_summary }}</h3>
   <p lang="en">{{ record.summary }}</p>
-  <a class="preview-source-link" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
+  <a class="preview-source-link" data-analytics-source="{{ record.id }}" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
   {% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}<p class="preview-muted">{{ t.compensation_unknown }}</p>{% endif %}
   {% if record.kind == 'founding' %}<p class="preview-muted">{{ t.founding_scope }}</p>{% endif %}
   {% if record.offer %}<h3 class="map-kicker">{{ t.offer }}</h3><p lang="en">{{ record.offer }}</p><p class="preview-muted">{{ t.offer_note }}</p>{% endif %}

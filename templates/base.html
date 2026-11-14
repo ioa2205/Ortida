@@ -33,6 +33,7 @@
       <a href="{% url 'creator_connections' locale=locale %}"{% if route_name == 'creator_connections' or route_name == 'creator_connection' %} aria-current="page"{% endif %}>{{ t.map_records }}</a>
       {% else %}<a href="{% url 'explore' locale=locale %}">{{ t.explore }}</a>{% endif %}
       <a href="{% url 'coverage' locale=locale %}"{% if route_name == 'coverage' or route_name == 'creator_account_coverage' or route_name == 'creator_content_leads' %} aria-current="page"{% endif %}>{{ t.coverage }}</a>
+      {% if admin_dashboard_authorized %}<a href="{% url 'admin_dashboard' locale=locale %}"{% if route_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{{ t.admin_dashboard }}</a>{% endif %}
     </nav>
     <nav class="map-locales" aria-label="{{ t.language }}"><a href="{% locale_url 'uz' %}" lang="uz-Latn" {% if locale == 'uz' %}aria-current="true"{% endif %}>UZ</a><a href="{% locale_url 'ru' %}" lang="ru" {% if locale == 'ru' %}aria-current="true"{% endif %}>RU</a><a href="{% locale_url 'en' %}" lang="en" {% if locale == 'en' %}aria-current="true"{% endif %}>EN</a></nav>
   </header>

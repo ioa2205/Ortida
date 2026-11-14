@@ -5,6 +5,9 @@
 <article class="workspace-page evidence-page">
   <a class="back-link" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">← {{ t.map_open }}</a>
   {% include 'components/preview_record_body.html' with standalone=True %}
-  <div class="evidence-endpoints"><a href="{% url 'creator' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a><a href="{% url 'creator_organization' locale=locale slug=record.target.slug %}">{{ record.target.display_name }} ↗</a></div>
+  <div class="evidence-endpoints">
+    {% if record.source_is_target %}<a href="{% url 'creator_organization' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a>{% else %}<a href="{% url 'creator' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a>{% endif %}
+    <a href="{% url 'creator_organization' locale=locale slug=record.target.slug %}">{{ record.target.display_name }} ↗</a>
+  </div>
 </article>
 {% endblock %}

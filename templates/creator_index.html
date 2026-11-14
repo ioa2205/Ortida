@@ -13,7 +13,7 @@
       <p class="result-caption"><strong>{{ entities|length }}</strong> {{ t.entities_shown }}</p>
       <ul class="entity-index" role="list">{% for entity in entities %}<li><a href="{{ entity.url }}">
         <span class="index-number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span><span class="entity-index-name"><strong>{{ entity.name }}</strong><small>{{ entity.detail|default:entity.kind_label }}</small></span>
-        <span class="entity-index-type" data-kind="{{ entity.kind }}">{{ entity.kind_label }}</span><span class="index-connections" aria-label="{{ t.observations }} {{ entity.count }}">{{ entity.count }} ↗</span>
+        <span class="entity-index-type" data-kind="{{ entity.kind }}">{{ entity.kind_label }}{% if entity.risk_level == 'high_risk' or entity.risk_level == 'investigated' %} · !{% endif %}</span><span class="index-connections" aria-label="{{ t.observations }} {{ entity.count }}">{{ entity.count }} ↗</span>
       </a></li>{% empty %}<li class="empty-copy">{{ t.map_filter_empty }}</li>{% endfor %}</ul>
     </section>
   </div>

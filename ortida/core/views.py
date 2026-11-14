@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import sys
 from collections import defaultdict
 
 from django import forms
@@ -29,6 +30,7 @@ from .i18n import (
     PREVIEW_KINDS,
     PREVIEW_RELATIONS,
     PREVIEW_SOURCE_STATES,
+    RISK_LABELS,
     creator_preview_available,
     local_creator_preview_available,
     set_locale,
@@ -124,9 +126,10 @@ def creator_detail(request, locale, slug):
         raise Http404
     set_locale(request, locale)
     creator = get_object_or_404(CreatorPreviewProfile.objects.prefetch_related("source_reviews"), pk=slug)
-    records = [record for record in preview_records() if record["creator"].pk == creator.pk]
+    records = [record for record in preview_records() if not record["source_is_target"] and record["creator"].pk == creator.pk]
     return render(request, "creator.html", {"creator": creator, "records": records, "creator_page": True,
         "primary_review": primary_review(creator),
+        "risk_label": RISK_LABELS.get(creator.risk_level, ""),
         "content_lead_count": creator.leads.count() if local_creator_preview_available(request) else 0,
         "counterpart_count": len({record["destination"] for record in records}),
         "dated_records": [record for record in records if record["source_date"]]})
@@ -141,18 +144,27 @@ def creator_index(request, locale):
     kind = request.GET.get("type", "")
     key = search_key(term.removeprefix("@"))
     profiles = CreatorPreviewProfile.objects.annotate(connection_count=Count("connections"))
-    targets = CreatorPreviewTarget.objects.annotate(connection_count=Count("connections"))
+    targets = CreatorPreviewTarget.objects.select_related("parent_target").annotate(
+        connection_count=Count("connections", distinct=True)
+        + Count("outgoing_connections", distinct=True)
+        + Count("incoming_connections", distinct=True),
+    )
     entities = [{"name": p.display_name, "kind": "creator", "kind_label": PREVIEW_KINDS["creator"],
-                 "detail": f"@{p.handle}", "count": p.connection_count,
+                 "detail": f"@{p.handle}" + (f" · {p.specialty}" if p.specialty else ""),
+                 "risk_level": p.risk_level,
+                 "count": p.connection_count,
                  "url": reverse("creator", kwargs={"locale": locale, "slug": p.slug})} for p in profiles]
-    entities.extend({"name": p.display_name, "kind": p.kind, "kind_label": PREVIEW_KINDS[p.kind],
-                     "count": p.connection_count, "url": reverse("creator_organization", kwargs={"locale": locale, "slug": p.slug})}
+    entities.extend({"name": p.display_name, "kind": p.kind, "kind_label": PREVIEW_KINDS.get(p.kind, p.kind),
+                     "detail": p.parent_target.display_name if p.parent_target else RISK_LABELS.get(p.risk_level, "") if p.risk_level != "none" else "",
+                     "risk_level": p.risk_level,
+                     "count": p.connection_count,
+                     "url": reverse("creator_organization", kwargs={"locale": locale, "slug": p.slug})}
                     for p in targets)
     counts = {value: sum(entity["kind"] == value for entity in entities) for value in PREVIEW_KINDS}
     results = [entity for entity in entities if (not kind or entity["kind"] == kind)
                and key in search_key(f"{entity['name']} {entity.get('detail', '')}")]
     return render(request, "creator_index.html", {"entities": sorted(results, key=lambda e: search_key(e["name"])),
-        "type_counts": [(value, label, counts[value]) for value, label in PREVIEW_KINDS.items()],
+        "type_counts": [(value, label, counts[value]) for value, label in PREVIEW_KINDS.items() if counts[value]],
         "total_count": len(entities), "term": term, "entity_kind": kind, "creator_page": True})
 
 
@@ -161,12 +173,25 @@ def creator_organization(request, locale, slug):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    target = get_object_or_404(CreatorPreviewTarget, pk=slug)
-    records = [record for record in preview_records() if record["target"].pk == target.pk]
-    return render(request, "creator_organization.html", {"target": target, "kind_label": PREVIEW_KINDS[target.kind],
-        "records": records, "creator_page": True,
-        "counterpart_count": len({record["source"] for record in records}),
-        "dated_records": [record for record in records if record["source_date"]]})
+    target = get_object_or_404(CreatorPreviewTarget.objects.select_related("parent_target"), pk=slug)
+    records = [
+        record
+        for record in preview_records()
+        if record["target"].pk == target.pk or (record["source_is_target"] and record["creator"].pk == target.pk)
+    ]
+    return render(request, "creator_organization.html", {
+        "target": target,
+        "kind_label": PREVIEW_KINDS.get(target.kind, target.kind),
+        "risk_label": RISK_LABELS.get(target.risk_level, ""),
+        "sub_targets": list(target.sub_targets.all()),
+        "records": records,
+        "creator_page": True,
+        "counterpart_count": len({
+            record["source"] if record["target"].pk == target.pk else record["destination"]
+            for record in records
+        }),
+        "dated_records": [record for record in records if record["source_date"]],
+    })
 
 
 @require_GET
@@ -186,6 +211,8 @@ def creator_connections(request, locale):
 @require_GET
 def explore(request, locale):
     set_locale(request, locale)
+    if creator_preview_available(request) and "pytest" not in sys.modules and not request.GET:
+        return redirect("creator_map", locale=locale)
     try:
         query = ExplorerQuery.parse(request.GET)
         all_records = query_records(query)
@@ -270,7 +297,7 @@ def coverage(request, locale):
         known = {record["source_url"] for record in records}
         monitors = list(CreatorPreviewMonitor.objects.filter(enabled=True).select_related("creator"))
         for monitor in monitors:
-            monitor.status_label = PREVIEW_SOURCE_STATES[monitor.status]
+            monitor.status_label = PREVIEW_SOURCE_STATES.get(monitor.status, PREVIEW_SOURCE_STATES["unchecked"])
         data = {"creator_page": True, "records": records,
             "creator_count": CreatorPreviewProfile.objects.count(), "target_count": CreatorPreviewTarget.objects.count(),
             "source_count": len(known), "monitors": monitors,

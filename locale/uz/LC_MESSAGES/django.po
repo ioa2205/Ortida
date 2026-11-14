@@ -14,6 +14,12 @@ msgstr "Asoschilik qaydi manbada ko‘rsatilgan rolni aks ettiradi. Egalik ulush
 msgid "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records."
 msgstr "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtiradi. Uning joylashuvi va uzunligi maketga bog‘liq. Umumiy aloqalar faqat o‘z qaydlarida ko‘rsatilgan da’volarni tasdiqlaydi."
 
+msgid "AI & Model Routing"
+msgstr "AI va model marshrutizatsiyasi"
+
+msgid "API cost (USD)"
+msgstr "API xarajati (USD)"
+
 msgid "Access blocked"
 msgstr "Kirish cheklangan"
 
@@ -31,6 +37,12 @@ msgstr "Akkauntlar qamrovi"
 
 msgid "Account mentioned"
 msgstr "Akkaunt tilga olingan"
+
+msgid "Active visitors"
+msgstr "Faol tashrifchilar"
+
+msgid "Admin dashboard"
+msgstr "Admin panel"
 
 msgid "Advertising contact"
 msgstr "Reklama uchun aloqa"
@@ -164,6 +176,9 @@ msgstr "Tijoriy manfaat turi aniqlanmagan"
 msgid "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map."
 msgstr "Tijoriy kalit so‘zlar nomzodlarni aniqlaydi. Xaritaga qo‘shishdan oldin manba egasi va aloqa mazmuni tekshiriladi."
 
+msgid "Company"
+msgstr "Kompaniya"
+
 msgid "Compensation"
 msgstr "Haq turi"
 
@@ -199,6 +214,15 @@ msgstr "Shartnoma yoki lot raqami"
 
 msgid "Contradicting evidence"
 msgstr "Zid dalil"
+
+msgid "Corporate affiliation"
+msgstr "Korporativ aloqa"
+
+msgid "Course / Program"
+msgstr "Kurs / dastur"
+
+msgid "Course instructor"
+msgstr "Kurs o‘qituvchisi"
 
 msgid "Coverage"
 msgstr "Qamrov"
@@ -293,6 +317,12 @@ msgstr "Tahririyat qoralamalari"
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
 
+msgid "Educator"
+msgstr "O‘qituvchi / mentor"
+
+msgid "Elevated scrutiny"
+msgstr "Kuchaytirilgan e’tibor"
+
 msgid "Entities"
 msgstr "Subyektlar"
 
@@ -383,14 +413,38 @@ msgstr "Asoschilik qaydi"
 msgid "From"
 msgstr "Boshlanish"
 
+msgid "Gemini Flash 3.8"
+msgstr "Gemini Flash 3.8"
+
+msgid "Gemini Flash Lite"
+msgstr "Gemini Flash Lite"
+
 msgid "Gemini suggestion"
 msgstr "Gemini taklifi"
+
+msgid "High-risk & investigated only"
+msgstr "Faqat yuqori xavf va tergovdagilar"
+
+msgid "High-risk & scandal watch"
+msgstr "Yuqori xavf va mojarolar nazorati"
+
+msgid "High-risk / financial controversy"
+msgstr "Yuqori xavf / moliyaviy mojaro"
+
+msgid "High-risk / investigated entity"
+msgstr "Yuqori xavfli / tergovdagi subyekt"
+
+msgid "High-risk / investigated promotion"
+msgstr "Xavfli / tergovdagi targ‘ibot"
 
 msgid "Highlight a type"
 msgstr "Turni ajratish"
 
 msgid "Historical offer. Availability and terms may have changed."
 msgstr "Bu avvalgi taklif. Amal qilishi va shartlari o‘zgargan bo‘lishi mumkin."
+
+msgid "IT course"
+msgstr "IT kurs"
 
 msgid "Identity / account"
 msgstr "Shaxs / akkaunt"
@@ -410,6 +464,12 @@ msgstr "Yozuvni ko‘rish"
 msgid "Instagram profile"
 msgstr "Instagram profili"
 
+msgid "Investigated / High-risk"
+msgstr "Tergovdagi / yuqori xavf"
+
+msgid "Investigated entity"
+msgstr "Tergovdagi subyekt"
+
 msgid "Items checked"
 msgstr "Tekshirilgan materiallar"
 
@@ -425,6 +485,9 @@ msgstr "Oxirgi urinish"
 msgid "Last successful check"
 msgstr "Oxirgi muvaffaqiyatli tekshiruv"
 
+msgid "Learning center"
+msgstr "O‘quv markazi"
+
 msgid "Linked profile"
 msgstr "Bog‘langan profil"
 
@@ -436,6 +499,9 @@ msgstr "Qo‘lda tekshirish"
 
 msgid "Map"
 msgstr "Xarita"
+
+msgid "Map & evidence clicks"
+msgstr "Xarita va dalil bosishlari"
 
 msgid "Media"
 msgstr "Media"
@@ -469,6 +535,9 @@ msgstr "Metodologiya"
 
 msgid "Model check needs attention"
 msgstr "Model tekshiruvini ko‘rib chiqing"
+
+msgid "Most-viewed connections"
+msgstr "Eng ko‘p ko‘rilgan aloqalar"
 
 msgid "Name or @handle"
 msgstr "Ism yoki @foydalanuvchi"
@@ -515,6 +584,9 @@ msgstr "Bu filtrlarga mos qaydlar topilmadi."
 msgid "No real accounts monitored"
 msgstr "Haqiqiy akkauntlar kuzatilmagan"
 
+msgid "No risk flag"
+msgstr "Xavf belgisi yo‘q"
+
 msgid "No sourced connections in this view."
 msgstr "Bu ko‘rinishda manbali aloqalar yo‘q."
 
@@ -529,6 +601,9 @@ msgstr "Yashirish"
 
 msgid "Offer described in the source"
 msgstr "Manbada tavsiflangan taklif"
+
+msgid "Offers course"
+msgstr "Kurs taklif qiladi"
 
 msgid "On-screen text or visual"
 msgstr "Ekrandagi matn yoki tasvir"
@@ -566,6 +641,9 @@ msgstr "Umumiy ko‘rinish"
 msgid "Ownership basis"
 msgstr "Egalik asosi"
 
+msgid "Page views"
+msgstr "Sahifa ko‘rishlar"
+
 msgid "Partially checked"
 msgstr "Qisman tekshirildi"
 
@@ -580,6 +658,9 @@ msgstr "Odamlar va tashkilotlar"
 
 msgid "Person"
 msgstr "Shaxs"
+
+msgid "Pipeline Status"
+msgstr "Konveyer holati"
 
 msgid "Platform"
 msgstr "Platforma"
@@ -632,8 +713,17 @@ msgstr "Profil manbasi"
 msgid "Promo code"
 msgstr "Promokod"
 
+msgid "Promo network"
+msgstr "Reklama tarmog‘i"
+
+msgid "Promo network member"
+msgstr "Reklama tarmog‘i a’zosi"
+
 msgid "Promotion"
 msgstr "Targ‘ibot"
+
+msgid "Public figure"
+msgstr "Jamoat arbobi"
 
 msgid "Public promotions, campaigns and credits. Select a point or a line to open its sources."
 msgstr "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang."
@@ -674,6 +764,9 @@ msgstr "Yo‘naltirish · qo‘lda tekshirish"
 msgid "Registered shareholder"
 msgstr "Ro‘yxatdan o‘tgan ulush egasi"
 
+msgid "Related courses, centers & affiliates"
+msgstr "Bog‘liq kurslar, markazlar va kompaniyalar"
+
 msgid "Relationship"
 msgstr "Aloqa"
 
@@ -704,6 +797,9 @@ msgstr "O‘zgarishlar tarixi"
 msgid "Role stated in the source"
 msgstr "Manbada ko‘rsatilgan rol"
 
+msgid "Run pipeline batch"
+msgstr "Konveyer partiyasini ishga tushirish"
+
 msgid "Scope"
 msgstr "Doira"
 
@@ -712,6 +808,9 @@ msgstr "Qidirish"
 
 msgid "Search creators, brands, shows…"
 msgstr "Bloger, brend yoki ko‘rsatuvni izlash…"
+
+msgid "Search queries"
+msgstr "Qidiruv so‘rovlari"
 
 msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
 msgstr "Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring."
@@ -797,6 +896,9 @@ msgstr "Taqdim etilgan ochiq post havolalari"
 msgid "Supporting evidence"
 msgstr "Tasdiqlovchi dalil"
 
+msgid "Sync expanded network"
+msgstr "Kengaytirilgan tarmoqni sinxronlash"
+
 msgid "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised."
 msgstr "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi."
 
@@ -805,6 +907,12 @@ msgstr "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer
 
 msgid "Target"
 msgstr "Obyekt"
+
+msgid "Teaches / Specialty"
+msgstr "Yo‘nalish / mutaxassislik"
+
+msgid "Teaches at"
+msgstr "Dars beradi"
 
 msgid "Telegram channel"
 msgstr "Telegram kanali"
@@ -857,6 +965,9 @@ msgstr "Vaqt chizig‘i"
 msgid "To"
 msgstr "Tugash"
 
+msgid "Token usage"
+msgstr "Token sarfi"
+
 msgid "Translation not yet available"
 msgstr "Tarjima hali mavjud emas"
 
@@ -868,6 +979,9 @@ msgstr "Tekshirilmagan"
 
 msgid "Undated"
 msgstr "Sana noma’lum"
+
+msgid "User Analytics"
+msgstr "Foydalanuvchi tahlili"
 
 msgid "Uzbekistan’s creator network"
 msgstr "O‘zbekiston blogerlari aloqalari"
@@ -889,6 +1003,9 @@ msgstr "Video"
 
 msgid "View evidence"
 msgstr "Dalilni ko‘rish"
+
+msgid "Watchlist"
+msgstr "Kuzatuv ro‘yxati"
 
 msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
 msgstr "Qo‘lda ko‘rib chiqishni talab qiladigan saytlar, video tavsiflari va hujjatlar dalil tekshirilgan sanani saqlaydi."

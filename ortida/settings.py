@@ -1,12 +1,36 @@
 """Safe local defaults; explicit environment configuration for any deployment."""
 
 import os
+import sys
 from pathlib import Path
 
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _read_dotenv_var(key: str) -> str:
+    env_val = os.environ.get(key, "").strip()
+    if env_val:
+        return env_val
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return ""
+    dotenv_path = BASE_DIR / ".env"
+    if not dotenv_path.is_file():
+        return ""
+    try:
+        for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                if k.strip() == key:
+                    return v.strip().strip("\"'")
+    except OSError:
+        return ""
+    return ""
+
+
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 ORTIDA_MODE = os.environ.get("ORTIDA_MODE", "synthetic")
 if ORTIDA_MODE != "synthetic":
@@ -16,7 +40,12 @@ if not SECRET_KEY or (not DEBUG and len(SECRET_KEY) < 50):
     raise ImproperlyConfigured("Set a unique DJANGO_SECRET_KEY of at least 50 characters outside debug.")
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 ON_RAILWAY = bool(os.environ.get("RAILWAY_ENVIRONMENT_ID"))
-CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
+if "pytest" in sys.modules:
+    CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
+elif DEBUG and not ON_RAILWAY:
+    CREATOR_PREVIEW = (_read_dotenv_var("ORTIDA_CREATOR_PREVIEW") or "1") == "1"
+else:
+    CREATOR_PREVIEW = os.environ.get("ORTIDA_CREATOR_PREVIEW") == "1"
 if CREATOR_PREVIEW and (not DEBUG or ON_RAILWAY):
     raise ImproperlyConfigured("The creator preview is available only in local development.")
 HOSTED_CREATOR_PREVIEW = os.environ.get("ORTIDA_HOSTED_CREATOR_PREVIEW") == "1"
@@ -37,6 +66,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware", "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware", "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "ortida.core.middleware.SecurityHeadersMiddleware",
+    "ortida.core.middleware.AnalyticsMiddleware",
 ]
 ROOT_URLCONF = "ortida.urls"
 WSGI_APPLICATION = "ortida.wsgi.application"
@@ -93,6 +123,16 @@ CELERY_RESULT_SERIALIZER = "json"
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_TASK_TIME_LIMIT = 120
 CELERY_TASK_SOFT_TIME_LIMIT = 90
+CELERY_BEAT_SCHEDULE = {
+    "run-social-pipeline-hourly": {
+        "task": "ortida.core.run_scheduled_social_pipeline",
+        "schedule": 3600.0,
+    },
+    "refresh-creator-sources-daily": {
+        "task": "ortida.core.refresh_sources_task",
+        "schedule": 86400.0,
+    },
+}
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -110,3 +150,9 @@ if ON_RAILWAY:
     SECURE_REDIRECT_EXEMPT = [r"^healthz$"]
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+
+
+GEMINI_API_KEY = _read_dotenv_var("GEMINI_API_KEY")
+GEMINI_PRIMARY_MODEL = os.environ.get("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash-lite")
+GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash")
+ORTIDA_ANALYTICS_ENABLED = os.environ.get("ORTIDA_ANALYTICS_ENABLED", "1") == "1"

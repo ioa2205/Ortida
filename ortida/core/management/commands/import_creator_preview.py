@@ -12,14 +12,34 @@ from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, 
 from ortida.core.preview_triage import preview_source_identity
 
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
+OPTIONAL_PROFILE_FIELDS = {"category", "specialty", "risk_level"}
 TARGET_FIELDS = {"slug", "display_name", "kind"}
+OPTIONAL_TARGET_FIELDS = {"risk_level", "risk_category", "risk_summary", "metadata"}
 CONNECTION_FIELDS = {"slug", "creator_id", "target_id", "kind", "summary", "source_title", "source_url", "source_date"}
-DETAIL_FIELDS = {"reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer"}
+DETAIL_FIELDS = {
+    "reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer",
+    "is_high_risk", "risk_flag_reason", "discovered_by_model", "confidence_score",
+}
 TARGET_KINDS = {
-    "promotion": {"brand", "agency", "event", "organization"}, "campaign": {"brand", "organization"},
-    "collaboration": {"brand", "organization"},
-    "credit": {"media"}, "award": {"event"}, "contact": {"agency"},
-    "founding": {"brand", "organization", "agency"},
+    "promotion": {
+        "brand", "company", "agency", "event", "organization",
+        "it_course", "learning_center", "promo_network", "investigated",
+    },
+    "campaign": {"brand", "company", "organization", "learning_center", "promo_network", "investigated"},
+    "collaboration": {
+        "brand", "company", "organization", "public_figure", "educator",
+        "learning_center", "promo_network", "investigated",
+    },
+    "credit": {"media"},
+    "award": {"event"},
+    "contact": {"agency", "promo_network"},
+    "founding": {"brand", "company", "organization", "agency", "learning_center", "promo_network", "media"},
+    "teaches_at": {"learning_center", "organization"},
+    "instructs_course": {"it_course", "learning_center"},
+    "offers_course": {"it_course", "learning_center", "organization"},
+    "network_member": {"promo_network", "agency"},
+    "high_risk_promo": {"investigated", "company", "brand", "promo_network", "organization"},
+    "affiliated_with": {"company", "brand", "organization", "public_figure", "learning_center", "investigated"},
 }
 
 
@@ -62,13 +82,20 @@ def load_profiles(path):
     profiles = {}
     handles = set()
     for number, item in enumerate(manifest["profiles"], 1):
-        profile = CreatorPreviewProfile(**text_fields(item, FIELDS, f"Profile {number}"))
+        if not isinstance(item, dict) or not FIELDS <= item.keys() or item.keys() - FIELDS - OPTIONAL_PROFILE_FIELDS:
+            raise ValueError(f"Profile {number} requires the expected fields.")
+        core_values = text_fields({k: item[k] for k in FIELDS}, FIELDS, f"Profile {number}")
+        optional = {k: item[k] for k in OPTIONAL_PROFILE_FIELDS if k in item}
+        if any(not isinstance(v, str) for v in optional.values()):
+            raise ValueError(f"Profile {number} optional fields must be strings.")
+        values = {**core_values, **optional}
+        profile = CreatorPreviewProfile(**values)
         profile.full_clean(validate_unique=False, validate_constraints=False)
         check_source(profile.source_url, f"Profile {number}", profile.checked_on)
         account = (profile.platform, profile.handle.casefold())
         if profile.slug in profiles or account in handles:
             raise ValueError(f"Profile {number} duplicates a slug or platform handle.")
-        profiles[profile.slug] = {key: getattr(profile, key) for key in FIELDS - {"slug"}}
+        profiles[profile.slug] = {key: getattr(profile, key) for key in (FIELDS - {"slug"}) | optional.keys()}
         handles.add(account)
     return profiles
 
@@ -81,12 +108,20 @@ def load_connections(path, creator_ids):
     manifest = load_manifest(path, ("targets", "connections"))
     targets = {}
     for number, item in enumerate(manifest["targets"], 1):
-        values = text_fields(item, TARGET_FIELDS, f"Target {number}")
+        if not isinstance(item, dict) or not TARGET_FIELDS <= item.keys() or item.keys() - TARGET_FIELDS - OPTIONAL_TARGET_FIELDS:
+            raise ValueError(f"Target {number} requires the expected fields.")
+        values = text_fields({k: item[k] for k in TARGET_FIELDS}, TARGET_FIELDS, f"Target {number}")
+        optional = {k: item[k] for k in OPTIONAL_TARGET_FIELDS if k in item}
+        values.update(optional)
         target = CreatorPreviewTarget(**values)
         target.full_clean(validate_unique=False, validate_constraints=False)
         if target.slug in targets:
             raise ValueError(f"Target {number} duplicates a slug.")
-        targets[target.slug] = {"display_name": target.display_name, "kind": target.kind}
+        targets[target.slug] = {
+            "display_name": target.display_name,
+            "kind": target.kind,
+            **{k: getattr(target, k) for k in optional},
+        }
 
     connections = {}
     sources = set()
@@ -97,8 +132,15 @@ def load_connections(path, creator_ids):
         values = text_fields({key: item[key] for key in CONNECTION_FIELDS}, CONNECTION_FIELDS,
                              label, optional_date="source_date")
         details = {key: item[key] for key in DETAIL_FIELDS if key in item}
-        if any(not isinstance(value, str) for value in details.values()):
-            raise ValueError(f"{label} requires text for evidence details.")
+        for key, value in details.items():
+            if key == "is_high_risk":
+                if not isinstance(value, bool):
+                    raise ValueError(f"{label} requires a boolean for is_high_risk.")
+            elif key == "confidence_score":
+                if not isinstance(value, (int, float)):
+                    raise ValueError(f"{label} requires a numeric confidence_score.")
+            elif not isinstance(value, str):
+                raise ValueError(f"{label} requires text for evidence details.")
         values.update(details)
         connection = CreatorPreviewConnection(**values)
         connection.full_clean(exclude={"creator", "target"}, validate_unique=False, validate_constraints=False)

@@ -155,6 +155,27 @@ LABELS = {
     "translation_missing": _("Translation not yet available"), "focus": _("Explore connections"),
     "record": _("Record"), "scope": _("Scope"), "precision_note": _("Event dates and capture dates are separate."),
     "restricted": _("This record is currently unavailable"), "restricted_note": _("Current restrictions also apply to historical revisions and evidence."),
+    "admin_dashboard": _("Admin dashboard"),
+    "ai_metrics": _("AI & Model Routing"),
+    "user_analytics": _("User Analytics"),
+    "pipeline_status": _("Pipeline Status"),
+    "high_risk_watch": _("High-risk & scandal watch"),
+    "high_risk_only": _("High-risk & investigated only"),
+    "high_risk_flag": _("High-risk / investigated entity"),
+    "educator_specialty": _("Teaches / Specialty"),
+    "course_curriculum": _("Course / Program"),
+    "related_entities": _("Related courses, centers & affiliates"),
+    "model_flash_lite": _("Gemini Flash Lite"),
+    "model_flash_38": _("Gemini Flash 3.8"),
+    "token_usage": _("Token usage"),
+    "api_cost": _("API cost (USD)"),
+    "active_visitors": _("Active visitors"),
+    "page_views": _("Page views"),
+    "clicks": _("Map & evidence clicks"),
+    "search_queries": _("Search queries"),
+    "top_connections": _("Most-viewed connections"),
+    "run_pipeline": _("Run pipeline batch"),
+    "seed_network": _("Sync expanded network"),
 }
 LEAD_CHANNELS = {
     "caption": LABELS["lead_caption"], "disclosure": LABELS["lead_disclosure"],
@@ -175,19 +196,47 @@ LEAD_PRIORITY = {
 MEDIA_REVIEW_FILTERS = {"needed": _("Media review needed"), "complete": _("Media review recorded"),
                         "none": _("Text source")}
 
-PREVIEW_KINDS = {"creator": _("Creator"), "brand": LABELS["brand"], "media": _("Media"),
-                 "organization": LABELS["organization"], "event": _("Event"), "agency": _("Agency")}
+PREVIEW_KINDS = {
+    "creator": _("Creator"),
+    "brand": LABELS["brand"],
+    "company": _("Company"),
+    "public_figure": _("Public figure"),
+    "it_course": _("IT course"),
+    "learning_center": _("Learning center"),
+    "educator": _("Educator"),
+    "promo_network": _("Promo network"),
+    "investigated": _("Investigated / High-risk"),
+    "media": _("Media"),
+    "organization": LABELS["organization"],
+    "event": _("Event"),
+    "agency": _("Agency"),
+}
 PREVIEW_RELATIONS = {
     "promotion": _("Promotion"), "campaign": _("Campaign"), "collaboration": _("Collaboration listed"),
     "credit": _("Episode credit"), "award": _("Award listing"), "contact": _("Advertising contact"),
     "founding": _("Founder credit"),
+    "teaches_at": _("Teaches at"),
+    "instructs_course": _("Course instructor"),
+    "offers_course": _("Offers course"),
+    "network_member": _("Promo network member"),
+    "high_risk_promo": _("High-risk / investigated promotion"),
+    "affiliated_with": _("Corporate affiliation"),
+}
+RISK_LABELS = {
+    "none": _("No risk flag"),
+    "watch": _("Watchlist"),
+    "elevated": _("Elevated scrutiny"),
+    "high_risk": _("High-risk / financial controversy"),
+    "investigated": _("Investigated entity"),
 }
 PREVIEW_BASES = {"post": _("Creator post"), "publisher": _("Publisher listing"),
                  "document": _("Primary document"), "report": _("Reported listing")}
 PREVIEW_SOURCE_STATES = {
-    "unchecked": _("Unchecked"), "available": _("Available"), "changed": _("Changed · review needed"),
-    "unavailable": _("Unavailable"), "blocked": _("Access blocked"), "rate_limited": _("Rate limited"),
-    "redirected": _("Redirect · manual check"), "error": _("Check failed"), "manual_check": _("Manual check"),
+    "unchecked": _("Unchecked"), "available": _("Available"), "ok": _("Available"),
+    "changed": _("Changed · review needed"), "unavailable": _("Unavailable"),
+    "blocked": _("Access blocked"), "rate_limited": _("Rate limited"),
+    "redirected": _("Redirect · manual check"), "error": _("Check failed"),
+    "fetch_error": _("Check failed"), "manual_check": _("Manual check"),
 }
 PREDICATE_LABELS = {
     "promoted": _("promoted"), "commercial_engagement": _("commercial engagement with"),
@@ -206,6 +255,19 @@ def creator_preview_available(request):
     return settings.HOSTED_CREATOR_PREVIEW or local_creator_preview_available(request)
 
 
+def admin_dashboard_authorized(request):
+    if local_creator_preview_available(request):
+        return True
+    user = getattr(request, "user", None)
+    if user is None or not getattr(user, "is_authenticated", False):
+        return False
+    if getattr(user, "is_superuser", False):
+        return True
+    from .models import EditorialMembership
+
+    return EditorialMembership.objects.filter(user=user).exists()
+
+
 def context(request):
     locale = getattr(request, "locale", "uz")
     route = request.resolver_match.url_name if request.resolver_match else ""
@@ -213,6 +275,7 @@ def context(request):
             "route_name": route,
             "creator_preview_available": creator_preview_available(request),
             "local_creator_preview_available": local_creator_preview_available(request),
+            "admin_dashboard_authorized": admin_dashboard_authorized(request),
             "search_params": [(key, value) for key in request.GET if key not in {"q", "cursor", "selected"} for value in request.GET.getlist(key)]}
 
 

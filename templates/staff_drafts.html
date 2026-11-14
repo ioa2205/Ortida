@@ -27,6 +27,7 @@
       {% endfor %}
     </ul>
   {% endif %}
+  {% if admin_dashboard_authorized %}<p><a href="{% url 'admin_dashboard' locale=locale %}">{{ t.admin_dashboard }} ↗</a></p>{% endif %}
   <form method="post" action="{% url 'staff_logout' locale=locale %}">
     {% csrf_token %}
     <button class="button button-outline" type="submit">{% translate 'Sign out' %}</button>

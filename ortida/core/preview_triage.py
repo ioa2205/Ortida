@@ -88,6 +88,14 @@ def canonical_post_url(url, *, allow_account=False):
                 return f"https://t.me/s/{account[1].lower()}"
             raise ValueError("Use a Telegram post permalink.")
         return f"https://t.me/s/{post[1].lower()}/{post[2]}"
+    if host in {"tiktok.com", "www.tiktok.com"}:
+        video = re.fullmatch(r"/@([A-Za-z0-9_.]{1,32})/video/(\d+)/?", parts.path)
+        if video:
+            return f"https://www.tiktok.com/@{video[1].lower()}/video/{video[2]}"
+        account = re.fullmatch(r"/@([A-Za-z0-9_.]{1,32})/?", parts.path)
+        if allow_account and account:
+            return f"https://www.tiktok.com/@{account[1].lower()}"
+        raise ValueError("Use a TikTok post or profile URL.")
 
     pairs = parse_qsl(parts.query, keep_blank_values=True)
     sensitive = r"(token|signature|password|credential|session|^auth$|^authorization$|^key$|^x-amz-)"
@@ -188,3 +196,10 @@ def resolved_locally(cues):
     return len(targets) == 1 and any(
         cue["targets"] and cue["kind"] in {"disclosure", "campaign_credit", "promo_code", "offer"} for cue in cues
     )
+
+
+def expanded_triage_signals(text, mentions=None, cues=None):
+    """Detect expanded educator/course, multi-hop, and high-risk scandal triage cues."""
+    from .risk_watchlist import detect_complexity_signals
+
+    return detect_complexity_signals(text, mentions=mentions, local_cues=cues)

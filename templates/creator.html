@@ -5,8 +5,9 @@
 <article class="workspace-page profile-page">
   <a class="back-link" href="{% url 'creator_index' locale=locale %}?type=creator">← {{ t.index }}</a>
   <header class="page-heading profile-masthead">
-    <div><p class="map-kicker" data-kind="creator">{{ creator.get_platform_display }} · @{{ creator.handle }}</p>
-    <h1>{{ creator.display_name }}</h1></div>
+    <div><p class="map-kicker" data-kind="creator">{{ creator.get_platform_display }} · @{{ creator.handle }}{% if creator.risk_level != 'none' %} · <span class="risk-pill" data-risk="{{ creator.risk_level }}">{{ risk_label }}</span>{% endif %}</p>
+    <h1>{{ creator.display_name }}</h1>
+    {% if creator.specialty %}<p class="preview-muted">{{ t.educator_specialty }}: {{ creator.specialty }}</p>{% endif %}</div>
     <div class="preview-profile-links">
       <a href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }} <span aria-hidden="true">↗</span></a>
       <a href="{{ creator.account_url }}" target="_blank" rel="noopener noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>

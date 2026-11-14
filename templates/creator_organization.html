@@ -3,8 +3,19 @@
 {% block content %}
 <article class="workspace-page profile-page">
   <a class="back-link" href="{% url 'creator_index' locale=locale %}">← {{ t.index }}</a>
-  <header class="page-heading profile-masthead"><div><p class="map-kicker" data-kind="{{ target.kind }}">{{ kind_label }}</p><h1>{{ target.display_name }}</h1></div><a class="text-button" href="{% url 'creator_map' locale=locale %}#node=target-{{ target.slug }}">{{ t.map_open }} ↗</a></header>
+  <header class="page-heading profile-masthead"><div><p class="map-kicker" data-kind="{{ target.kind }}">{{ kind_label }}{% if target.risk_level != 'none' %} · <span class="risk-pill" data-risk="{{ target.risk_level }}">{{ risk_label }}</span>{% endif %}</p><h1>{{ target.display_name }}</h1>{% if target.risk_summary %}<p class="source-alert">{{ target.risk_summary }}</p>{% endif %}{% if target.metadata.telegram_url or target.metadata.instagram_url %}<p class="map-kicker">{% if target.metadata.telegram_url %}<a href="{{ target.metadata.telegram_url }}" target="_blank" rel="noopener noreferrer">Telegram · @{{ target.metadata.telegram_handle }} ↗</a>{% endif %}{% if target.metadata.telegram_url and target.metadata.instagram_url %} · {% endif %}{% if target.metadata.instagram_url %}<a href="{{ target.metadata.instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram · @{{ target.metadata.instagram_handle }} ↗</a>{% endif %}{% if target.metadata.timeline_scope %} · {{ target.metadata.timeline_scope }}{% endif %}</p>{% endif %}</div><a class="text-button" href="{% url 'creator_map' locale=locale %}#node=target-{{ target.slug }}">{{ t.map_open }} ↗</a></header>
   {% include 'components/preview_profile_stats.html' %}
-  <div class="workspace-columns"><aside class="section-rail"><h2 class="map-kicker">{{ t.observations }}</h2><p class="preview-muted">{{ t.scope_boundary }}</p></aside><section>{% include 'components/preview_observations.html' %}</section></div>
+  <div class="workspace-columns"><aside class="section-rail">
+    <h2 class="map-kicker">{{ t.observations }}</h2>
+    <p class="preview-muted">{{ t.scope_boundary }}</p>
+    {% if target.parent_target %}
+      <h3 class="map-kicker">{{ t.related_entities }}</h3>
+      <p><a href="{% url 'creator_organization' locale=locale slug=target.parent_target.slug %}">{{ target.parent_target.display_name }} ↗</a></p>
+    {% endif %}
+    {% if sub_targets %}
+      <h3 class="map-kicker">{{ t.course_curriculum }}</h3>
+      <ul class="preview-record-list">{% for sub in sub_targets %}<li><a href="{% url 'creator_organization' locale=locale slug=sub.slug %}">{{ sub.display_name }} ↗</a></li>{% endfor %}</ul>
+    {% endif %}
+  </aside><section>{% include 'components/preview_observations.html' %}</section></div>
 </article>
 {% endblock %}

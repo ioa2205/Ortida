@@ -13,6 +13,10 @@
       <h2><a href="{% url 'creator_content_leads' locale=locale %}">{{ t.content_leads }} ↗</a><small>{{ content_lead_count }}</small></h2>
       <p>{{ t.content_leads_intro }}</p>
     </section>{% endif %}
+    {% if admin_dashboard_authorized %}<section class="coverage-section">
+      <h2><a href="{% url 'admin_dashboard' locale=locale %}">{{ t.admin_dashboard }} ↗</a></h2>
+      <p class="preview-muted">{{ t.ai_metrics }} · {{ t.pipeline_status }} · {{ t.user_analytics }}</p>
+    </section>{% endif %}
     <section class="coverage-section"><h2>{{ t.coverage_refresh }}</h2><p>{{ t.refresh_scope }}</p><p class="preview-muted">{{ t.refresh_running_note }}</p>
       <details class="source-checks" open><summary>{{ t.refresh_sources }} · {{ monitors|length }}</summary><ul class="monitor-list">{% for monitor in monitors %}<li>
         <div class="monitor-heading"><a href="{{ monitor.url }}" target="_blank" rel="noopener noreferrer">{% if monitor.is_feed %}{{ monitor.creator.display_name }}{% else %}{{ monitor.url }}{% endif %} ↗</a><span class="source-state" data-status="{{ monitor.status }}">{{ monitor.status_label }}</span></div>

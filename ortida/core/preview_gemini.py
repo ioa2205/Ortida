@@ -4,10 +4,11 @@ import base64
 import hashlib
 import http.client
 import json
+import time
 
 from .preview_triage import SIGNALS, clean_text, make_cue, matching_targets, normalize
 
-GEMINI_MODEL = "gemini-3.1-flash-lite"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_HOST = "generativelanguage.googleapis.com"
 KINDS = [*SIGNALS, "brand_mention", "product_placement", "coauthor"]
 MODALITIES = ["text", "on_screen", "speech"]
@@ -66,25 +67,28 @@ def prepare_request(inputs, media):
     return key, body, texts
 
 
-def generate(body, api_key):
-    connection = http.client.HTTPSConnection(GEMINI_HOST, timeout=60)
+def generate_raw(body, api_key, *, model=GEMINI_MODEL, timeout=60):
+    """Execute a Gemini generateContent request and return parsed JSON content + token usage."""
+    connection = http.client.HTTPSConnection(GEMINI_HOST, timeout=timeout)
+    started = time.monotonic()
     try:
-        connection.request("POST", f"/v1beta/models/{GEMINI_MODEL}:generateContent", body=body,
+        connection.request("POST", f"/v1beta/models/{model}:generateContent", body=body,
                            headers={"Content-Type": "application/json", "x-goog-api-key": api_key})
         response = connection.getresponse()
         if response.status != 200:
             raise InferenceError(f"Gemini returned HTTP {response.status}.")
-        raw = response.read(65_537)
-        if len(raw) > 65_536:
+        raw = response.read(131_073)
+        if len(raw) > 131_072:
             raise InferenceError("Gemini response exceeded the response limit.")
-        candidate = json.loads(raw)["candidates"][0]
+        payload = json.loads(raw)
+        candidate = payload["candidates"][0]
         if candidate.get("finishReason") != "STOP":
             raise InferenceError("Gemini did not return a complete answer.")
         content = "".join(part.get("text", "") for part in candidate["content"]["parts"] if not part.get("thought"))
-        cues = json.loads(content)["cues"]
-        if not isinstance(cues, list) or len(cues) > 8:
-            raise ValueError
-        return cues
+        parsed = json.loads(content)
+        usage = payload.get("usageMetadata") or {}
+        latency_ms = max(1, int((time.monotonic() - started) * 1000))
+        return parsed, usage, latency_ms
     except (OSError, http.client.HTTPException) as exc:
         raise InferenceError("Gemini request failed.") from exc
     except InferenceError:
@@ -93,6 +97,14 @@ def generate(body, api_key):
         raise InferenceError("Gemini returned invalid structured output.") from exc
     finally:
         connection.close()
+
+
+def generate(body, api_key):
+    parsed, _, _ = generate_raw(body, api_key, model=GEMINI_MODEL)
+    cues = parsed["cues"]
+    if not isinstance(cues, list) or len(cues) > 8:
+        raise InferenceError("Gemini returned invalid structured output.")
+    return cues
 
 
 def grounded_findings(output, texts, media):

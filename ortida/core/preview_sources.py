@@ -102,15 +102,25 @@ ALLOWED_HOSTS = frozenset({
     "t.me", "abdukarimmirzayev.uz", "uznews.uz", "marketing.uz",
     "minio.tbcbank.uz",
     "www.youtube.com",
+    "youtu.be",
+    "daryo.uz",
+    "www.daryo.uz",
+    "repost.uz",
+    "www.repost.uz",
+    "kapital.uz",
+    "www.kapital.uz",
+    "umc.uz",
+    "www.umc.uz",
+    "web.englify.uz",
 })
 MAX_HTML_BYTES = 2_000_000
 MAX_PDF_BYTES = 20_000_000
 
 
-def public_fetch(url):
+def public_fetch(url, *, allowed_hosts=ALLOWED_HOSTS):
     """Pin a public DNS answer, validate TLS for the hostname, and refuse redirects."""
     parsed = urlsplit(url)
-    if (parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS
+    if (parsed.scheme != "https" or parsed.hostname not in allowed_hosts
             or parsed.port not in {None, 443} or parsed.username or parsed.password
             or "\\" in url or any(char.isspace() for char in url)):
         raise SourceCheckError("unsupported_url")
