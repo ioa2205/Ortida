@@ -15,6 +15,8 @@ urlpatterns = [
     path("api/v1/analytics/event", admin_dashboard.analytics_event_api, name="analytics_event_api"),
     path("<str:locale>/", views.locale_home),
     path("<str:locale>/admin-dashboard", admin_dashboard.admin_dashboard, name="admin_dashboard"),
+    path("<str:locale>/admin-dashboard/sign-in", admin_dashboard.admin_login, name="admin_login"),
+    path("<str:locale>/admin-dashboard/sign-out", admin_dashboard.admin_logout, name="admin_logout"),
     path("<str:locale>/explore", views.explore, name="explore"),
     path("<str:locale>/map", views.creator_map, name="creator_map"),
     path("<str:locale>/index", views.creator_index, name="creator_index"),

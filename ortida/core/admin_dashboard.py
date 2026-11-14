@@ -6,17 +6,20 @@ import datetime as dt
 import json
 from decimal import Decimal
 
+from django import forms
+from django.contrib.auth import authenticate, login, logout
 from django.db.models import Count, Max, Min, Q, Sum
 from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from . import ai_router, analytics, pipeline
-from .i18n import RISK_LABELS, local_creator_preview_available, set_locale
+from .i18n import RISK_LABELS, creator_preview_available, local_creator_preview_available, set_locale
 from .models import (
     AIUsageLog,
     AnalyticsEvent,
@@ -415,6 +418,61 @@ def collect_admin_metrics(range_key: str = "7d") -> dict:
             "top_educators_courses": top_educators_courses,
         },
     }
+
+
+class AdminLoginForm(forms.Form):
+    """Operator sign-in form for accessing the Admin Dashboard on hosted deployments."""
+
+    username = forms.CharField(
+        max_length=150,
+        label=gettext_lazy("Username"),
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autofocus": True}),
+    )
+    password = forms.CharField(
+        label=gettext_lazy("Password"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def admin_login(request, locale):
+    """Authenticate an active superuser or EditorialMembership operator for the admin dashboard."""
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    if admin_dashboard_authorized(request):
+        return redirect("admin_dashboard", locale=locale)
+
+    form = AdminLoginForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        username = form.cleaned_data["username"].strip()
+        password = form.cleaned_data["password"]
+        user = authenticate(request, username=username, password=password)
+        if (
+            user is not None
+            and user.is_active
+            and (user.is_superuser or EditorialMembership.objects.filter(user=user).exists())
+        ):
+            login(request, user)
+            request.session.cycle_key()
+            request.session.set_expiry(dt.timedelta(hours=8))
+            return redirect("admin_dashboard", locale=locale)
+        form.add_error(None, gettext_lazy("Check your username and password."))
+
+    return render(request, "admin_login.html", {"form": form, "creator_page": True})
+
+
+@never_cache
+@require_POST
+def admin_logout(request, locale):
+    """End an operator's authenticated session and return to the creator network map."""
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    logout(request)
+    return redirect("creator_map", locale=locale)
 
 
 @never_cache

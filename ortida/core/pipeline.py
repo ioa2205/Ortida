@@ -741,7 +741,8 @@ def _cleanup_and_merge_seed_data() -> None:
 
     noisy_ids = [
         t.pk for t in CreatorPreviewTarget.objects.all()
-        if t.slug in _NOISY_TARGET_SLUGS or ai_router._is_noisy_mention_handle(t.slug)
+        if t.slug in _NOISY_TARGET_SLUGS
+        or (ai_router._is_noisy_mention_handle(t.slug) and t.slug != "subyektiv")
     ]
     if noisy_ids:
         CreatorPreviewTarget.objects.filter(pk__in=noisy_ids).delete()

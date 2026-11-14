@@ -3,15 +3,20 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import Client
 
 from ortida.core import admin_dashboard, pipeline
 from ortida.core.models import (
     AIUsageLog,
     AnalyticsEvent,
+    CreatorPreviewConnection,
+    CreatorPreviewProfile,
+    CreatorPreviewTarget,
     EditorialMembership,
     PipelineRunLog,
     SocialPostIngest,
+    TargetConnection,
 )
 
 
@@ -212,3 +217,87 @@ def test_admin_dashboard_metrics_ai_costs_and_interactive_actions(settings):
     )
     assert post_resp.status_code == 200
     assert "Synced expanded network" in post_resp.content.decode("utf-8")
+
+
+@pytest.mark.django_db
+def test_hosted_admin_login_logout_and_role_enforcement(settings):
+    settings.CREATOR_PREVIEW = False
+    settings.HOSTED_CREATOR_PREVIEW = False
+    anon = Client(REMOTE_ADDR="192.0.2.1")
+    assert anon.get("/en/admin-dashboard/sign-in").status_code == 404
+
+    settings.HOSTED_CREATOR_PREVIEW = True
+    assert anon.get("/en/staff/sign-in").status_code == 404
+    login_page = anon.get("/en/admin-dashboard/sign-in")
+    assert login_page.status_code == 200
+    assert "Operator sign-in" in login_page.content.decode("utf-8")
+
+    User = get_user_model()
+    regular = User.objects.create_user(username="reader_only", password="strong-password-123")
+    super_admin = User.objects.create_superuser(username="ops_admin", password="strong-password-123")
+
+    # Regular authenticated-eligible user without superuser or EditorialMembership is rejected
+    rejected = anon.post(
+        "/en/admin-dashboard/sign-in",
+        {"username": regular.username, "password": "strong-password-123"},
+    )
+    assert rejected.status_code == 200
+    assert anon.get("/en/admin-dashboard").status_code == 404
+
+    # Superuser can authenticate and open dashboard + metrics API, then sign out
+    ok = anon.post(
+        "/en/admin-dashboard/sign-in",
+        {"username": super_admin.username, "password": "strong-password-123"},
+    )
+    assert ok.status_code == 302
+    assert ok["Location"] == "/en/admin-dashboard"
+    dash = anon.get("/en/admin-dashboard")
+    assert dash.status_code == 200
+    assert "Sign out" in dash.content.decode("utf-8")
+    assert anon.get("/api/v1/admin/metrics").status_code == 200
+
+    out = anon.post("/en/admin-dashboard/sign-out")
+    assert out.status_code == 302
+    assert out["Location"] == "/en/map"
+    assert anon.get("/en/admin-dashboard").status_code == 404
+
+
+@pytest.mark.django_db
+def test_sync_deployed_preview_snapshot_reconciles_stale_rows_and_admin_env(settings, monkeypatch):
+    settings.HOSTED_CREATOR_PREVIEW = True
+    settings.CREATOR_PREVIEW = False
+    monkeypatch.setenv("ORTIDA_ADMIN_USERNAME", "deploy_operator")
+    monkeypatch.setenv("ORTIDA_ADMIN_PASSWORD", "very-strong-deploy-pass-2026")
+
+    # Inject stale legacy profile & target to ensure sync reconciles DB cleanly
+    CreatorPreviewProfile.objects.create(
+        slug="stale-old-profile",
+        display_name="Stale Profile",
+        platform="instagram",
+        handle="iman.uz",
+        source_title="Broken stale source",
+        source_url="https://www.instagram.com/iman.uz/",
+        checked_on="2025-01-01",
+    )
+    CreatorPreviewTarget.objects.create(slug="stale-target", display_name="Stale Target", kind="company")
+
+    call_command("sync_deployed_preview")
+
+    assert not CreatorPreviewProfile.objects.filter(slug="stale-old-profile").exists()
+    assert not CreatorPreviewTarget.objects.filter(slug="stale-target").exists()
+    assert CreatorPreviewProfile.objects.count() == 41
+    assert CreatorPreviewTarget.objects.count() == 176
+    assert CreatorPreviewConnection.objects.count() == 229
+    assert TargetConnection.objects.count() == 45
+    iman = CreatorPreviewTarget.objects.get(slug="iman-invest")
+    assert iman.metadata["instagram_handle"] == "imaninvest"
+
+    # Running a second time is idempotent
+    call_command("sync_deployed_preview")
+    assert CreatorPreviewProfile.objects.count() == 41
+    assert CreatorPreviewConnection.objects.count() == 229
+
+    User = get_user_model()
+    admin_user = User.objects.get(username="deploy_operator")
+    assert admin_user.is_superuser is True
+    assert admin_user.check_password("very-strong-deploy-pass-2026")
