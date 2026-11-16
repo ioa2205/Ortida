@@ -184,7 +184,8 @@ def test_admin_dashboard_metrics_ai_costs_and_interactive_actions(settings):
     assert metrics["ai"]["total_tokens"] == 3050
     assert metrics["ai"]["total_cost_usd"] == Decimal("0.001230")
     assert metrics["ai"]["savings_usd"] > Decimal("0")
-    assert any(item["slug"] == "exp-timur-imarat" for item in metrics["analytics"]["top_high_risk_connections"])
+    assert metrics["analytics"]["top_high_risk_connections"] == []
+    assert any(item["slug"] == "exp-timur-imarat" for item in metrics["analytics"]["top_connections"])
     assert any(item["slug"] == "pdp-academy" for item in metrics["analytics"]["top_educators_courses"])
     assert metrics["analytics"]["evidence_ctr_pct"] == 100
     assert len(metrics["pipeline"]["profile_coverage"]) >= 40
@@ -207,7 +208,7 @@ def test_admin_dashboard_metrics_ai_costs_and_interactive_actions(settings):
     assert api_resp.status_code == 200
     payload = json.loads(api_resp.content)
     assert payload["ai"]["total_calls"] == 2
-    assert payload["risk"]["flagged_connections_total"] >= 3
+    assert payload["risk"]["flagged_connections_total"] == 0
     assert any(item["slug"] == "exp-timur-imarat" for item in payload["analytics"]["top_connections"])
 
     # Trigger POST pipeline run via Admin UI

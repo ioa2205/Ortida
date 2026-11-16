@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 
+from ortida.core import pipeline
 from ortida.core.management.commands.sync_deployed_preview import (
     export_preview_snapshot,
     sync_preview_snapshot,
@@ -149,4 +150,17 @@ def test_snapshot_v2_round_trip(tmp_path):
 
     sync_preview_snapshot(export_path)
     _assert_snapshot_clean_counts()
+
+
+@pytest.mark.django_db
+def test_seed_creates_no_public_or_fabricated_rows():
+    pipeline.seed_expanded_network()
+
+    assert not CreatorPreviewConnection.objects.filter(provenance="seed", status__in=PUBLIC_STATUSES).exists()
+    assert not TargetConnection.objects.filter(provenance="seed", status__in=PUBLIC_STATUSES).exists()
+    assert not CreatorPreviewSourceReview.objects.filter(items_checked=64).exists()
+    assert not CreatorPreviewMonitor.objects.filter(status="available").exists()
+    assert not SocialPostIngest.objects.exists()
+    assert not CreatorPreviewProfile.objects.exclude(risk_level="none").exists()
+
 

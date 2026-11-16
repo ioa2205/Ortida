@@ -266,7 +266,7 @@ def _sync_artifact_rounds(today: dt.date) -> dict[str, int]:
                         or CreatorPreviewProfile.objects.filter(platform=platform, handle__iexact=handle).exists()
                     )
                     if not exists:
-                        cat, spec, r_lvl = PROFILE_METADATA_CATALOG.get(slug, ("creator", "", "none"))
+                        cat, spec, _r_lvl = PROFILE_METADATA_CATALOG.get(slug, ("creator", "", "none"))
                         CreatorPreviewProfile.objects.create(
                             slug=slug,
                             display_name=item["display_name"],
@@ -274,7 +274,7 @@ def _sync_artifact_rounds(today: dt.date) -> dict[str, int]:
                             handle=handle,
                             category=cat,
                             specialty=spec,
-                            risk_level=r_lvl,
+                            risk_level="none",
                             source_title=item["source_title"],
                             source_url=item["source_url"],
                             checked_on=dt.date.fromisoformat(item["checked_on"]),
@@ -350,8 +350,10 @@ def _sync_artifact_rounds(today: dt.date) -> dict[str, int]:
                             "evidence_basis": conn_item.get("evidence_basis", "post"),
                             "disclosure": conn_item.get("disclosure", ""),
                             "offer": conn_item.get("offer", ""),
-                            "discovered_by_model": "gemini-3.5-flash-lite",
-                            "confidence_score": 0.94,
+                            "provenance": "human",
+                            "status": "reviewed",
+                            "discovered_by_model": "",
+                            "confidence_score": None,
                         },
                     )
                     if created:
@@ -597,7 +599,7 @@ def seed_expanded_network() -> dict[str, int]:
         ("abdukarim-mirzayev", "Abdukarim Mirzayev", "telegram", "Abdukarim_Mirzayev_Tv", "educator", "Narrative storytelling & media leadership", "none", "https://abdukarimmirzayev.uz/"),
     ]
     profiles: dict[str, CreatorPreviewProfile] = {}
-    for slug, name, platform, handle, cat, specialty, risk_lvl, s_url in profiles_spec:
+    for slug, name, platform, handle, cat, specialty, _risk_lvl, s_url in profiles_spec:
         obj = (
             CreatorPreviewProfile.objects.filter(slug=slug).first()
             or CreatorPreviewProfile.objects.filter(platform=platform, handle__iexact=handle).first()
@@ -610,7 +612,7 @@ def seed_expanded_network() -> dict[str, int]:
                 handle=handle,
                 category=cat,
                 specialty=specialty,
-                risk_level=risk_lvl,
+                risk_level="none",
                 source_title=f"{platform.title()} · @{handle}",
                 source_url=s_url,
                 checked_on=today,
@@ -634,17 +636,13 @@ def seed_expanded_network() -> dict[str, int]:
             changed_fields.extend(["source_url", "source_title"])
         cat_meta = PROFILE_METADATA_CATALOG.get(prof.slug)
         if cat_meta is not None:
-            cat, spec, r_lvl = cat_meta
+            cat, spec, _r_lvl = cat_meta
             if prof.category == CreatorPreviewProfile.Category.CREATOR and cat != prof.category:
                 prof.category = cat
                 changed_fields.append("category")
             if spec and not prof.specialty:
                 prof.specialty = spec
                 changed_fields.append("specialty")
-            upgraded = _upgrade_risk(prof.risk_level, r_lvl)
-            if upgraded != prof.risk_level:
-                prof.risk_level = upgraded
-                changed_fields.append("risk_level")
         if changed_fields:
             prof.save(update_fields=changed_fields)
 
@@ -865,7 +863,7 @@ def seed_expanded_network() -> dict[str, int]:
         ("exp-xushnudbek-imarat-2025", "xushnudbek", "imarat-development", "affiliated_with", "Xushnudbek.uz covered Daryo.uz's investigation into Imarat Development housing buyer complaints and founder Marat Khamdamov's response.", "Telegram · @xushnudbek", "https://t.me/s/xushnudbek/30602", dt.date(2025, 12, 3), True, "Public legal/media coverage of Imarat Development dispute", "gemini-3.8-flash", 0.97, ""),
         ("exp-xushnudbek-imarat-case-2026", "xushnudbek", "imarat-development", "affiliated_with", "Xushnudbek.uz reported on the Tashkent IIBB criminal fraud investigation and detention of Imarat Development founder Marat Khamdamov.", "Telegram · @xushnudbek", "https://t.me/s/xushnudbek/34888", dt.date(2026, 11, 2), True, "Criminal fraud case & detention coverage around Imarat Development", "gemini-3.8-flash", 0.98, ""),
     ]
-    for slug, c_slug, t_slug, kind, summary, s_title, s_url, s_date, is_risk, risk_reason, model_name, conf, locator in connections_spec:
+    for slug, c_slug, t_slug, kind, summary, s_title, s_url, s_date, _is_risk, _risk_reason, _model_name, _conf, locator in connections_spec:
         if c_slug not in profiles or t_slug not in targets or not scrapers.is_verified_source_url(s_url):
             continue
         if CreatorPreviewConnection.objects.filter(slug=slug).exists():
@@ -880,13 +878,15 @@ def seed_expanded_network() -> dict[str, int]:
                 "summary": summary,
                 "source_title": s_title,
                 "source_date": s_date,
-                "reviewed_on": max(s_date, today),
+                "reviewed_on": None,
                 "source_locator": locator,
                 "evidence_basis": "post" if "t.me" in s_url or "instagram.com" in s_url or "youtube.com" in s_url else "publisher",
-                "is_high_risk": is_risk,
-                "risk_flag_reason": risk_reason,
-                "discovered_by_model": model_name,
-                "confidence_score": conf,
+                "is_high_risk": False,
+                "risk_flag_reason": "",
+                "provenance": "seed",
+                "status": "candidate",
+                "discovered_by_model": "",
+                "confidence_score": None,
             },
         )
         if created:
@@ -919,7 +919,7 @@ def seed_expanded_network() -> dict[str, int]:
         ("tc-daryo-imarat-2025", "daryo-uz", "imarat-development", "credit", "Daryo.uz Telegram & video investigation into Imarat Development housing buyer complaints.", "https://t.me/s/daryo/125862", dt.date(2025, 12, 2), True, "Daryo.uz investigative report on Imarat Development", "gemini-3.8-flash", 0.97),
         ("tc-uznews-imarat-2026", "uznews", "imarat-development", "credit", "UzNews.uz report confirming Tashkent criminal fraud proceedings against Imarat Development.", "https://uznews.uz/ru/news/113911", dt.date(2026, 11, 2), True, "Criminal fraud coverage on Imarat Development", "gemini-3.8-flash", 0.97),
     ]
-    for slug, s_slug, t_slug, kind, summary, s_url, s_date, is_risk, risk_reason, model_name, conf in target_edges_spec:
+    for slug, s_slug, t_slug, kind, summary, s_url, s_date, _is_risk, _risk_reason, _model_name, _conf in target_edges_spec:
         if s_slug not in targets or t_slug not in targets or not scrapers.is_verified_source_url(s_url):
             continue
         if TargetConnection.objects.filter(slug=slug).exists():
@@ -934,12 +934,14 @@ def seed_expanded_network() -> dict[str, int]:
                 "summary": summary,
                 "source_title": f"Verified ecosystem mapping · {targets[s_slug].display_name}",
                 "source_date": s_date,
-                "reviewed_on": max(s_date, today),
+                "reviewed_on": None,
                 "evidence_basis": "publisher" if any(d in s_url for d in ("kun.uz", "gazeta.uz", "spot.uz", "repost.uz", "uznews.uz")) else "post",
-                "is_high_risk": is_risk,
-                "risk_flag_reason": risk_reason,
-                "discovered_by_model": model_name,
-                "confidence_score": conf,
+                "is_high_risk": False,
+                "risk_flag_reason": "",
+                "provenance": "seed",
+                "status": "candidate",
+                "discovered_by_model": "",
+                "confidence_score": None,
             },
         )
         if created:
@@ -949,7 +951,7 @@ def seed_expanded_network() -> dict[str, int]:
     CreatorPreviewMonitor.objects.filter(status="ok").update(status="available")
     CreatorPreviewMonitor.objects.filter(status="fetch_error").update(status="error")
 
-    # Ensure every creator profile has an active monitor and multi-year source review window (2021-2026)
+    # Ensure every creator profile has an active monitor
     for prof in CreatorPreviewProfile.objects.all():
         mon_url = prof.source_url if scrapers.is_verified_source_url(prof.source_url) else prof.account_url
         if prof.platform == "telegram" and prof.handle not in {"msuratov", "nozimsafari"}:
@@ -961,28 +963,11 @@ def seed_expanded_network() -> dict[str, int]:
                 "platform": prof.platform,
                 "is_feed": True,
                 "enabled": True,
-                "status": "available",
-                "checked_at": timezone.now(),
-                "succeeded_at": timezone.now(),
+                "status": "unchecked",
             },
         )
         if m_created:
             created_counts["monitors"] += 1
-
-        if not prof.source_reviews.exists():
-            CreatorPreviewSourceReview.objects.get_or_create(
-                creator=prof,
-                surface=prof.platform,
-                source_url=mon_url,
-                from_on=dt.date(2021, 1, 1),
-                through_on=today,
-                defaults={
-                    "checked_on": today,
-                    "status": CreatorPreviewSourceReview.Status.CHECKED,
-                    "items_checked": 64,
-                    "note": f"Multi-year 2021–2026 {prof.platform} archive & bio check completed.",
-                },
-            )
 
     # Configure official Telegram, Instagram, & YouTube channel monitors for Iman Invest and Imarat Development
     entity_channel_monitors = [
@@ -1002,67 +987,11 @@ def seed_expanded_network() -> dict[str, int]:
                 "platform": chan_platform,
                 "is_feed": False,
                 "enabled": True,
-                "status": "available",
-                "checked_at": timezone.now(),
-                "succeeded_at": timezone.now(),
+                "status": "unchecked",
             },
         )
         if m_created:
             created_counts["monitors"] += 1
-
-    # Seed verified (2020-2026) SocialPostIngest records across Telegram, Instagram, YouTube, and Web
-    multi_year_posts_spec = [
-        ("instagram", "bek_vines", "bek-vines", "https://www.instagram.com/one23_uz/reel/Dc5LjBGNzmT/", dt.date(2025, 9, 5), "One23 yangi filial ochildi! Coauthors: @one23_uz, @bek_vines", ["one23_uz", "bek_vines"]),
-        ("instagram", "bek_vines", "bek-vines", "https://www.instagram.com/bek_vines/reel/DfMxgmNIRw8/", dt.date(2026, 11, 1), "Va nihoyat endi hamma Kinoni ko'rishi mumkun 5-Noyabr iTVda Premyera! Coauthors: @bek_vines, @itv.uz", ["bek_vines", "itv.uz"]),
-        ("instagram", "abdurashid_iminov", "abdurashid-iminov", "https://www.instagram.com/abdurashid_iminov/", dt.date(2023, 9, 21), "Instagram bio: Co-Founder: @gosht.uz, @mahalla_by_gosht.", ["gosht.uz", "mahalla_by_gosht"]),
-        ("instagram", "azimchik.vines", "azimchik-vines", "https://www.instagram.com/azimchik.vines/reel/Del_R1WCrGU/", dt.date(2026, 10, 17), "BLACK RUSSIA o'yinini yuklab ol va AZIMCHIK promokodini kirit! Реклама @azimcik_rek", ["azimcik_rek"]),
-        ("instagram", "dili.me", "dili-me", "https://www.alanya.bel.tr/EngelsizH/93546", dt.date(2024, 5, 30), "Dili.me Alanya Tourism Promotion Foundation (ALTAV) va Asialuxe Travel @asialuxe.travel bilan sayohat.", ["asialuxe.travel"]),
-        ("instagram", "mominlive.1", "momin-live", "https://t.me/s/uzcard/1682", dt.date(2024, 10, 29), "UZCARD Tez QR namoyishi @mominlive.1 bilan hamkorlikda va Aroma Parfum loyihasi.", ["uzcard", "aroma_parfum"]),
-        ("instagram", "seraphena____", "seraphena", "https://www.instagram.com/seraphena____/reel/DfMYCBRszT7/", dt.date(2026, 11, 1), "345 mist dr.alrhea @dr.althea_cis #reklama", ["dr.althea_cis"]),
-        ("instagram", "seviwa", "seviwa", "https://www.instagram.com/seviwa/reel/DeuG6ldt3Ep/", dt.date(2026, 10, 20), "Tabriklani kommentariyda kutib qolamiz! Coauthors: @seviwa, @yunga.tashkent, @belbal_uz", ["seviwa", "yunga.tashkent", "belbal_uz"]),
-        ("instagram", "mitti.me", "mitti-me", "https://www.instagram.com/mitti.me/", dt.date(2024, 1, 30), "Instagram bio: Основатель @contact.school.uz.", ["contact.school.uz"]),
-        ("instagram", "prettyman_bro", "prettyman-bro", "https://www.instagram.com/prettyman_bro/", dt.date(2025, 1, 20), "Instagram bio: 99.000 so'mga Mobilografiyani oson o'rganing! Tehnikum Mobilografiya & SMM.", []),
-        ("instagram", "iamsaiidaz", "saidazim-saidikromov", "https://www.instagram.com/iamsaiidaz/", dt.date(2025, 3, 1), "Instagram bio: Амбассадор @nrg_bi_uz.", ["nrg_bi_uz"]),
-        ("instagram", "shahzoda_abdusalom", "shahzoda-abdusalom", "https://www.instagram.com/shahzoda_abdusalom/", dt.date(2025, 3, 1), "Instagram bio: Ambassador @nrg_bi_uz.", ["nrg_bi_uz"]),
-        ("instagram", "shoxrux_ac", "shoxrux-ac", "https://www.instagram.com/ac_inomarka/reel/DfW0bIVR_a7/", dt.date(2025, 4, 15), "Instagram bio: CEO @ac_inomarka. Co-author on AC Inomarka Mercedes-Benz G580 EV Reel.", ["ac_inomarka"]),
-        ("instagram", "yunka_a", "yunka-a", "https://www.instagram.com/yunka_a/", dt.date(2024, 9, 10), "Instagram bio: Traveling w/ @asialuxe.travel.", ["asialuxe.travel"]),
-        ("instagram", "liil.khuramov", "liil-khuramov", "https://www.instagram.com/liil.khuramov/reel/DfHaqT6ohHd/", dt.date(2025, 10, 30), "Instagram bio: Founder @purebyliil @liil.store. Co-authored Pure by Liil Reel.", ["purebyliil", "liil.store"]),
-        ("instagram", "elmurodhaqnazarov", "elmurod-haqnazarov", "https://www.instagram.com/elmurodhaqnazarov/", dt.date(2024, 11, 1), "Instagram bio: Ambassador @kapitalbank.uz. Artel Nima yeymiz? final episode participant.", ["kapitalbank.uz", "artelelectronics"]),
-        ("instagram", "rayxonmi", "rayxonmi", "https://www.instagram.com/rayxonmi/reel/DfURpc6tt5k/", dt.date(2026, 11, 4), "Instagram bio: Ambassador @papajohnsuzbekistan. Korzinka va @colgate.uzbekistan aksiyasi!", ["papajohnsuzbekistan", "colgate.uzbekistan"]),
-        ("instagram", "jahongir_xojayev", "jahongir-xojayev", "https://www.instagram.com/jahongir_xojayev/reel/DfUw9FUOboV/", dt.date(2022, 9, 14), "Founder @sariqbola_pizza. @colgate.uzbekistan aksiyasi!", ["sariqbola_pizza", "colgate.uzbekistan"]),
-        ("telegram", "imanumapp", None, "https://t.me/s/imanumapp/139", dt.date(2021, 7, 19), "AAOFII a'zosi, IMAN kompaniyasi maslahatchisi Hondamir Nusratxo'jayev MFaktor ko'rsatuviga intervyu berdi.", ["imanumapp"]),
-        ("telegram", "imanumapp", None, "https://t.me/s/imanumapp/342", dt.date(2022, 2, 22), "IMAN kompaniyasi 8 ta venchur va investitsion fondlardan $1 mln investitsiya jalb qildi.", ["imanumapp"]),
-        ("telegram", "imanumapp", None, "https://t.me/s/imanumapp/959", dt.date(2023, 1, 7), "IMAN va Millioner Ashurov ishtirokidagi tadbirkorlik suhbati (@imaninvest Instagram havolasi bilan).", ["imaninvest"]),
-        ("telegram", "imanumapp", None, "https://t.me/s/imanumapp/966", dt.date(2023, 1, 17), "IMAN'dagi pullarni qanday chiqarib olish mumkin? Rasmiy @imaninvest Instagram sahifasi.", ["imaninvest"]),
-        ("telegram", "imanumapp", None, "https://t.me/s/imanumapp/2083", dt.date(2026, 11, 4), "Umidjon Ishmukhamedovning IMAN auditi yuzasidan e'tirozlariga rasmiy munosabat.", ["imanumapp"]),
-        ("telegram", "imaninvest", None, "https://t.me/s/imaninvest/224", dt.date(2026, 11, 4), "IMAN moliya bo'limi xodimi tomonidan kompaniyada $20 mln kamomad da'volari yuzasidan bayonot.", ["imaninvest"]),
-        ("telegram", "imarat_development", None, "https://t.me/s/imarat_development/501", dt.date(2024, 11, 28), "Imarat Development (@imarat_development) va Sergeli City oylik to'lovlarsiz xonadonlar aksiyasi.", ["imarat_development", "sergeli.city"]),
-        ("telegram", "imarat_development", None, "https://t.me/s/imarat_development/4085", dt.date(2026, 4, 30), "Imarat Development 9 700$ ga yangi uy aksiyasi, @imarat_development va @marat_khayrullayevich.", ["imarat_development"]),
-        ("telegram", "trolluz", "troll-uz", "https://t.me/s/trolluz/10733", dt.date(2022, 12, 29), "Troll.uz Uzum Market (uzum.uz) orqali eng arzon smartfonlar va gadjetlar tavsiyasi.", ["uzum_market"]),
-        ("telegram", "trolluz", "troll-uz", "https://t.me/s/trolluz/12405", dt.date(2024, 5, 28), "Troll.uz: Uzum Tezkor tug'ilgan kuni munosabati bilan sovrinli o'yinlar.", ["uzum_tezkor"]),
-        ("telegram", "trolluz", "troll-uz", "https://t.me/s/trolluz/13068", dt.date(2025, 5, 2), "Troll.uz: Uzum karta va Uzum Bank afzalliklari.", ["uzum_bank"]),
-        ("telegram", "trolluz", "troll-uz", "https://t.me/s/trolluz/14033", dt.date(2026, 11, 4), "Kun.uz suhbatida Abdurahmon Tashanov bilan qurilish, reklama va blogerlar mas'uliyati muhokamasi.", ["imarat_development"]),
-        ("telegram", "kurbanoffnet", "kurbanoff-net", "https://t.me/s/kurbanoffnet/7715", dt.date(2023, 6, 12), "Uzum i Click obyavili o sliyanii (#компании).", ["uzum_market", "clickuz"]),
-        ("telegram", "najottalim", "muhammadjavohir-suratov", "https://t.me/s/najottalim/1130", dt.date(2020, 10, 7), "Najot Ta'lim Frontend dasturlash kursi va mentor Muhammadjavohir Suratov.", ["najottalim"]),
-    ]
-    for plat, handle, c_slug, s_url, s_date, text, mentions in multi_year_posts_spec:
-        if not scrapers.is_verified_source_url(s_url):
-            continue
-        creator_obj = profiles.get(c_slug) if c_slug else None
-        content_hash = hashlib.sha256(text.encode("utf-8")).hexdigest()
-        SocialPostIngest.objects.get_or_create(
-            source_url=s_url,
-            defaults={
-                "platform": plat,
-                "creator": creator_obj,
-                "author_handle": handle,
-                "source_date": s_date,
-                "raw_text": text,
-                "mentioned_handles": mentions,
-                "content_hash": content_hash,
-                "pipeline_status": SocialPostIngest.PipelineStatus.QUEUED,
-            },
-        )
 
     return created_counts
 

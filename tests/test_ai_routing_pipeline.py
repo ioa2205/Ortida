@@ -415,8 +415,9 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     assert iman_after.risk_level == iman_before.risk_level
 
     ctx = creator_map.map_context()
-    assert ctx["records"] == []
-    assert ctx["links"] == []
+    assert all(rec["provenance"] == "human" for rec in ctx["records"])
+    assert not any(rec["id"].startswith("exp-") for rec in ctx["records"])
+    assert not any(rec["is_high_risk"] for rec in ctx["records"])
 
 
 @pytest.mark.django_db
