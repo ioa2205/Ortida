@@ -5,8 +5,9 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import Client
+from django.utils import timezone
 
-from ortida.core import admin_dashboard, pipeline
+from ortida.core import admin_dashboard, creator_map, pipeline, review
 from ortida.core.models import (
     AIUsageLog,
     AnalyticsEvent,
@@ -303,3 +304,184 @@ def test_sync_deployed_preview_snapshot_reconciles_stale_rows_and_admin_env(sett
     admin_user = User.objects.get(username="deploy_operator")
     assert admin_user.is_superuser is True
     assert admin_user.check_password("very-strong-deploy-pass-2026")
+
+
+def _create_review_candidate(suffix: str = "1"):
+    profile = CreatorPreviewProfile.objects.create(
+        slug=f"review-creator-{suffix}",
+        display_name=f"Review Creator {suffix}",
+        platform="telegram",
+        handle=f"reviewcreator{suffix}",
+        source_title="Telegram channel",
+        source_url=f"https://t.me/s/reviewcreator{suffix}",
+        checked_on="2026-11-16",
+    )
+    source_target = CreatorPreviewTarget.objects.create(
+        slug=f"review-source-{suffix}",
+        display_name=f"Review Source {suffix}",
+        kind="company",
+    )
+    target = CreatorPreviewTarget.objects.create(
+        slug=f"review-target-{suffix}",
+        display_name=f"Review Target {suffix}",
+        kind="company",
+    )
+    creator_conn = CreatorPreviewConnection.objects.create(
+        slug=f"review-conn-{suffix}",
+        creator=profile,
+        target=target,
+        kind="promotion",
+        summary="Review candidate quote",
+        evidence_quote="Biz Review Target kompaniyasi bilan ishlaymiz",
+        source_title="Telegram post",
+        source_url=f"https://t.me/s/reviewcreator{suffix}/10",
+        status="candidate",
+        provenance="model",
+    )
+    target_conn = TargetConnection.objects.create(
+        slug=f"review-tconn-{suffix}",
+        source_target=source_target,
+        target=target,
+        kind="affiliated_with",
+        summary="Target candidate quote",
+        evidence_quote="Review Source va Review Target hamkorlari",
+        source_title="Telegram post",
+        source_url=f"https://t.me/s/reviewcreator{suffix}/11",
+        status="candidate",
+        provenance="model",
+    )
+    return creator_conn, target_conn
+
+
+@pytest.mark.django_db
+def test_review_accept_makes_record_public(settings):
+    settings.CREATOR_PREVIEW = False
+    settings.HOSTED_CREATOR_PREVIEW = True
+    creator_conn, _ = _create_review_candidate("accept")
+
+    User = get_user_model()
+    editor = User.objects.create_user(username="review_editor", password="strong-password-123")
+    EditorialMembership.objects.create(user=editor, can_prepare=True, can_review=True)
+
+    client = Client(REMOTE_ADDR="192.0.2.1")
+    client.force_login(editor)
+
+    assert all(r["id"] != creator_conn.slug for r in creator_map.preview_records())
+    dash = client.get("/en/admin-dashboard")
+    assert dash.status_code == 200
+    html = dash.content.decode("utf-8")
+    assert "Review queue" in html
+    assert creator_conn.evidence_quote in html
+    assert 'target="_blank"' in html
+
+    metrics = admin_dashboard.collect_admin_metrics("7d")
+    assert any(item["slug"] == creator_conn.slug for item in metrics["review_queue"])
+
+    resp = client.post(
+        "/en/admin-dashboard",
+        {
+            "action": "review",
+            "table": "creator",
+            "slug": creator_conn.slug,
+            "decision": "accept",
+        },
+        follow=True,
+    )
+    assert resp.status_code == 200
+
+    creator_conn.refresh_from_db()
+    assert creator_conn.status == "reviewed"
+    assert creator_conn.reviewed_by == "review_editor"
+    assert creator_conn.reviewed_on == timezone.localdate()
+    assert any(r["id"] == creator_conn.slug for r in creator_map.preview_records())
+
+    with pytest.raises(ValueError):
+        review.decide("bad_table", creator_conn.slug, "accept", editor)
+    with pytest.raises(ValueError):
+        review.decide("creator", creator_conn.slug, "bad_decision", editor)
+
+
+@pytest.mark.django_db
+def test_review_reject_hides_record(settings):
+    settings.CREATOR_PREVIEW = False
+    settings.HOSTED_CREATOR_PREVIEW = True
+    creator_conn, target_conn = _create_review_candidate("reject")
+
+    User = get_user_model()
+    editor = User.objects.create_user(username="reject_editor", password="strong-password-123")
+    EditorialMembership.objects.create(user=editor, can_prepare=True, can_review=True)
+
+    client = Client(REMOTE_ADDR="192.0.2.1")
+    client.force_login(editor)
+
+    resp1 = client.post(
+        "/en/admin-dashboard",
+        {
+            "action": "review",
+            "table": "creator",
+            "slug": creator_conn.slug,
+            "decision": "reject",
+        },
+    )
+    assert resp1.status_code == 302
+    resp2 = client.post(
+        "/en/admin-dashboard",
+        {
+            "action": "review",
+            "table": "target",
+            "slug": target_conn.slug,
+            "decision": "reject",
+        },
+    )
+    assert resp2.status_code == 302
+
+    creator_conn.refresh_from_db()
+    target_conn.refresh_from_db()
+    assert creator_conn.status == "rejected"
+    assert creator_conn.reviewed_by == "reject_editor"
+    assert creator_conn.reviewed_on is None
+    assert target_conn.status == "rejected"
+    assert target_conn.reviewed_by == "reject_editor"
+    assert target_conn.reviewed_on is None
+
+    public_ids = {r["id"] for r in creator_map.preview_records()}
+    assert creator_conn.slug not in public_ids
+    assert target_conn.slug not in public_ids
+
+
+@pytest.mark.django_db
+def test_review_requires_staff(settings):
+    settings.CREATOR_PREVIEW = False
+    settings.HOSTED_CREATOR_PREVIEW = True
+    creator_conn, _ = _create_review_candidate("anon")
+
+    anon = Client(REMOTE_ADDR="192.0.2.1")
+    resp = anon.post(
+        "/en/admin-dashboard",
+        {
+            "action": "review",
+            "table": "creator",
+            "slug": creator_conn.slug,
+            "decision": "accept",
+        },
+    )
+    assert resp.status_code == 404
+
+    User = get_user_model()
+    regular = User.objects.create_user(username="non_staff_user", password="strong-password-123")
+    anon.force_login(regular)
+    resp_regular = anon.post(
+        "/en/admin-dashboard",
+        {
+            "action": "review",
+            "table": "creator",
+            "slug": creator_conn.slug,
+            "decision": "accept",
+        },
+    )
+    assert resp_regular.status_code == 404
+
+    creator_conn.refresh_from_db()
+    assert creator_conn.status == "candidate"
+    assert creator_conn.reviewed_by == ""
+    assert creator_conn.reviewed_on is None

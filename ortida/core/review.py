@@ -123,3 +123,36 @@ def backfill_review_state() -> dict[str, int]:
     )
 
     return counts
+
+
+def decide(table: str, slug: str, decision: str, user) -> None:
+    """Apply a staff accept or reject decision to a creator or target connection."""
+    from django.utils import timezone
+
+    from .models import CreatorPreviewConnection, TargetConnection
+
+    table_map = {
+        "creator": CreatorPreviewConnection,
+        "target": TargetConnection,
+    }
+    model = table_map.get(table)
+    if model is None:
+        raise ValueError(f"Unsupported connection table: {table!r}")
+    if decision not in ("accept", "reject"):
+        raise ValueError(f"Unsupported review decision: {decision!r}")
+
+    row = model.objects.filter(slug=slug).first()
+    if row is None:
+        raise ValueError(f"Connection {table}:{slug!r} not found")
+
+    username = user.get_username() if user is not None and hasattr(user, "get_username") else ""
+    if decision == "accept":
+        row.status = "reviewed"
+        row.reviewed_by = username
+        row.reviewed_on = timezone.localdate()
+    else:
+        row.status = "rejected"
+        row.reviewed_by = username
+        row.reviewed_on = None
+    row.save(update_fields=["status", "reviewed_by", "reviewed_on"])
+

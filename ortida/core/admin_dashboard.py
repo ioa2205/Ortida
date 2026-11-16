@@ -9,7 +9,7 @@ from decimal import Decimal
 from django import forms
 from django.contrib.auth import authenticate, login, logout
 from django.db.models import Count, Max, Min, Q, Sum
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -18,7 +18,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import ai_router, analytics, pipeline
+from . import ai_router, analytics, pipeline, review
 from .i18n import RISK_LABELS, creator_preview_available, local_creator_preview_available, set_locale
 from .models import (
     AIUsageLog,
@@ -64,6 +64,58 @@ def _pct(part: int, whole: int) -> int:
     if whole <= 0:
         return 0
     return max(0, min(100, round((part / whole) * 100)))
+
+
+def _serialize_review_item(row, *, table: str, source_name: str) -> dict[str, object]:
+    """Serialize one candidate connection for the operator review queue."""
+    return {
+        "table": table,
+        "slug": row.slug,
+        "source": source_name,
+        "creator": source_name if table == "creator" else "",
+        "target": row.target.display_name,
+        "kind": row.kind,
+        "evidence_quote": row.evidence_quote,
+        "summary": row.summary,
+        "source_url": row.source_url,
+        "provenance": row.provenance,
+        "source_date": row.source_date.isoformat() if row.source_date else "",
+    }
+
+
+def _review_queue_sort_key(row, table: str) -> tuple[object, ...]:
+    checked_ts = row.source_checked_at.timestamp() if row.source_checked_at else float("inf")
+    date_ord = row.source_date.toordinal() if row.source_date else 999_999_999
+    return (date_ord, checked_ts, table, row.slug)
+
+
+def _collect_review_queue(limit: int = 50) -> list[dict[str, object]]:
+    """Return the oldest candidate rows across creator and target connections."""
+    creator_rows = list(
+        CreatorPreviewConnection.objects.filter(status="candidate")
+        .select_related("creator", "target")
+        .order_by("source_date", "source_checked_at", "slug")[:limit]
+    )
+    target_rows = list(
+        TargetConnection.objects.filter(status="candidate")
+        .select_related("source_target", "target")
+        .order_by("source_date", "source_checked_at", "slug")[:limit]
+    )
+    combined: list[tuple[tuple[object, ...], dict[str, object]]] = [
+        (
+            _review_queue_sort_key(row, "creator"),
+            _serialize_review_item(row, table="creator", source_name=row.creator.display_name),
+        )
+        for row in creator_rows
+    ] + [
+        (
+            _review_queue_sort_key(row, "target"),
+            _serialize_review_item(row, table="target", source_name=row.source_target.display_name),
+        )
+        for row in target_rows
+    ]
+    combined.sort(key=lambda item: item[0])
+    return [item for _, item in combined[:limit]]
 
 
 def collect_admin_metrics(range_key: str = "7d") -> dict:
@@ -399,6 +451,7 @@ def collect_admin_metrics(range_key: str = "7d") -> dict:
                 + TargetConnection.objects.filter(is_high_risk=True).count()
             ),
         },
+        "review_queue": _collect_review_queue(),
         "analytics": {
             "active_visitors_15m": active_15m,
             "active_visitors_window": active_window,
@@ -510,6 +563,15 @@ def admin_dashboard(request, locale):
                 f"mapped {run_log.connections_mapped}, high-risk {run_log.high_risk_flagged}, "
                 f"AI cost ${run_log.total_cost_usd}."
             )
+        elif action == "review":
+            table = request.POST.get("table", "")
+            slug = request.POST.get("slug", "")
+            decision = request.POST.get("decision", "")
+            try:
+                review.decide(table, slug, decision, request.user)
+            except ValueError as exc:
+                return HttpResponse(str(exc), status=400)
+            notice = f"Marked {table}:{slug} as {decision}ed."
         base_url = reverse("admin_dashboard", kwargs={"locale": locale})
         selected_range = request.GET.get("range", "7d")
         return redirect(f"{base_url}?range={selected_range}&notice={notice}")
