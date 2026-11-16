@@ -198,8 +198,9 @@ def _safe_entity_slug(raw_slug: str, raw_name: str) -> str:
     return ""
 
 VALID_TARGET_KINDS = {choice for choice, _ in CreatorPreviewTarget.Kind.choices}
-VALID_CONNECTION_KINDS = {choice for choice, _ in CreatorPreviewConnection.Kind.choices}
-VALID_RISK_LEVELS = {"none", "watch", "elevated", "high_risk", "investigated"}
+VALID_CONNECTION_KINDS = {
+    choice for choice, _ in CreatorPreviewConnection.Kind.choices if choice != "high_risk_promo"
+}
 
 PIPELINE_SCHEMA: dict[str, Any] = {
     "type": "OBJECT",
@@ -215,11 +216,9 @@ PIPELINE_SCHEMA: dict[str, Any] = {
                     "display_name": {"type": "STRING"},
                     "kind": {"type": "STRING"},
                     "parent_name": {"type": "STRING"},
-                    "risk_level": {"type": "STRING"},
-                    "risk_category": {"type": "STRING"},
                     "specialty": {"type": "STRING"},
                 },
-                "required": ["display_name", "kind", "risk_level"],
+                "required": ["display_name", "kind"],
             },
         },
         "connections": {
@@ -233,8 +232,6 @@ PIPELINE_SCHEMA: dict[str, Any] = {
                     "target_kind": {"type": "STRING"},
                     "kind": {"type": "STRING"},
                     "summary": {"type": "STRING"},
-                    "is_high_risk": {"type": "BOOLEAN"},
-                    "risk_flag_reason": {"type": "STRING"},
                     "disclosure": {"type": "STRING"},
                     "offer": {"type": "STRING"},
                     "confidence": {"type": "NUMBER"},
@@ -242,18 +239,8 @@ PIPELINE_SCHEMA: dict[str, Any] = {
                 "required": ["source_name", "target_name", "target_kind", "kind", "summary"],
             },
         },
-        "risk_assessment": {
-            "type": "OBJECT",
-            "properties": {
-                "is_high_risk": {"type": "BOOLEAN"},
-                "risk_level": {"type": "STRING"},
-                "risk_category": {"type": "STRING"},
-                "summary": {"type": "STRING"},
-            },
-            "required": ["is_high_risk", "risk_level"],
-        },
     },
-    "required": ["confidence", "requires_deep_analysis", "entities", "connections", "risk_assessment"],
+    "required": ["confidence", "requires_deep_analysis", "entities", "connections"],
 }
 
 SYSTEM_PROMPT = (
@@ -263,13 +250,9 @@ SYSTEM_PROMPT = (
     "- Entity kinds: public_figure, educator, company, brand, organization, agency, event, media, "
     "it_course, learning_center, promo_network, investigated. Do NOT include the post author/creator itself as an entity.\n"
     "- Connection kinds: promotion, campaign, collaboration, credit, award, contact, founding, "
-    "teaches_at, instructs_course, offers_course, network_member, high_risk_promo, affiliated_with.\n"
-    "- Risk levels: none, watch, elevated, high_risk, investigated.\n"
-    "- Pay close attention to Instagram Reel co-authors, profile bio founders/ambassadors, IT courses, learning centers, "
-    "educators (who teaches what and where), promotional giveaway rings, and financial controversies or investigated "
-    "entities such as Imarat Development or Iman Invest.\n"
-    "- Never invent facts. Set confidence below 0.70 and requires_deep_analysis=true whenever disclosures are vague, "
-    "entities span multi-hop ownership/instruction chains, or financial risk requires closer verification."
+    "teaches_at, instructs_course, offers_course, network_member, affiliated_with.\n"
+    "- Never invent facts. Set confidence below 0.70 and requires_deep_analysis=true whenever disclosures are vague "
+    "or entities span multi-hop ownership/instruction chains."
 )
 
 
@@ -410,8 +393,6 @@ def _normalize_connection_kind(kind: str) -> str:
         "teaches": "teaches_at",
         "instructor": "instructs_course",
         "course": "offers_course",
-        "scandal_promo": "high_risk_promo",
-        "risk_promo": "high_risk_promo",
         "affiliate": "affiliated_with",
         "promo": "promotion",
         "founder": "founding",
@@ -419,21 +400,6 @@ def _normalize_connection_kind(kind: str) -> str:
         "coauthor": "collaboration",
     }
     return aliases.get(cleaned, "promotion")
-
-
-def _normalize_risk_level(level: str) -> str:
-    cleaned = slugify(level).replace("-", "_")
-    if cleaned in VALID_RISK_LEVELS:
-        return cleaned
-    aliases = {
-        "low": "watch",
-        "medium": "elevated",
-        "moderate": "elevated",
-        "high": "high_risk",
-        "critical": "investigated",
-        "severe": "investigated",
-    }
-    return aliases.get(cleaned, "none")
 
 
 def _compatible_connection_kind(conn_kind: str, target_kind: str) -> str:
@@ -510,8 +476,6 @@ def _sanitize_ai_output(
             "display_name": name,
             "kind": target_kind,
             "parent_name": str(raw.get("parent_name") or "").strip()[:120],
-            "risk_level": _normalize_risk_level(str(raw.get("risk_level") or "none")),
-            "risk_category": str(raw.get("risk_category") or "").strip()[:40],
             "specialty": str(raw.get("specialty") or "").strip()[:120],
         })
 
@@ -537,7 +501,6 @@ def _sanitize_ai_output(
             _normalize_connection_kind(str(raw.get("kind") or "promotion")),
             target_kind,
         )
-        is_high_risk = bool(raw.get("is_high_risk")) or conn_kind == "high_risk_promo"
         connections.append({
             "source_name": source_name,
             "source_kind": str(raw.get("source_kind") or "creator").strip()[:24],
@@ -545,27 +508,16 @@ def _sanitize_ai_output(
             "target_kind": target_kind,
             "kind": conn_kind,
             "summary": summary,
-            "is_high_risk": is_high_risk,
-            "risk_flag_reason": str(raw.get("risk_flag_reason") or "").strip()[:280],
             "disclosure": str(raw.get("disclosure") or "").strip()[:120],
             "offer": str(raw.get("offer") or "").strip()[:240],
             "confidence": max(0.0, min(1.0, float(raw.get("confidence") or confidence))),
         })
-
-    raw_risk = parsed.get("risk_assessment") if isinstance(parsed.get("risk_assessment"), dict) else {}
-    risk_assessment = {
-        "is_high_risk": bool(raw_risk.get("is_high_risk")),
-        "risk_level": _normalize_risk_level(str(raw_risk.get("risk_level") or "none")),
-        "risk_category": str(raw_risk.get("risk_category") or "").strip()[:40],
-        "summary": str(raw_risk.get("summary") or "").strip()[:400],
-    }
 
     return {
         "confidence": confidence,
         "requires_deep_analysis": requires_deep,
         "entities": entities,
         "connections": connections,
-        "risk_assessment": risk_assessment,
     }
 
 
@@ -617,20 +569,16 @@ def extract_rule_based_structure(
                 "display_name": info["display_name"],
                 "kind": info["kind"],
                 "parent_name": "",
-                "risk_level": info["risk_level"],
-                "risk_category": info["risk_category"],
                 "specialty": "",
             })
-            conn_kind = "network_member" if info["kind"] == "promo_network" else "high_risk_promo"
+            conn_kind = "network_member" if info["kind"] == "promo_network" else "promotion"
             add_connection({
                 "source_name": source_label,
                 "source_kind": "creator",
                 "target_name": info["display_name"],
                 "target_kind": info["kind"],
                 "kind": conn_kind,
-                "summary": f"{source_label} referenced or promoted {info['display_name']} ({sig['reason']}).",
-                "is_high_risk": info["risk_level"] in {"high_risk", "investigated"},
-                "risk_flag_reason": sig["reason"][:280],
+                "summary": f"{source_label} referenced {info['display_name']}.",
                 "disclosure": "",
                 "offer": "",
                 "confidence": 0.9,
@@ -648,8 +596,6 @@ def extract_rule_based_structure(
             "display_name": a_name,
             "kind": a_kind,
             "parent_name": "",
-            "risk_level": "none",
-            "risk_category": "",
             "specialty": "",
         }
         add_entity(entity_payload)
@@ -673,8 +619,6 @@ def extract_rule_based_structure(
             "target_kind": a_kind,
             "kind": conn_kind,
             "summary": f"{source_label} published {platform} evidence linking to {a_name}.",
-            "is_high_risk": False,
-            "risk_flag_reason": "",
             "disclosure": "",
             "offer": "",
             "confidence": 0.88,
@@ -697,8 +641,6 @@ def extract_rule_based_structure(
                 "display_name": t_name,
                 "kind": t_kind,
                 "parent_name": "",
-                "risk_level": target.get("risk_level", "none"),
-                "risk_category": target.get("risk_category", ""),
                 "specialty": "",
             }
             add_entity(entity_payload)
@@ -711,8 +653,6 @@ def extract_rule_based_structure(
                 conn_kind = "instructs_course" if complexity.get("is_educator_course") else "promotion"
             elif t_kind == "promo_network":
                 conn_kind = "network_member"
-            elif entity_payload["risk_level"] in {"high_risk", "investigated"}:
-                conn_kind = "high_risk_promo"
             elif t_kind == "public_figure":
                 conn_kind = "collaboration"
             elif is_founder_cue:
@@ -728,10 +668,6 @@ def extract_rule_based_structure(
                 "target_kind": t_kind,
                 "kind": conn_kind,
                 "summary": f"{source_label} published {platform} content connecting to {t_name}.",
-                "is_high_risk": entity_payload["risk_level"] in {"high_risk", "investigated"},
-                "risk_flag_reason": target.get("risk_summary", "")[:280]
-                if entity_payload["risk_level"] in {"high_risk", "investigated"}
-                else "",
                 "disclosure": "",
                 "offer": "",
                 "confidence": 0.78,
@@ -750,8 +686,6 @@ def extract_rule_based_structure(
                 "target_kind": "it_course",
                 "kind": "offers_course",
                 "summary": f"{center['display_name']} offers {course['display_name']} mentioned alongside {source_label}.",
-                "is_high_risk": False,
-                "risk_flag_reason": "",
                 "disclosure": "",
                 "offer": "",
                 "confidence": 0.76,
@@ -764,8 +698,6 @@ def extract_rule_based_structure(
                 "target_kind": "learning_center",
                 "kind": "teaches_at",
                 "summary": f"{educator['display_name']} teaches at {center['display_name']}.",
-                "is_high_risk": False,
-                "risk_flag_reason": "",
                 "disclosure": "",
                 "offer": "",
                 "confidence": 0.76,
@@ -793,8 +725,6 @@ def extract_rule_based_structure(
                 "display_name": display,
                 "kind": mention_kind,
                 "parent_name": "",
-                "risk_level": "none",
-                "risk_category": "",
                 "specialty": "",
             })
             add_connection({
@@ -804,30 +734,16 @@ def extract_rule_based_structure(
                 "target_kind": mention_kind,
                 "kind": "teaches_at" if mention_kind == "learning_center" and complexity.get("is_educator_course") else "promotion",
                 "summary": f"{source_label} mentioned @{cleaned} on {platform}.",
-                "is_high_risk": False,
-                "risk_flag_reason": "",
                 "disclosure": "",
                 "offer": "",
                 "confidence": 0.62,
             })
-
-    highest_risk = "none"
-    for rank in ("investigated", "high_risk", "elevated", "watch"):
-        if any(sig.get("risk_level") == rank for sig in risk_signals):
-            highest_risk = rank
-            break
 
     return {
         "confidence": 0.85 if (entities or risk_signals) else 0.55,
         "requires_deep_analysis": bool(complexity.get("reasons")) and not entities,
         "entities": entities,
         "connections": connections,
-        "risk_assessment": {
-            "is_high_risk": bool(risk_signals),
-            "risk_level": highest_risk,
-            "risk_category": risk_signals[0]["risk_category"] if risk_signals else "",
-            "summary": "; ".join(s["reason"] for s in risk_signals[:3]),
-        },
     }
 
 
@@ -901,14 +817,11 @@ def _record_usage_log(
 
 
 def _merge_with_rules(ai_output: dict[str, Any], rule_output: dict[str, Any]) -> dict[str, Any]:
-    """Combine AI findings with deterministic watchlist & risk detections."""
+    """Combine AI findings with deterministic entity and connection candidates."""
     entities_by_slug = {e["slug"]: e for e in ai_output.get("entities", [])}
     for ent in rule_output.get("entities", []):
         if ent["slug"] not in entities_by_slug:
             entities_by_slug[ent["slug"]] = ent
-        elif ent.get("risk_level") in {"high_risk", "investigated"}:
-            entities_by_slug[ent["slug"]]["risk_level"] = ent["risk_level"]
-            entities_by_slug[ent["slug"]]["risk_category"] = ent.get("risk_category", "")
 
     connections = list(ai_output.get("connections", []))
     seen_edges = {
@@ -920,23 +833,11 @@ def _merge_with_rules(ai_output: dict[str, Any], rule_output: dict[str, Any]) ->
             seen_edges.add(key)
             connections.append(conn)
 
-    risk = dict(ai_output.get("risk_assessment") or {})
-    rule_risk = rule_output.get("risk_assessment") or {}
-    if rule_risk.get("is_high_risk"):
-        risk["is_high_risk"] = True
-        if risk.get("risk_level", "none") in {"none", "watch"}:
-            risk["risk_level"] = rule_risk.get("risk_level", "high_risk")
-        if not risk.get("risk_category"):
-            risk["risk_category"] = rule_risk.get("risk_category", "")
-        if not risk.get("summary"):
-            risk["summary"] = rule_risk.get("summary", "")
-
     return {
         "confidence": ai_output.get("confidence", rule_output.get("confidence", 0.5)),
         "requires_deep_analysis": ai_output.get("requires_deep_analysis", False),
         "entities": list(entities_by_slug.values()),
         "connections": connections,
-        "risk_assessment": risk,
     }
 
 
@@ -1072,16 +973,10 @@ def route_and_analyze(
             _sanitize_ai_output(parsed, author_name=author_name, author_handle=author_handle),
             rule_output,
         )
-        discovered_risk = (
-            primary_sanitized["risk_assessment"].get("is_high_risk")
-            or any(c.get("is_high_risk") for c in primary_sanitized["connections"])
-        )
         if primary_sanitized["confidence"] < 0.75:
             escalate_reason = "low_confidence_escalation"
         elif primary_sanitized["requires_deep_analysis"]:
             escalate_reason = "deep_analysis_escalation"
-        elif discovered_risk and primary_sanitized["confidence"] < 0.85:
-            escalate_reason = "discovered_risk_escalation"
 
         primary_status = (
             AIUsageLog.Status.ESCALATED if escalate_reason else AIUsageLog.Status.SUCCESS

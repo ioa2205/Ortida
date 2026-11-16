@@ -390,8 +390,10 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     )
     assert triage_res["is_high_risk"] is True
 
-    # Verify new ingested post mentioning Iman Invest gets automatically materialized as high-risk
-    SocialPostIngest.objects.create(
+    # Verify new ingested post mentioning Iman Invest produces no risk labels on profiles/connections (Step 4;
+    # Step 6 further stops profile auto-creation and rules-only connection creation on use_ai=False).
+    iman_before = CreatorPreviewTarget.objects.get(slug="iman-invest")
+    ingest = SocialPostIngest.objects.create(
         platform="telegram",
         author_handle="new_fin_blogger",
         source_url="https://t.me/new_fin_blogger/42",
@@ -404,9 +406,14 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
         fetch_fn=lambda url, **kw: (200, b"", "text/html"),
     )
     assert run_log.status == PipelineRunLog.Status.COMPLETED
-    assert CreatorPreviewConnection.objects.filter(
-        creator__handle="new_fin_blogger", target__slug="iman-invest", is_high_risk=True,
-    ).exists()
+    ingest.refresh_from_db()
+    assert ingest.risk_signals
+    assert not CreatorPreviewConnection.objects.filter(source_url=ingest.source_url, is_high_risk=True).exists()
+    assert not CreatorPreviewConnection.objects.filter(source_url=ingest.source_url, kind="high_risk_promo").exists()
+    if ingest.creator_id:
+        assert ingest.creator.risk_level == "none"
+    iman_after = CreatorPreviewTarget.objects.get(slug="iman-invest")
+    assert iman_after.risk_level == iman_before.risk_level
 
     ctx = creator_map.map_context()
     assert ctx["records"] == []

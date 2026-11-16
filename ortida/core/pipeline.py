@@ -139,9 +139,6 @@ def _ensure_target(
     kind: str,
     *,
     slug_hint: str = "",
-    risk_level: str = "none",
-    risk_category: str = "",
-    risk_summary: str = "",
     parent_target: CreatorPreviewTarget | None = None,
 ) -> tuple[CreatorPreviewTarget, bool]:
     alias = ai_router._resolve_canonical_alias(slug_hint or display_name) or ai_router._resolve_canonical_alias(display_name)
@@ -158,12 +155,15 @@ def _ensure_target(
         kind = CreatorPreviewTarget.Kind.PROMO_NETWORK
     valid_kind = kind if kind in CONNECTION_VALID_TARGET_KINDS else CreatorPreviewTarget.Kind.COMPANY
 
+    risk_level = "none"
+    risk_category = ""
+    risk_summary = ""
     if slug in WATCHLISTED_ENTITIES:
         w = WATCHLISTED_ENTITIES[slug]
         valid_kind = w["kind"]
-        risk_level = _upgrade_risk(risk_level, w["risk_level"])
-        risk_category = risk_category or w["risk_category"]
-        risk_summary = risk_summary or w["risk_summary"]
+        risk_level = w["risk_level"]
+        risk_category = w["risk_category"]
+        risk_summary = w["risk_summary"]
 
     target = CreatorPreviewTarget.objects.filter(slug=slug).first()
     if target is None:
@@ -180,22 +180,9 @@ def _ensure_target(
         )
         return target, True
 
-    changed = False
-    new_risk = _upgrade_risk(target.risk_level, risk_level)
-    if new_risk != target.risk_level:
-        target.risk_level = new_risk
-        changed = True
-    if risk_category and not target.risk_category:
-        target.risk_category = risk_category[:40]
-        changed = True
-    if risk_summary and not target.risk_summary:
-        target.risk_summary = risk_summary[:500]
-        changed = True
     if parent_target and target.parent_target_id is None and parent_target.pk != target.pk:
         target.parent_target = parent_target
-        changed = True
-    if changed:
-        target.save(update_fields=["risk_level", "risk_category", "risk_summary", "parent_target"])
+        target.save(update_fields=["parent_target"])
     return target, False
 
 
@@ -210,7 +197,6 @@ def materialize_analysis(
     structured = result.structured or {}
     entities_data = structured.get("entities") or []
     connections_data = structured.get("connections") or []
-    risk_assessment = structured.get("risk_assessment") or {}
 
     entities_created = 0
     connections_created = 0
@@ -278,15 +264,11 @@ def materialize_analysis(
             name,
             str(ent.get("kind") or "company"),
             slug_hint=str(ent.get("slug") or ""),
-            risk_level=str(ent.get("risk_level") or "none"),
-            risk_category=str(ent.get("risk_category") or ""),
         )
         if created:
             entities_created += 1
         targets_by_key[slugify(name)] = target
         targets_by_key[target.slug] = target
-        if target.risk_level in {"high_risk", "investigated"}:
-            high_risk_flagged += 1
 
     # Resolve parent_name relationships after all targets exist.
     for ent in entities_data:
@@ -304,14 +286,6 @@ def materialize_analysis(
         if child and parent and child.parent_target_id is None and child.pk != parent.pk:
             child.parent_target = parent
             child.save(update_fields=["parent_target"])
-
-    if creator is not None and risk_assessment.get("is_high_risk"):
-        new_creator_risk = _upgrade_risk(
-            creator.risk_level, str(risk_assessment.get("risk_level") or "high_risk"),
-        )
-        if new_creator_risk != creator.risk_level:
-            creator.risk_level = new_creator_risk
-            creator.save(update_fields=["risk_level"])
 
     if auto_map and scrapers.is_verified_source_url(source_url):
         for conn in connections_data:
@@ -335,17 +309,14 @@ def materialize_analysis(
                 targets_by_key[target_obj.slug] = target_obj
 
             raw_conn_kind = str(conn.get("kind") or "promotion")
-            if raw_conn_kind not in CreatorPreviewConnection.Kind.values:
+            if (
+                raw_conn_kind not in CreatorPreviewConnection.Kind.values
+                or raw_conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO
+            ):
                 raw_conn_kind = CreatorPreviewConnection.Kind.PROMOTION
             conn_kind = ai_router._compatible_connection_kind(raw_conn_kind, target_obj.kind)
-
-            is_risk = (
-                bool(conn.get("is_high_risk"))
-                or conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO
-                or target_obj.risk_level in {"high_risk", "investigated"}
-            )
-            if is_risk:
-                high_risk_flagged += 1
+            if conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO:
+                conn_kind = CreatorPreviewConnection.Kind.PROMOTION
 
             # Decide whether source_name maps to a TargetConnection (target-to-target) or CreatorConnection.
             source_key = slugify(source_name)
@@ -378,8 +349,8 @@ def materialize_analysis(
                         evidence_basis="post" if ingest_post.platform != "web" else "publisher",
                         disclosure=str(conn.get("disclosure") or "")[:120],
                         offer=str(conn.get("offer") or "")[:240],
-                        is_high_risk=is_risk,
-                        risk_flag_reason=str(conn.get("risk_flag_reason") or "")[:280],
+                        is_high_risk=False,
+                        risk_flag_reason="",
                         discovered_by_model=result.model_used[:48],
                         confidence_score=float(conn.get("confidence") or structured.get("confidence") or 0.7),
                     )
@@ -401,8 +372,8 @@ def materialize_analysis(
                         source_date=source_date,
                         reviewed_on=reviewed_on,
                         evidence_basis="post" if ingest_post.platform != "web" else "publisher",
-                        is_high_risk=is_risk,
-                        risk_flag_reason=str(conn.get("risk_flag_reason") or "")[:280],
+                        is_high_risk=False,
+                        risk_flag_reason="",
                         discovered_by_model=result.model_used[:48],
                         confidence_score=float(conn.get("confidence") or structured.get("confidence") or 0.7),
                     )
