@@ -39,7 +39,16 @@ uv run --frozen python manage.py import_creator_preview artifacts/creator-previe
 uv run --frozen python manage.py runserver 127.0.0.1:8000
 ```
 
-Open the map in [Uzbek](http://127.0.0.1:8000/uz/map), [Russian](http://127.0.0.1:8000/ru/map), or [English](http://127.0.0.1:8000/en/map). Select a point or line to inspect dated observations and sources. The [index](http://127.0.0.1:8000/en/index) includes creators and organizations. The [evidence ledger](http://127.0.0.1:8000/en/connections) shares source-date and relationship filters with the map. The preview requires local debug settings, a local database and a loopback request address.
+Open the map in [Uzbek](http://127.0.0.1:8000/uz/map), [Russian](http://127.0.0.1:8000/ru/map), or [English](http://127.0.0.1:8000/en/map). Select a point or line to inspect dated observations and sources. The [index](http://127.0.0.1:8000/en/index) includes creators and organizations. The [evidence ledger](http://127.0.0.1:8000/en/connections) shares source-date and relationship filters with the map and provides a filtered CSV download at `/{locale}/connections.csv`. The preview requires local debug settings, a local database and a loopback request address.
+
+### Pipeline accuracy controls and maintenance commands
+
+Automated pipeline runs leave newly extracted connections in `candidate` state for staff triage in the `admin_dashboard` review queue unless explicit opt-in is enabled.
+
+- `ORTIDA_AUTO_ACCEPT`: Set `ORTIDA_AUTO_ACCEPT=1` to allow verified `promotion` and `collaboration` extractions that pass verbatim quote validation to enter `status="accepted"` automatically. It is off (`0`/unset) by default.
+- `uv run --frozen python manage.py backfill_review_state`: Backfills connection `status` and `provenance` from pre-0019 heuristics, strips unreviewed risk labels, removes legacy multi-year synthetic reviews, and resets unhashed monitors to `unchecked`.
+- `uv run --frozen python manage.py audit_preview`: Checks invariants `A1`–`A9` across preview connections, profiles, source reviews, and monitors, exiting `1` if any violation is present.
+- `uv run --frozen python manage.py check_connection_sources [--limit 50]`: Re-fetches public `https://t.me/s/<channel>/<id>` URLs oldest-first, records `source_check` (`quote_found`, `target_named`, `not_found`, `unsupported`) and `source_checked_at`, and demotes missing public `model` rows back to `candidate` without altering `human` rows.
 
 ### Local source refresh
 
