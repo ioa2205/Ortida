@@ -102,6 +102,8 @@ RISK_LEVEL_CHOICES = [
     ("investigated", "Investigated entity"),
 ]
 
+PUBLIC_STATUSES = ("reviewed", "accepted")
+
 
 class CreatorPreviewProfile(models.Model):
     """A public account reference for the local directory, separate from published assertions."""
@@ -172,6 +174,7 @@ class CreatorPreviewTarget(models.Model):
     risk_level = models.CharField(max_length=16, choices=RISK_LEVEL_CHOICES, default="none")
     risk_category = models.CharField(max_length=40, blank=True)
     risk_summary = models.CharField(max_length=500, blank=True)
+    aliases = models.JSONField(default=list, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
 
 
@@ -211,6 +214,18 @@ class CreatorPreviewConnection(models.Model):
     risk_flag_reason = models.CharField(max_length=280, blank=True)
     discovered_by_model = models.CharField(max_length=48, blank=True)
     confidence_score = models.FloatField(null=True, blank=True)
+    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=[
+        ("candidate", "Candidate"), ("accepted", "Automatically accepted"),
+        ("reviewed", "Reviewed"), ("rejected", "Rejected")])
+    provenance = models.CharField(max_length=8, default="model", choices=[
+        ("human", "Human research"), ("seed", "Seed data"), ("rules", "Rules"), ("model", "Model")])
+    evidence_quote = models.CharField(max_length=1000, blank=True)
+    reviewed_by = models.CharField(max_length=120, blank=True)
+    source_check = models.CharField(max_length=16, default="unchecked", choices=[
+        ("unchecked", "Not checked"), ("quote_found", "Quote found in source"),
+        ("target_named", "Target named in source"), ("not_found", "Not found in source"),
+        ("unsupported", "Source cannot be fetched")])
+    source_checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
@@ -244,6 +259,18 @@ class TargetConnection(models.Model):
     risk_flag_reason = models.CharField(max_length=280, blank=True)
     discovered_by_model = models.CharField(max_length=48, blank=True)
     confidence_score = models.FloatField(null=True, blank=True)
+    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=[
+        ("candidate", "Candidate"), ("accepted", "Automatically accepted"),
+        ("reviewed", "Reviewed"), ("rejected", "Rejected")])
+    provenance = models.CharField(max_length=8, default="model", choices=[
+        ("human", "Human research"), ("seed", "Seed data"), ("rules", "Rules"), ("model", "Model")])
+    evidence_quote = models.CharField(max_length=1000, blank=True)
+    reviewed_by = models.CharField(max_length=120, blank=True)
+    source_check = models.CharField(max_length=16, default="unchecked", choices=[
+        ("unchecked", "Not checked"), ("quote_found", "Quote found in source"),
+        ("target_named", "Target named in source"), ("not_found", "Not found in source"),
+        ("unsupported", "Source cannot be fetched")])
+    source_checked_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
