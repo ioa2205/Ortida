@@ -16,7 +16,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.dateparse import parse_date, parse_datetime
 
-from ortida.core import pipeline
+from ortida.core import pipeline, review
 from ortida.core.models import (
     AIUsageLog,
     CreatorPreviewConnection,
@@ -66,6 +66,7 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "risk_level": t.risk_level,
             "risk_category": t.risk_category,
             "risk_summary": t.risk_summary,
+            "aliases": t.aliases or [],
             "metadata": t.metadata or {},
         }
         for t in CreatorPreviewTarget.objects.order_by("slug")
@@ -89,6 +90,12 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "risk_flag_reason": c.risk_flag_reason,
             "discovered_by_model": c.discovered_by_model,
             "confidence_score": c.confidence_score,
+            "status": c.status,
+            "provenance": c.provenance,
+            "evidence_quote": c.evidence_quote,
+            "reviewed_by": c.reviewed_by,
+            "source_check": c.source_check,
+            "source_checked_at": _iso(c.source_checked_at),
         }
         for c in CreatorPreviewConnection.objects.order_by("slug")
     ]
@@ -109,6 +116,12 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "risk_flag_reason": tc.risk_flag_reason,
             "discovered_by_model": tc.discovered_by_model,
             "confidence_score": tc.confidence_score,
+            "status": tc.status,
+            "provenance": tc.provenance,
+            "evidence_quote": tc.evidence_quote,
+            "reviewed_by": tc.reviewed_by,
+            "source_check": tc.source_check,
+            "source_checked_at": _iso(tc.source_checked_at),
         }
         for tc in TargetConnection.objects.order_by("slug")
     ]
@@ -215,7 +228,7 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
     ]
 
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "profiles": profiles,
         "targets": targets,
         "connections": connections,
@@ -273,7 +286,8 @@ def _bootstrap_admin_from_env() -> bool:
 def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = True) -> dict[str, int]:
     """Reconcile the database with the committed creator network snapshot idempotently."""
     data = json.loads(snapshot_path.read_text(encoding="utf-8"))
-    if data.get("schema_version") != 1:
+    schema_version = data.get("schema_version")
+    if schema_version not in (1, 2):
         raise CommandError("Unsupported preview snapshot schema version.")
 
     pipeline._cleanup_and_merge_seed_data()
@@ -329,6 +343,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
                 "risk_level": item.get("risk_level") or "none",
                 "risk_category": item.get("risk_category") or "",
                 "risk_summary": item.get("risk_summary") or "",
+                "aliases": item.get("aliases") or [],
                 "metadata": item.get("metadata") or {},
             },
         )
@@ -337,6 +352,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
         if parent_id and parent_id != item["slug"] and parent_id in target_slugs:
             CreatorPreviewTarget.objects.filter(slug=item["slug"]).update(parent_target_id=parent_id)
 
+    missing_status = False
     for item in connections_data:
         CreatorPreviewConnection.objects.filter(
             creator_id=item["creator_id"],
@@ -344,6 +360,21 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             kind=item["kind"],
             source_url=item["source_url"],
         ).exclude(slug=item["slug"]).delete()
+        if "status" in item:
+            conn_status = item["status"]
+            conn_provenance = item.get("provenance") or "model"
+            discovered_by_model = item.get("discovered_by_model") or ""
+            confidence_score = item.get("confidence_score")
+        else:
+            missing_status = True
+            conn_provenance, conn_status = review.legacy_state(
+                item["slug"],
+                item.get("discovered_by_model") or "",
+                item.get("confidence_score"),
+                item.get("source_title") or "",
+            )
+            discovered_by_model = "" if conn_provenance == "human" else (item.get("discovered_by_model") or "")
+            confidence_score = None if conn_provenance == "human" else item.get("confidence_score")
         CreatorPreviewConnection.objects.update_or_create(
             slug=item["slug"],
             defaults={
@@ -361,8 +392,16 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
                 "offer": item.get("offer") or "",
                 "is_high_risk": bool(item.get("is_high_risk")),
                 "risk_flag_reason": item.get("risk_flag_reason") or "",
-                "discovered_by_model": item.get("discovered_by_model") or "",
-                "confidence_score": item.get("confidence_score"),
+                "discovered_by_model": discovered_by_model,
+                "confidence_score": confidence_score,
+                "status": conn_status,
+                "provenance": conn_provenance,
+                "evidence_quote": item.get("evidence_quote") or "",
+                "reviewed_by": item.get("reviewed_by") or "",
+                "source_check": item.get("source_check") or "unchecked",
+                "source_checked_at": (
+                    parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+                ),
             },
         )
 
@@ -373,6 +412,21 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             kind=item["kind"],
             source_url=item["source_url"],
         ).exclude(slug=item["slug"]).delete()
+        if "status" in item:
+            tc_status = item["status"]
+            tc_provenance = item.get("provenance") or "model"
+            discovered_by_model = item.get("discovered_by_model") or ""
+            confidence_score = item.get("confidence_score")
+        else:
+            missing_status = True
+            tc_provenance, tc_status = review.legacy_state(
+                item["slug"],
+                item.get("discovered_by_model") or "",
+                item.get("confidence_score"),
+                item.get("source_title") or "",
+            )
+            discovered_by_model = "" if tc_provenance == "human" else (item.get("discovered_by_model") or "")
+            confidence_score = None if tc_provenance == "human" else item.get("confidence_score")
         TargetConnection.objects.update_or_create(
             slug=item["slug"],
             defaults={
@@ -388,8 +442,16 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
                 "evidence_basis": item.get("evidence_basis") or "",
                 "is_high_risk": bool(item.get("is_high_risk")),
                 "risk_flag_reason": item.get("risk_flag_reason") or "",
-                "discovered_by_model": item.get("discovered_by_model") or "",
-                "confidence_score": item.get("confidence_score"),
+                "discovered_by_model": discovered_by_model,
+                "confidence_score": confidence_score,
+                "status": tc_status,
+                "provenance": tc_provenance,
+                "evidence_quote": item.get("evidence_quote") or "",
+                "reviewed_by": item.get("reviewed_by") or "",
+                "source_check": item.get("source_check") or "unchecked",
+                "source_checked_at": (
+                    parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+                ),
             },
         )
 
@@ -425,7 +487,13 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             existing.is_feed = bool(item.get("is_feed"))
             existing.enabled = bool(item.get("enabled", True))
             existing.interval_hours = int(item.get("interval_hours") or existing.interval_hours)
-            existing.save(update_fields=["creator", "platform", "is_feed", "enabled", "interval_hours"])
+            update_fields = ["creator", "platform", "is_feed", "enabled", "interval_hours"]
+            if not existing.latest_hash and item.get("status") == "unchecked":
+                existing.status = "unchecked"
+                existing.checked_at = None
+                existing.succeeded_at = None
+                update_fields.extend(["status", "checked_at", "succeeded_at"])
+            existing.save(update_fields=update_fields)
 
     for item in reviews_data:
         if item["creator_id"] not in profile_slugs:
@@ -520,6 +588,8 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
         )
 
     pipeline._cleanup_and_merge_seed_data()
+    if schema_version == 1 or missing_status:
+        review.backfill_review_state()
     _bootstrap_admin_from_env()
 
     return {
