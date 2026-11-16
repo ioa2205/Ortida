@@ -75,6 +75,7 @@
   "Orbit": ["Orbita", "Орбита"],
   "Close details": ["Tafsilotlarni yopish", "Закрыть детали"],
   "Show on map": ["Xaritada ko‘rsatish", "Показать на карте"],
+  "Export CSV": ["CSV eksport", "Экспорт CSV"],
   "Back to map": ["Xaritaga qaytish", "К карте"],
   "This profile has no sourced connections yet.": ["Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q.", "Для этого профиля пока нет связей с источниками."],
   "No sourced connections in this view.": ["Bu ko‘rinishda manbali aloqalar yo‘q.", "Здесь нет связей с источниками."],

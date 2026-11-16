@@ -1,5 +1,7 @@
+import csv
 import hashlib
 import hmac
+import io
 import sys
 from collections import defaultdict
 
@@ -10,7 +12,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import DatabaseError
 from django.db.models import Case, Count, F, Q, Value, When
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -199,18 +201,78 @@ def creator_organization(request, locale, slug):
     })
 
 
+def _csv_cell(value: object) -> str:
+    """Prefix CSV cells starting with spreadsheet formula triggers."""
+    text = "" if value is None else str(value)
+    if text.startswith(("=", "+", "-", "@")):
+        return f"'{text}"
+    return text
+
+
+def _filtered_ledger_records(request):
+    query = preview_query(request.GET)
+    return query, filter_preview_records(preview_records(), query)
+
+
 @require_GET
 def creator_connections(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
     try:
-        query = preview_query(request.GET)
+        query, records = _filtered_ledger_records(request)
     except ValidationError as exc:
         return render(request, "error.html", {"errors": exc.message_dict}, status=400)
-    records = filter_preview_records(preview_records(), query)
     return render(request, "creator_connections.html", {"records": records, "preview_query": query,
         "relation_options": PREVIEW_RELATIONS, "creator_page": True})
+
+
+@require_GET
+def creator_connections_csv(request, locale):
+    """Download filtered public connection records as CSV."""
+    if not creator_preview_available(request):
+        raise Http404
+    set_locale(request, locale)
+    try:
+        _query, records = _filtered_ledger_records(request)
+    except ValidationError:
+        return HttpResponse("Invalid query", status=400)
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "id",
+            "source",
+            "target",
+            "kind",
+            "status",
+            "provenance",
+            "source_date",
+            "reviewed_on",
+            "evidence_quote",
+            "source_url",
+        ]
+    )
+    for record in records:
+        writer.writerow(
+            [
+                _csv_cell(record["id"]),
+                _csv_cell(record["source_name"]),
+                _csv_cell(record["target_name"]),
+                _csv_cell(record["kind"]),
+                _csv_cell(record["status"]),
+                _csv_cell(record["provenance"]),
+                _csv_cell(record["source_date"].isoformat() if record["source_date"] else ""),
+                _csv_cell(record["reviewed_on"].isoformat() if record["reviewed_on"] else ""),
+                _csv_cell(record["evidence_quote"]),
+                _csv_cell(record["source_url"]),
+            ]
+        )
+
+    response = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="connections.csv"'
+    return response
 
 
 @require_GET

@@ -12,6 +12,6 @@
       <input type="hidden" name="undated" value="0"><label class="check-label"><input type="checkbox" name="undated" value="1"{% if preview_query.undated %} checked{% endif %}>{{ t.include_undated }}</label>
       <button class="button button-primary" type="submit">{{ t.apply }}</button><a class="reset-link" href="{% url 'creator_connections' locale=locale %}">{{ t.clear }}</a>
     </form>
-  </aside><section><div class="section-caption"><p class="result-caption"><strong>{{ records|length }}</strong> {{ t.observations }}</p><a href="{% url 'creator_map' locale=locale %}?{{ request.GET.urlencode }}">{{ t.map_open }} ↗</a></div>{% include 'components/preview_observations.html' %}</section></div>
+  </aside><section><div class="section-caption"><p class="result-caption"><strong>{{ records|length }}</strong> {{ t.observations }}</p><span class="caption-links"><a href="{% url 'creator_connections_csv' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.export_csv }}</a> · <a href="{% url 'creator_map' locale=locale %}?{{ request.GET.urlencode }}">{{ t.map_open }} ↗</a></span></div>{% include 'components/preview_observations.html' %}</section></div>
 </div>
 {% endblock %}

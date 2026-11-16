@@ -20,25 +20,26 @@ ONE_MILLION = Decimal("1000000")
 COST_QUANT = Decimal("0.000001")
 
 # Published/configured per-1M token USD pricing used for observability estimates.
+# USD per 1M tokens, Google pricing page, checked 2026-11-16
 MODEL_PRICING: dict[str, dict[str, Decimal]] = {
     "gemini-3.5-flash-lite": {
-        "input": Decimal("0.075"),
-        "output": Decimal("0.30"),
-        "cached": Decimal("0.01875"),
+        "input": Decimal("0.30"),
+        "output": Decimal("2.50"),
+        "cached": Decimal("0.03"),
     },
     "gemini-3.1-flash-lite": {
-        "input": Decimal("0.075"),
-        "output": Decimal("0.30"),
-        "cached": Decimal("0.01875"),
+        "input": Decimal("0.25"),
+        "output": Decimal("1.50"),
+        "cached": Decimal("0.025"),
     },
     "gemini-3.8-flash": {
-        "input": Decimal("0.30"),
-        "output": Decimal("1.20"),
+        "input": Decimal("0.75"),
+        "output": Decimal("3.75"),
         "cached": Decimal("0.075"),
     },
     "gemini-4-hydrogen": {
-        "input": Decimal("0.30"),
-        "output": Decimal("1.20"),
+        "input": Decimal("1.50"),
+        "output": Decimal("7.50"),
         "cached": Decimal("0.075"),
     },
 }

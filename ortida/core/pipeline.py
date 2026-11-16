@@ -1027,9 +1027,14 @@ def run_pipeline(
     notes: list[str] = []
 
     try:
-        monitors = CreatorPreviewMonitor.objects.filter(
-            enabled=True, platform__in=resolved_platforms,
-        ).select_related("creator")[:30]
+        monitors = (
+            CreatorPreviewMonitor.objects.filter(
+                enabled=True,
+                platform__in=resolved_platforms,
+            )
+            .select_related("creator")
+            .order_by("next_check_at", "pk")[:30]
+        )
 
         for monitor in monitors:
             if monitor.platform == "instagram" and "instagram.com" not in scrapers.SCRAPER_ALLOWED_HOSTS:
@@ -1056,29 +1061,6 @@ def run_pipeline(
                 monitor.status = "error"
                 monitor.save(update_fields=["checked_at", "failures", "status"])
                 notes.append(f"{monitor.platform}:{type(exc).__name__}")
-
-        if fetch_fn is None and "telegram" in resolved_platforms:
-            archive_queries = (
-                ("imanumapp", "instagram"),
-                ("imaninvest", "investor"),
-                ("trolluz", "Uzum"),
-                ("kurbanoffnet", "Click"),
-            )
-            for chan_handle, query_term in archive_queries:
-                try:
-                    found_posts = scrapers.search_telegram_channel(
-                        chan_handle,
-                        query_term,
-                        limit=10,
-                        since_year=since_year,
-                    )
-                    creator_match = CreatorPreviewProfile.objects.filter(
-                        platform="telegram", handle__iexact=chan_handle,
-                    ).first()
-                    saved_posts = scrapers.ingest_scraped_posts(found_posts, creator=creator_match)
-                    total_ingested += len(saved_posts)
-                except Exception as exc:  # noqa: BLE001 - archive query failures are non-fatal
-                    notes.append(f"telegram_search:{chan_handle}:{type(exc).__name__}")
 
         # Process queued or previously unmapped posts across requested platforms.
         target_statuses = [SocialPostIngest.PipelineStatus.QUEUED]

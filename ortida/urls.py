@@ -22,6 +22,7 @@ urlpatterns = [
     path("<str:locale>/index", views.creator_index, name="creator_index"),
     path("<str:locale>/organizations/<slug:slug>", views.creator_organization, name="creator_organization"),
     path("<str:locale>/connections", views.creator_connections, name="creator_connections"),
+    path("<str:locale>/connections.csv", views.creator_connections_csv, name="creator_connections_csv"),
     path("<str:locale>/creators", views.creators, name="creators"),
     path("<str:locale>/creators/<slug:slug>", views.creator_detail, name="creator"),
     path("<str:locale>/connections/<slug:slug>", views.creator_connection, name="creator_connection"),

@@ -36,7 +36,7 @@ LABELS = {
     "map_featured": _("Selected records"), "map_browse": _("Browse all records"),
     "map_names": _("Names"), "map_key": _("Key"), "map_all": _("All"), "map_off": _("Off"),
     "map_network": _("Network"), "map_orbit": _("Orbit"), "map_close": _("Close details"),
-    "map_open": _("Show on map"), "map_back": _("Back to map"),
+    "map_open": _("Show on map"), "map_back": _("Back to map"), "export_csv": _("Export CSV"),
     "map_empty": _("This profile has no sourced connections yet."),
     "map_no_records": _("No sourced connections in this view."),
     "map_summary": _("What the source shows"), "map_panel": _("Record inspector"),

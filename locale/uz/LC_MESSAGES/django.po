@@ -386,6 +386,9 @@ msgstr "Aloqalarni o‘rganish"
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing."
 
+msgid "Export CSV"
+msgstr "CSV eksport"
+
 msgid "Fee agreement documented"
 msgstr "Haq to‘lash kelishuvi hujjatlashtirilgan"
 

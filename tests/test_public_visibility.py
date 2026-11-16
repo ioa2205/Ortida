@@ -1,4 +1,6 @@
+import csv
 import datetime as dt
+import io
 
 import pytest
 
@@ -134,3 +136,76 @@ def test_auto_fields_not_shown(client, settings):
     assert "2026-11-16" not in html
     assert "gemini" not in html.casefold()
     assert "confidence" not in html.casefold()
+
+
+@pytest.mark.django_db
+def test_csv_export_public_only_and_escaped(client, settings):
+    settings.CREATOR_PREVIEW = True
+    creator = _sample_profile()
+    target = _sample_target()
+    CreatorPreviewConnection.objects.create(
+        slug="csv-public-formula",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="=SUM(1,2)",
+        evidence_quote="=SUM(A1:A2)",
+        source_title="Post",
+        source_url="https://t.me/s/creatorone/40",
+        status="reviewed",
+        provenance="human",
+        source_date=dt.date(2026, 11, 15),
+        reviewed_on=dt.date(2026, 11, 16),
+    )
+    CreatorPreviewConnection.objects.create(
+        slug="csv-public-at",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="@handle",
+        evidence_quote="@brand_handle promo",
+        source_title="Post",
+        source_url="https://t.me/s/creatorone/41",
+        status="accepted",
+        provenance="model",
+    )
+    CreatorPreviewConnection.objects.create(
+        slug="csv-hidden-candidate",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="Candidate should stay out of CSV",
+        evidence_quote="Candidate quote",
+        source_title="Post",
+        source_url="https://t.me/s/creatorone/42",
+        status="candidate",
+        provenance="model",
+    )
+
+    ledger = client.get("/en/connections")
+    assert ledger.status_code == 200
+    assert "/en/connections.csv" in ledger.content.decode("utf-8")
+
+    resp = client.get("/en/connections.csv")
+    assert resp.status_code == 200
+    assert resp["Content-Type"].startswith("text/csv")
+
+    rows = list(csv.DictReader(io.StringIO(resp.content.decode("utf-8"))))
+    assert list(rows[0].keys()) == [
+        "id",
+        "source",
+        "target",
+        "kind",
+        "status",
+        "provenance",
+        "source_date",
+        "reviewed_on",
+        "evidence_quote",
+        "source_url",
+    ]
+    by_id = {row["id"]: row for row in rows}
+    assert "csv-hidden-candidate" not in by_id
+    assert by_id["csv-public-formula"]["evidence_quote"] == "'=SUM(A1:A2)"
+    assert by_id["csv-public-at"]["evidence_quote"] == "'@brand_handle promo"
+    assert by_id["csv-public-formula"]["source_date"] == "2026-11-15"
+    assert by_id["csv-public-formula"]["reviewed_on"] == "2026-11-16"

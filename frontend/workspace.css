@@ -89,7 +89,7 @@
 .button-outline:hover { background: #28323a; }
 .reset-link { font-size: 12px; color: var(--muted); padding: 10px 0; text-align: center; }
 .section-caption { display: flex; justify-content: space-between; align-items: baseline; gap: 15px; }
-.section-caption > a { font: 12px var(--mono); color: var(--teal); }
+.section-caption a { font: 12px var(--mono); color: var(--teal); }
 .evidence-page { max-width: 1080px; }
 .evidence-page .inspector-title { font-size: clamp(30px, 4vw, 52px); font-weight: 480; max-width: 880px; }
 .evidence-page .preview-source { border: 0; max-width: 820px; margin-top: 36px; }

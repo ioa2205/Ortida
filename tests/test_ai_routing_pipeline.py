@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 from django.conf import settings
 from django.core.management import call_command
+from django.utils import timezone
 
 from ortida.core import ai_router, creator_map, pipeline, preview_gemini, preview_triage, scrapers
 from ortida.core.models import (
@@ -80,8 +81,8 @@ def test_tiered_routing_primary_flash_lite_for_routine_post(monkeypatch):
     assert result.model_used == "gemini-3.5-flash-lite"
     assert result.escalated is False
     assert result.total_tokens == 520
-    # 400 / 1M * 0.075 + 120 / 1M * 0.30 = 0.000030 + 0.000036 = 0.000066
-    assert result.total_cost_usd == Decimal("0.000066")
+    # 400 / 1M * 0.30 + 120 / 1M * 2.50 = 0.000120 + 0.000300 = 0.000420
+    assert result.total_cost_usd == Decimal("0.000420")
     log = AIUsageLog.objects.get(ingest_post=post)
     assert log.tier == AIUsageLog.Tier.PRIMARY
     assert log.status == AIUsageLog.Status.SUCCESS
@@ -464,3 +465,59 @@ def test_source_url_verification_cyrillic_slug_and_telegram_search():
         not scrapers.is_verified_source_url(u)
         for u in TargetConnection.objects.values_list("source_url", flat=True)
     )
+
+
+@pytest.mark.django_db
+def test_monitors_processed_in_due_order():
+    now = timezone.now()
+    for idx in range(30):
+        CreatorPreviewMonitor.objects.create(
+            url=f"https://t.me/s/futurechan{idx}",
+            platform="telegram",
+            enabled=True,
+            next_check_at=now + dt.timedelta(days=5, minutes=idx),
+        )
+    CreatorPreviewMonitor.objects.create(
+        url="https://t.me/s/dueoldest",
+        platform="telegram",
+        enabled=True,
+        next_check_at=now - dt.timedelta(hours=1),
+    )
+
+    seen_urls: list[str] = []
+
+    def fake_fetch(url: str, **kwargs):
+        seen_urls.append(url)
+        return 200, b"<html></html>", "text/html"
+
+    pipeline.run_pipeline(
+        platforms=["telegram"],
+        auto_map=False,
+        use_ai=False,
+        fetch_fn=fake_fetch,
+    )
+
+    assert len(seen_urls) == 30
+    assert seen_urls[0] == "https://t.me/s/dueoldest"
+
+
+def test_cost_uses_current_prices():
+    assert ai_router.calculate_cost_usd("gemini-3.5-flash-lite", 1_000_000, 1_000_000) == Decimal("2.800000")
+    assert ai_router.calculate_cost_usd(
+        "gemini-3.5-flash-lite", 1_000_000, 0, cached_tokens=1_000_000
+    ) == Decimal("0.030000")
+
+    assert ai_router.calculate_cost_usd("gemini-3.1-flash-lite", 1_000_000, 1_000_000) == Decimal("1.750000")
+    assert ai_router.calculate_cost_usd(
+        "gemini-3.1-flash-lite", 1_000_000, 0, cached_tokens=1_000_000
+    ) == Decimal("0.025000")
+
+    assert ai_router.calculate_cost_usd("gemini-3.8-flash", 1_000_000, 1_000_000) == Decimal("4.500000")
+    assert ai_router.calculate_cost_usd(
+        "gemini-3.8-flash", 1_000_000, 0, cached_tokens=1_000_000
+    ) == Decimal("0.075000")
+
+    assert ai_router.calculate_cost_usd("gemini-4-hydrogen", 1_000_000, 1_000_000) == Decimal("9.000000")
+    assert ai_router.calculate_cost_usd(
+        "gemini-4-hydrogen", 1_000_000, 0, cached_tokens=1_000_000
+    ) == Decimal("0.075000")

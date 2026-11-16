@@ -386,6 +386,9 @@ msgstr "Изучить связи"
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
 
+msgid "Export CSV"
+msgstr "Экспорт CSV"
+
 msgid "Fee agreement documented"
 msgstr "Соглашение о вознаграждении документировано"
 
