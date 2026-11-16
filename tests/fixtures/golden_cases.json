@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "about": "Fixed cases for tests/test_extraction_golden.py. Texts are real posts found in the audit, shortened. `extract_output` is what a fake model returns for the extraction call; `verify_supported` is the fake verify answer. `expect` is what the code must store. The model is always faked in tests: these cases prove the code's accept/reject logic, not model quality.",
+  "targets": [
+    {"slug": "click", "display_name": "Click", "kind": "company"},
+    {"slug": "payme", "display_name": "Payme", "kind": "company"},
+    {"slug": "uzum-bank", "display_name": "Uzum Bank", "kind": "company"},
+    {"slug": "foydali", "display_name": "Foydali", "kind": "promo_network"},
+    {"slug": "black-russia", "display_name": "Black Russia", "kind": "brand"},
+    {"slug": "uzum-tezkor", "display_name": "Uzum Tezkor", "kind": "brand"},
+    {"slug": "tehnikum-awards", "display_name": "TEHNIKUM Awards", "kind": "event"},
+    {"slug": "uzcard", "display_name": "UZCARD", "kind": "brand"},
+    {"slug": "contact-school", "display_name": "Contact School", "kind": "learning_center", "aliases": ["contact.school.uz"]}
+  ],
+  "profiles": [
+    {"slug": "kurbanoff-net", "display_name": "Kurbanoff.net", "platform": "telegram", "handle": "kurbanoffnet"},
+    {"slug": "troll-uz", "display_name": "Troll.uz", "platform": "telegram", "handle": "trolluz"},
+    {"slug": "azimchik-vines", "display_name": "Azimchik Vines", "platform": "instagram", "handle": "azimchik.vines"},
+    {"slug": "mitti-me", "display_name": "Mitti.me", "platform": "instagram", "handle": "mitti.me"}
+  ],
+  "cases": [
+    {
+      "id": "G01-scam-warning-is-not-promotion",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/8821",
+      "text": "Разленились операторы «службы безопасности Клик»*, звонят уже с \"корейских\" номеров. Пришлось послать их сразу. * на самом деле эти мошенники никакого отношения ни к какой службе безопасности, тем более компании CLICK не имеют. #мошенники @KurbanoffNet",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "Click", "kind": "none", "stance": "criticism", "quote": "эти мошенники никакого отношения ни к какой службе безопасности, тем более компании CLICK не имеют", "subject_is_author": true}]},
+      "expect": {"connections": [], "rejected_reasons": ["stance_not_relationship"], "creator_risk_level": "none"}
+    },
+    {
+      "id": "G02-model-claims-promotion-with-invented-quote",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/8377",
+      "text": "Ура, до меня впервые дозвонились из “службы безопасности Click”. Но моя радость напугала их. @KurbanoffNet",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "Click", "kind": "promotion", "stance": "promotes", "quote": "Скачайте приложение Click и получите кешбэк", "subject_is_author": true}]},
+      "expect": {"connections": [], "rejected_reasons": ["quote_not_in_text"]}
+    },
+    {
+      "id": "G03-ceo-in-text-is-about-someone-else",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/7740",
+      "text": "Сергей Гимадиев, CEO Apelsin и председатель правления Uzum Bank, покидает свою должность и уходит из Uzum Group. Всего несколько лет назад Apelsin вошел в число лидеров наряду с Payme и Click.",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "Uzum Bank", "kind": "founding", "stance": "own_project", "quote": "Сергей Гимадиев, CEO Apelsin и председатель правления Uzum Bank", "subject_is_author": false}]},
+      "expect": {"connections": [], "rejected_reasons": ["subject_not_author"]}
+    },
+    {
+      "id": "G04-common-word-is-not-an-entity",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/14033",
+      "text": "Kecha Kun uz taklifiga binoan Abdurahmon Tashanov bilan birgalikda qurilish, reklama, blogerlar mavzusida ancha suhbat qildik. Tomosha qilinglar. Foydali suhbat bo’ldi deb o’ylayman. @trolluz",
+      "mentions": [],
+      "extract_output": {"connections": []},
+      "expect": {"connections": [], "rule_candidate_slugs_must_not_include": ["foydali"]}
+    },
+    {
+      "id": "G05-no-model-means-no-connection",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/9498",
+      "text": "Чего не скажешь о платёжных организациях типа Click, Payme, Paynet, Oson и других. Они не могут принимать вклады, выдавать кредиты.",
+      "mentions": [],
+      "use_ai": false,
+      "expect": {"connections": [], "post_status": "queued"}
+    },
+    {
+      "id": "G06-model-error-means-no-connection",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/9543",
+      "text": "О чем и говорилось - прилетел push от Click, где он предложил открыть мне карту.",
+      "mentions": [],
+      "extract_raises": true,
+      "expect": {"connections": [], "post_status": "queued"}
+    },
+    {
+      "id": "G07-real-promotion-with-promo-code",
+      "creator": "azimchik-vines", "platform": "instagram", "source_url": "https://www.instagram.com/reel/Del_R1WCrGU/",
+      "text": "BLACK RUSSIA o'yinini yuklab ol va AZIMCHIK promokodini kirit! Реклама @azimcik_rek",
+      "mentions": ["azimcik_rek"],
+      "extract_output": {"connections": [{"target_name": "Black Russia", "kind": "promotion", "stance": "promotes", "quote": "BLACK RUSSIA o'yinini yuklab ol va AZIMCHIK promokodini kirit!", "subject_is_author": true}]},
+      "verify_supported": true,
+      "expect": {"connections": [{"target": "black-russia", "kind": "promotion", "status": "candidate", "provenance": "model", "evidence_quote": "BLACK RUSSIA o'yinini yuklab ol va AZIMCHIK promokodini kirit!", "reviewed_on": null, "reviewed_by": "", "is_high_risk": false}]}
+    },
+    {
+      "id": "G08-same-post-twice-makes-one-connection",
+      "repeat_of": "G07-real-promotion-with-promo-code",
+      "expect": {"connection_count_after_second_run": 1}
+    },
+    {
+      "id": "G09-auto-accept-only-when-enabled-and-verified",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/12405",
+      "text": "Tug’ilgan kun! Meniki emas, Uzum Tezkorning tug’ilgan kuni :) Shu munosabat bilan 3 haftalik sovrinli o’yinlar o’tkazilyapti. Uzum Tezkor va Uzum Market uchun promokodlar.",
+      "mentions": [],
+      "settings": {"ORTIDA_AUTO_ACCEPT": true},
+      "extract_output": {"connections": [{"target_name": "Uzum Tezkor", "kind": "promotion", "stance": "promotes", "quote": "Uzum Tezkor va Uzum Market uchun promokodlar", "subject_is_author": true}]},
+      "verify_supported": true,
+      "expect": {"connections": [{"target": "uzum-tezkor", "kind": "promotion", "status": "accepted", "provenance": "model"}]}
+    },
+    {
+      "id": "G10-verify-says-no",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/12406",
+      "text": "Uzum Tezkor va Uzum Market uchun promokodlar.",
+      "mentions": [],
+      "settings": {"ORTIDA_AUTO_ACCEPT": true},
+      "extract_output": {"connections": [{"target_name": "Uzum Tezkor", "kind": "promotion", "stance": "promotes", "quote": "Uzum Tezkor va Uzum Market uchun promokodlar", "subject_is_author": true}]},
+      "verify_supported": false,
+      "expect": {"connections": [{"target": "uzum-tezkor", "kind": "promotion", "status": "candidate", "provenance": "model"}]}
+    },
+    {
+      "id": "G11-founding-is-never-auto-accepted",
+      "creator": "mitti-me", "platform": "instagram", "source_url": "https://www.instagram.com/mitti.me/",
+      "text": "Instagram bio: Основатель @contact.school.uz.",
+      "mentions": ["contact.school.uz"],
+      "settings": {"ORTIDA_AUTO_ACCEPT": true},
+      "extract_output": {"connections": [{"target_name": "contact.school.uz", "kind": "founding", "stance": "own_project", "quote": "Основатель @contact.school.uz", "subject_is_author": true}]},
+      "verify_supported": true,
+      "expect": {"connections": [{"target": "contact-school", "kind": "founding", "status": "candidate", "provenance": "model"}]}
+    },
+    {
+      "id": "G12-unknown-kind-is-rejected-not-coerced",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/12407",
+      "text": "Uzum Tezkor bilan hamkorlikda sovrinli o'yin.",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "Uzum Tezkor", "kind": "sponsorship_deal", "stance": "promotes", "quote": "Uzum Tezkor bilan hamkorlikda sovrinli o'yin", "subject_is_author": true}]},
+      "expect": {"connections": [], "rejected_reasons": ["invalid_kind"]}
+    },
+    {
+      "id": "G13-kind-incompatible-with-target-is-rejected-not-rewritten",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/12408",
+      "text": "Bugun Uzcard ofisida mehmon bo'lib, xodimlarga dars berdim.",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "UZCARD", "kind": "teaches_at", "stance": "promotes", "quote": "Bugun Uzcard ofisida mehmon bo'lib, xodimlarga dars berdim", "subject_is_author": true}]},
+      "expect": {"connections": [], "rejected_reasons": ["incompatible_target_kind"]}
+    },
+    {
+      "id": "G14-risk-words-do-not-label-the-author",
+      "creator": "kurbanoff-net", "platform": "telegram", "source_url": "https://t.me/s/kurbanoffnet/7849",
+      "text": "Увидел у Нуруддина в блоге что мошенники дозвонились до него с номера известного магазина. Это мошенничество с подменой номера, прокуратура уже предупреждала.",
+      "mentions": [],
+      "extract_output": {"connections": []},
+      "expect": {"connections": [], "creator_risk_level": "none", "all_target_risk_levels_unchanged": true}
+    },
+    {
+      "id": "G15-unknown-author-creates-nothing",
+      "creator": null, "author_handle": "new_fin_blogger", "platform": "telegram", "source_url": "https://t.me/s/new_fin_blogger/42",
+      "text": "BLACK RUSSIA o'yinini yuklab ol va promokodni kirit!",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "Black Russia", "kind": "promotion", "stance": "promotes", "quote": "BLACK RUSSIA o'yinini yuklab ol va promokodni kirit!", "subject_is_author": true}]},
+      "expect": {"connections": [], "profile_count_unchanged": true}
+    },
+    {
+      "id": "G16-target-not-in-text-is-rejected",
+      "creator": "troll-uz", "platform": "telegram", "source_url": "https://t.me/s/trolluz/12409",
+      "text": "Yangi telefon oldim, juda zo'r ekan. Havola profilda.",
+      "mentions": [],
+      "extract_output": {"connections": [{"target_name": "UZCARD", "kind": "promotion", "stance": "promotes", "quote": "Yangi telefon oldim, juda zo'r ekan", "subject_is_author": true}]},
+      "expect": {"connections": [], "rejected_reasons": ["target_not_in_text"]}
+    }
+  ]
+}

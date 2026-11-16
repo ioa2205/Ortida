@@ -156,3 +156,4 @@ GEMINI_API_KEY = _read_dotenv_var("GEMINI_API_KEY")
 GEMINI_PRIMARY_MODEL = os.environ.get("GEMINI_PRIMARY_MODEL", "gemini-3.5-flash-lite")
 GEMINI_FALLBACK_MODEL = os.environ.get("GEMINI_FALLBACK_MODEL", "gemini-3.8-flash")
 ORTIDA_ANALYTICS_ENABLED = os.environ.get("ORTIDA_ANALYTICS_ENABLED", "1") == "1"
+ORTIDA_AUTO_ACCEPT = os.environ.get("ORTIDA_AUTO_ACCEPT") == "1"

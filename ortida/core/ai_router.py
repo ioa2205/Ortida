@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -11,9 +12,9 @@ from typing import Any
 from django.conf import settings
 from django.utils.text import slugify
 
-from . import preview_gemini
-from .models import AIUsageLog, CreatorPreviewConnection, CreatorPreviewTarget, SocialPostIngest
-from .risk_watchlist import WATCHLISTED_ENTITIES, detect_complexity_signals, detect_risk_signals
+from . import preview_gemini, preview_triage
+from .models import AIUsageLog, CreatorPreviewTarget, SocialPostIngest
+from .relation_rules import MODEL_KINDS, NON_RELATION_STANCES, RELATION_STANCES, kind_allowed
 
 ONE_MILLION = Decimal("1000000")
 COST_QUANT = Decimal("0.000001")
@@ -151,11 +152,8 @@ _CYRILLIC_TO_LATIN = str.maketrans({
     "ч": "ch", "ш": "sh", "щ": "shch", "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu",
     "я": "ya", "ў": "o", "қ": "q", "ғ": "g", "ҳ": "h", "і": "i",
 })
-_COMMERCIAL_MENTION_CUE_RE = re.compile(
-    r"(?:#ad\b|reklama|hamkor|sponsor|partner|founder|ambassador|\bceo\b|co-founder|"
-    r"promo(?:kod)?|skidka|aksiya|kurs|academy|school|ta['’]?lim|основател|партн)",
-    re.IGNORECASE,
-)
+
+_active_telemetry: ContextVar[dict[str, Any] | None] = ContextVar("ortida_ai_telemetry", default=None)
 
 
 def _transliterate_cyrillic(text: str) -> str:
@@ -197,62 +195,47 @@ def _safe_entity_slug(raw_slug: str, raw_name: str) -> str:
             return slug
     return ""
 
-VALID_TARGET_KINDS = {choice for choice, _ in CreatorPreviewTarget.Kind.choices}
-VALID_CONNECTION_KINDS = {
-    choice for choice, _ in CreatorPreviewConnection.Kind.choices if choice != "high_risk_promo"
-}
-
-PIPELINE_SCHEMA: dict[str, Any] = {
+EXTRACTION_SCHEMA: dict[str, Any] = {
     "type": "OBJECT",
     "properties": {
-        "confidence": {"type": "NUMBER"},
-        "requires_deep_analysis": {"type": "BOOLEAN"},
-        "entities": {
-            "type": "ARRAY",
-            "items": {
-                "type": "OBJECT",
-                "properties": {
-                    "slug": {"type": "STRING"},
-                    "display_name": {"type": "STRING"},
-                    "kind": {"type": "STRING"},
-                    "parent_name": {"type": "STRING"},
-                    "specialty": {"type": "STRING"},
-                },
-                "required": ["display_name", "kind"],
-            },
-        },
         "connections": {
             "type": "ARRAY",
             "items": {
                 "type": "OBJECT",
                 "properties": {
-                    "source_name": {"type": "STRING"},
-                    "source_kind": {"type": "STRING"},
                     "target_name": {"type": "STRING"},
-                    "target_kind": {"type": "STRING"},
-                    "kind": {"type": "STRING"},
-                    "summary": {"type": "STRING"},
-                    "disclosure": {"type": "STRING"},
-                    "offer": {"type": "STRING"},
-                    "confidence": {"type": "NUMBER"},
+                    "kind": {"type": "STRING", "enum": [*MODEL_KINDS, "none"]},
+                    "stance": {"type": "STRING", "enum": [*(RELATION_STANCES + NON_RELATION_STANCES)]},
+                    "quote": {"type": "STRING"},
+                    "subject_is_author": {"type": "BOOLEAN"},
                 },
-                "required": ["source_name", "target_name", "target_kind", "kind", "summary"],
+                "required": ["target_name", "kind", "stance", "quote", "subject_is_author"],
             },
         },
     },
-    "required": ["confidence", "requires_deep_analysis", "entities", "connections"],
+    "required": ["connections"],
 }
 
-SYSTEM_PROMPT = (
-    "You are an investigative relationship-mapping extractor for public Uzbek, Russian, and English social posts "
-    "(Telegram, Instagram, YouTube, TikTok, and publisher articles across 2021-2026).\n"
-    "Extract only entities and relationships explicitly supported by the provided text:\n"
-    "- Entity kinds: public_figure, educator, company, brand, organization, agency, event, media, "
-    "it_course, learning_center, promo_network, investigated. Do NOT include the post author/creator itself as an entity.\n"
-    "- Connection kinds: promotion, campaign, collaboration, credit, award, contact, founding, "
-    "teaches_at, instructs_course, offers_course, network_member, affiliated_with.\n"
-    "- Never invent facts. Set confidence below 0.70 and requires_deep_analysis=true whenever disclosures are vague "
-    "or entities span multi-hop ownership/instruction chains."
+VERIFY_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "supported": {"type": "BOOLEAN"},
+    },
+    "required": ["supported"],
+}
+
+EXTRACTION_SYSTEM_PROMPT = (
+    "You read one public social media post and list commercial or professional relationships between the post's "
+    "AUTHOR and other named entities. Return an item only when the post itself states or shows the relationship. "
+    "For each item copy the exact words from the post that prove it into `quote`. Do not paraphrase. If the author "
+    "is reporting news, warning about scams, criticising, comparing, or just mentioning a name, set `stance` "
+    'accordingly and `kind` to "none". If the statement is about another person, set `subject_is_author` to false. '
+    "Never guess. An empty list is a correct answer."
+)
+
+VERIFY_SYSTEM_PROMPT = (
+    "You check whether a verbatim quote on its own proves the proposed relationship between the post author "
+    "and the target entity. Never guess beyond the quote."
 )
 
 
@@ -307,65 +290,6 @@ def estimate_fallback_equivalent_cost(
     )
 
 
-def decide_route(
-    text: str,
-    *,
-    mentions: list[str] | None = None,
-    local_cues: list[dict] | None = None,
-    force_tier: str | None = None,
-) -> tuple[str, str, dict[str, Any]]:
-    """Determine initial routing tier ('primary' vs 'fallback') and primary reason."""
-    complexity = detect_complexity_signals(text, mentions=mentions, local_cues=local_cues)
-    reasons: list[str] = list(complexity.get("reasons", []))
-    if force_tier in {"primary", "fallback"}:
-        return force_tier, reasons[0] if reasons else f"forced_{force_tier}", complexity
-    if complexity.get("is_high_risk"):
-        return "fallback", "high_risk_scandal", complexity
-    if complexity.get("is_ambiguous"):
-        return "fallback", "ambiguous_context", complexity
-    if complexity.get("is_multi_hop"):
-        return "fallback", "multi_hop_chain", complexity
-    return "primary", "routine_scrape", complexity
-
-
-def build_pipeline_request(
-    text: str,
-    *,
-    author_name: str = "",
-    author_handle: str = "",
-    platform: str = "telegram",
-    mentions: list[str] | None = None,
-    tier: str = "primary",
-) -> bytes:
-    """Serialize a structured-output Gemini generateContent payload."""
-    metadata_line = f"Platform: {platform}"
-    if author_name or author_handle:
-        metadata_line += f" | Author: {author_name} (@{author_handle})".strip()
-    if mentions:
-        metadata_line += f" | Mentions: {', '.join(mentions[:12])}"
-
-    thinking_level = "low" if tier == "fallback" else "minimal"
-    payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [
-            {
-                "role": "user",
-                "parts": [
-                    {"text": f"{metadata_line}\n\nPost text:\n{text[:6000]}"},
-                ],
-            },
-        ],
-        "generationConfig": {
-            "temperature": 0.1,
-            "maxOutputTokens": 2048,
-            "responseMimeType": "application/json",
-            "responseSchema": PIPELINE_SCHEMA,
-            "thinkingConfig": {"thinkingLevel": thinking_level},
-        },
-    }
-    return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
-
-
 def _resolve_canonical_alias(raw_name_or_slug: str) -> tuple[str, str, str] | None:
     key = raw_name_or_slug.lstrip("@").strip().casefold()
     if key in KNOWN_TARGET_ALIASES:
@@ -376,89 +300,95 @@ def _resolve_canonical_alias(raw_name_or_slug: str) -> tuple[str, str, str] | No
     return None
 
 
-def _sanitize_ai_output(
-    parsed: dict[str, Any],
-    *,
-    author_name: str = "",
-    author_handle: str = "",
-) -> dict[str, Any]:
-    confidence = float(parsed.get("confidence") or 0.5)
-    confidence = max(0.0, min(1.0, confidence))
-    requires_deep = bool(parsed.get("requires_deep_analysis"))
-    author_keys = {
-        slugify(author_name),
-        slugify(author_handle),
-        author_handle.lstrip("@").casefold(),
-    } - {""}
+def _normalize_alias_key(value: str) -> str:
+    return re.sub(r"[\W_]+", "", _transliterate_cyrillic(value or ""))
 
-    entities: list[dict[str, str]] = []
-    seen_entity_slugs: set[str] = set()
-    for raw in parsed.get("entities") or []:
-        if not isinstance(raw, dict):
-            continue
-        name = str(raw.get("display_name") or "").strip()[:120]
-        if not name:
-            continue
-        raw_slug = str(raw.get("slug") or name)
-        alias = _resolve_canonical_alias(raw_slug) or _resolve_canonical_alias(name)
-        if alias is not None:
-            slug, name, default_kind = alias
-            target_kind = default_kind
-        else:
-            if _is_noisy_mention_handle(raw_slug) or _is_noisy_mention_handle(name):
-                continue
-            slug = _safe_entity_slug(raw_slug, name)
-            target_kind = str(raw.get("kind") or "").strip()
-        if not slug or slug in author_keys or name.lstrip("@").casefold() in author_keys:
-            continue
-        if slug in seen_entity_slugs:
-            continue
-        seen_entity_slugs.add(slug)
-        entities.append({
-            "slug": slug,
-            "display_name": name,
-            "kind": target_kind,
-            "parent_name": str(raw.get("parent_name") or "").strip()[:120],
-            "specialty": str(raw.get("specialty") or "").strip()[:120],
-        })
 
-    connections: list[dict[str, Any]] = []
-    for raw in parsed.get("connections") or []:
-        if not isinstance(raw, dict):
-            continue
-        source_name = str(raw.get("source_name") or "").strip()[:120]
-        target_name = str(raw.get("target_name") or "").strip()[:120]
-        summary = str(raw.get("summary") or "").strip()[:1200]
-        if not source_name or not target_name or not summary:
-            continue
-        alias = _resolve_canonical_alias(target_name)
-        if alias is not None:
-            _t_slug, target_name, target_kind = alias
-        else:
-            if _is_noisy_mention_handle(target_name) or not _safe_entity_slug(target_name, target_name):
-                continue
-            target_kind = str(raw.get("target_kind") or "").strip()
-        if slugify(_transliterate_cyrillic(target_name)) in author_keys:
-            continue
-        conn_kind = str(raw.get("kind") or "").strip()
-        connections.append({
-            "source_name": source_name,
-            "source_kind": str(raw.get("source_kind") or "creator").strip()[:24],
-            "target_name": target_name,
-            "target_kind": target_kind,
-            "kind": conn_kind,
-            "summary": summary,
-            "disclosure": str(raw.get("disclosure") or "").strip()[:120],
-            "offer": str(raw.get("offer") or "").strip()[:240],
-            "confidence": max(0.0, min(1.0, float(raw.get("confidence") or confidence))),
-        })
+def resolve_target(name: str) -> CreatorPreviewTarget | None:
+    """Resolve an entity name or handle to an existing CreatorPreviewTarget, or None."""
+    raw = (name or "").strip()
+    if not raw:
+        return None
+    handle_key = raw.lstrip("@").strip().casefold()
+    ambiguous = preview_triage.normalize(handle_key) in preview_triage.AMBIGUOUS_NAMES
 
-    return {
-        "confidence": confidence,
-        "requires_deep_analysis": requires_deep,
-        "entities": entities,
-        "connections": connections,
+    alias = KNOWN_TARGET_ALIASES.get(handle_key)
+    if alias is not None:
+        target = CreatorPreviewTarget.objects.filter(slug=alias[0]).first()
+        if target is not None:
+            return target
+
+    if not ambiguous:
+        target = (
+            CreatorPreviewTarget.objects.filter(slug=raw).first()
+            or CreatorPreviewTarget.objects.filter(slug=handle_key).first()
+        )
+        if target is not None:
+            return target
+        target = CreatorPreviewTarget.objects.filter(display_name__iexact=raw).first()
+        if target is not None:
+            return target
+
+    norm_input = _normalize_alias_key(raw)
+    if norm_input:
+        for target in CreatorPreviewTarget.objects.all():
+            if any(_normalize_alias_key(str(entry)) == norm_input for entry in (target.aliases or [])):
+                return target
+    return None
+
+
+def validate_extracted(item: dict, *, post_text: str, mentions: list[str], target) -> str:
+    """Return "" if acceptable, otherwise the first failing reason code."""
+    kind = item.get("kind")
+    if kind not in MODEL_KINDS and kind != "none":
+        return "invalid_kind"
+
+    stance = item.get("stance")
+    if stance not in RELATION_STANCES or kind == "none":
+        return "stance_not_relationship"
+
+    if item.get("subject_is_author") is not True:
+        return "subject_not_author"
+
+    norm_quote = preview_triage.normalize(str(item.get("quote") or ""))
+    if len(norm_quote) < 8:
+        return "quote_too_short"
+
+    norm_text = preview_triage.normalize(post_text or "")
+    if norm_quote not in norm_text:
+        return "quote_not_in_text"
+
+    if target is None:
+        return "target_unresolved"
+
+    norm_mentions = {m.lstrip("@").strip().casefold() for m in (mentions or []) if m}
+    text_candidates = [target.display_name, target.slug, *(target.aliases or [])]
+    in_text = any(
+        (norm_cand := preview_triage.normalize(str(cand))) and norm_cand in norm_text
+        for cand in text_candidates
+        if cand
+    )
+    target_handles = {
+        k.lstrip("@").strip().casefold()
+        for k, v in KNOWN_TARGET_ALIASES.items()
+        if v[0] == target.slug
     }
+    for alias_val in target.aliases or []:
+        cleaned_alias = str(alias_val).lstrip("@").strip().casefold()
+        if cleaned_alias:
+            target_handles.add(cleaned_alias)
+    metadata = target.metadata or {}
+    for meta_key in ("telegram_handle", "instagram_handle"):
+        meta_val = str(metadata.get(meta_key) or "").lstrip("@").strip().casefold()
+        if meta_val:
+            target_handles.add(meta_val)
+    if not in_text and not norm_mentions.intersection(target_handles):
+        return "target_not_in_text"
+
+    if not kind_allowed(kind, target.kind):
+        return "incompatible_target_kind"
+
+    return ""
 
 
 def extract_rule_based_structure(
@@ -468,226 +398,180 @@ def extract_rule_based_structure(
     author_handle: str = "",
     platform: str = "telegram",
     mentions: list[str] | None = None,
-    known_targets: list[dict[str, str]] | None = None,
-) -> dict[str, Any]:
-    """Deterministic local extractor for entities, IT courses/educators, promo rings, and risk signals."""
-    lower = text.casefold()
-    source_label = author_name or (f"@{author_handle}" if author_handle else "Source channel")
-    risk_signals = detect_risk_signals(text, mentions)
-    complexity = detect_complexity_signals(text, mentions=mentions)
-    is_founder_cue = bool(re.search(r"(?i)\b(?:founder|co-founder|основатель|asoschisi|ceo)\b", lower))
-    is_ambassador_cue = bool(re.search(r"(?i)\b(?:ambassador|амбассадор|elchisi)\b", lower))
-    is_coauthor_cue = "coauthor" in lower or "collaborator" in lower
+    known_targets: list[dict[str, Any]] | None = None,
+) -> dict[str, list[str]]:
+    """Nominate candidate target slugs from normalized text and exact handle mentions."""
+    targets_list = (
+        known_targets
+        if known_targets is not None
+        else [
+            {"slug": t.slug, "display_name": t.display_name, "aliases": list(t.aliases or [])}
+            for t in CreatorPreviewTarget.objects.all()
+        ]
+    )
+    names = {t["slug"]: t["display_name"] for t in targets_list}
+    aliases = {t["slug"]: list(t.get("aliases") or []) for t in targets_list}
+    patterns = preview_triage.target_patterns(names, aliases)
+    candidates = set(preview_triage.matching_targets(preview_triage.normalize(text or ""), patterns))
 
-    entities: list[dict[str, str]] = []
-    connections: list[dict[str, Any]] = []
-    seen_slugs: set[str] = set()
-    seen_edges: set[tuple[str, str, str]] = set()
-
-    def add_entity(entity: dict[str, str]) -> None:
-        if entity["slug"] and entity["slug"] not in seen_slugs:
-            seen_slugs.add(entity["slug"])
-            entities.append(entity)
-
-    def add_connection(conn: dict[str, Any]) -> None:
-        key = (
-            slugify(conn["source_name"]),
-            slugify(conn["target_name"]),
-            conn["kind"],
-        )
-        if key[0] and key[1] and key not in seen_edges:
-            seen_edges.add(key)
-            connections.append(conn)
-
-    # 1. Watchlisted high-risk entities (e.g., Imarat Development, Iman Invest)
-    for sig in risk_signals:
-        slug = sig.get("slug") or ""
-        if slug and slug in WATCHLISTED_ENTITIES:
-            info = WATCHLISTED_ENTITIES[slug]
-            add_entity({
-                "slug": slug,
-                "display_name": info["display_name"],
-                "kind": info["kind"],
-                "parent_name": "",
-                "specialty": "",
-            })
-            conn_kind = "network_member" if info["kind"] == "promo_network" else "promotion"
-            add_connection({
-                "source_name": source_label,
-                "source_kind": "creator",
-                "target_name": info["display_name"],
-                "target_kind": info["kind"],
-                "kind": conn_kind,
-                "summary": f"{source_label} referenced {info['display_name']}.",
-                "disclosure": "",
-                "offer": "",
-                "confidence": 0.9,
-            })
-
-    # 1b. Canonical alias lookup across mentions
-    matched_targets: list[dict[str, str]] = []
-    for raw_mention in list(mentions or []):
-        alias = _resolve_canonical_alias(raw_mention)
-        if alias is None:
+    for raw_mention in mentions or []:
+        handle = raw_mention.lstrip("@").strip().casefold()
+        if not handle:
             continue
-        a_slug, a_name, a_kind = alias
-        entity_payload = {
-            "slug": a_slug,
-            "display_name": a_name,
-            "kind": a_kind,
-            "parent_name": "",
-            "specialty": "",
-        }
-        add_entity(entity_payload)
-        matched_targets.append(entity_payload)
-        conn_kind = "promotion"
-        if a_kind == "agency" and ("rek" in a_slug or "реклама" in lower):
-            conn_kind = "contact"
-        elif is_founder_cue:
-            conn_kind = "founding"
-        elif is_ambassador_cue:
-            conn_kind = "campaign"
-        elif is_coauthor_cue:
-            conn_kind = "collaboration"
-        elif a_kind == "learning_center" and complexity.get("is_educator_course"):
-            conn_kind = "teaches_at"
-        add_connection({
-            "source_name": source_label,
-            "source_kind": "creator",
-            "target_name": a_name,
-            "target_kind": a_kind,
-            "kind": conn_kind,
-            "summary": f"{source_label} published {platform} evidence linking to {a_name}.",
-            "disclosure": "",
-            "offer": "",
-            "confidence": 0.88,
-        })
+        if handle in KNOWN_TARGET_ALIASES:
+            candidates.add(KNOWN_TARGET_ALIASES[handle][0])
+        for target in targets_list:
+            if any(str(a).lstrip("@").strip().casefold() == handle for a in (target.get("aliases") or [])):
+                candidates.add(target["slug"])
 
-    # 2. Match known catalog targets (brands, learning centers, IT courses, educators, companies)
-    for target in known_targets or []:
-        t_name = target["display_name"]
-        t_slug = target["slug"]
-        t_kind = target["kind"]
-        name_hit = bool(re.search(rf"(?<!\w){re.escape(t_name.casefold())}(?!\w)", lower))
-        handle_hit = any(
-            m.lstrip("@").casefold().replace(".", "").replace("_", "")
-            == t_slug.replace("-", "")
-            for m in (mentions or [])
+    return {"candidate_targets": sorted(candidates)}
+
+
+def extract_connections(
+    text: str,
+    *,
+    author_name: str,
+    author_handle: str,
+    platform: str,
+    mentions: list[str],
+    candidate_names: list[str],
+    api_key: str,
+    model: str,
+) -> list[dict[str, Any]]:
+    """Extract candidate relationships with verbatim quotes using a strict schema."""
+    header = f"Platform: {platform}"
+    if author_name or author_handle:
+        header += f" | Author: {author_name} (@{author_handle})".strip()
+    if mentions:
+        header += f" | Mentions: {', '.join(mentions[:12])}"
+    candidates_str = ", ".join(candidate_names) if candidate_names else "none"
+    user_prompt = f"{header}\nKnown entities that may appear: {candidates_str}\n\nPost text:\n{text[:6000]}"
+    body = json.dumps(
+        {
+            "systemInstruction": {"parts": [{"text": EXTRACTION_SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.1,
+                "maxOutputTokens": 2048,
+                "responseMimeType": "application/json",
+                "responseSchema": EXTRACTION_SCHEMA,
+                "thinkingConfig": {"thinkingLevel": "minimal"},
+            },
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode()
+    telemetry = _active_telemetry.get()
+    try:
+        parsed, usage, latency_ms = preview_gemini.generate_raw(body, api_key, model=model)
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("connections"), list):
+            raise preview_gemini.InferenceError("Gemini returned invalid extraction structure.")
+        connections = [item for item in parsed["connections"] if isinstance(item, dict)]
+        if len(connections) != len(parsed["connections"]):
+            raise preview_gemini.InferenceError("Gemini returned non-object extraction item.")
+    except preview_gemini.InferenceError as exc:
+        if telemetry is not None:
+            log = _record_usage_log(
+                ingest_post=telemetry["ingest_post"],
+                model_name=model,
+                tier=AIUsageLog.Tier.PRIMARY,
+                routing_reason=telemetry["routing_reason"],
+                usage=None,
+                latency_ms=0,
+                status=AIUsageLog.Status.FAILED,
+                error_message=str(exc),
+                persist=telemetry["persist_logs"],
+            )
+            telemetry["logs"].append(log)
+        raise
+    if telemetry is not None:
+        log = _record_usage_log(
+            ingest_post=telemetry["ingest_post"],
+            model_name=model,
+            tier=AIUsageLog.Tier.PRIMARY,
+            routing_reason=telemetry["routing_reason"],
+            usage=usage,
+            latency_ms=latency_ms,
+            status=AIUsageLog.Status.SUCCESS,
+            connections_found=len(connections),
+            persist=telemetry["persist_logs"],
         )
-        if name_hit or handle_hit:
-            entity_payload = {
-                "slug": t_slug,
-                "display_name": t_name,
-                "kind": t_kind,
-                "parent_name": "",
-                "specialty": "",
-            }
-            add_entity(entity_payload)
-            matched_targets.append(entity_payload)
+        telemetry["logs"].append(log)
+    return connections
 
-            conn_kind = "promotion"
-            if t_kind == "learning_center" and complexity.get("is_educator_course"):
-                conn_kind = "teaches_at"
-            elif t_kind == "it_course":
-                conn_kind = "instructs_course" if complexity.get("is_educator_course") else "promotion"
-            elif t_kind == "promo_network":
-                conn_kind = "network_member"
-            elif t_kind == "public_figure":
-                conn_kind = "collaboration"
-            elif is_founder_cue:
-                conn_kind = "founding"
-            elif is_ambassador_cue:
-                conn_kind = "campaign"
 
-            add_connection({
-                "source_name": source_label,
-                "source_kind": "creator",
-                "target_name": t_name,
-                "target_kind": t_kind,
-                "kind": conn_kind,
-                "summary": f"{source_label} published {platform} content connecting to {t_name}.",
-                "disclosure": "",
-                "offer": "",
-                "confidence": 0.78,
-            })
-
-    # 3. Link educators/courses to learning centers if both appear in the same post
-    courses = [e for e in entities if e["kind"] == "it_course"]
-    centers = [e for e in entities if e["kind"] == "learning_center"]
-    educators = [e for e in entities if e["kind"] == "educator"]
-    for center in centers:
-        for course in courses:
-            add_connection({
-                "source_name": center["display_name"],
-                "source_kind": "learning_center",
-                "target_name": course["display_name"],
-                "target_kind": "it_course",
-                "kind": "offers_course",
-                "summary": f"{center['display_name']} offers {course['display_name']} mentioned alongside {source_label}.",
-                "disclosure": "",
-                "offer": "",
-                "confidence": 0.76,
-            })
-        for educator in educators:
-            add_connection({
-                "source_name": educator["display_name"],
-                "source_kind": "educator",
-                "target_name": center["display_name"],
-                "target_kind": "learning_center",
-                "kind": "teaches_at",
-                "summary": f"{educator['display_name']} teaches at {center['display_name']}.",
-                "disclosure": "",
-                "offer": "",
-                "confidence": 0.76,
-            })
-
-    # 4. Discovered external @mentions not yet matched to known targets
-    if not matched_targets and _COMMERCIAL_MENTION_CUE_RE.search(text):
-        for handle in (mentions or [])[:4]:
-            cleaned = handle.lstrip("@")
-            if (
-                not cleaned
-                or cleaned.casefold() == author_handle.casefold()
-                or _is_noisy_mention_handle(cleaned)
-            ):
-                continue
-            slug_val = _safe_entity_slug(cleaned, cleaned)
-            if not slug_val:
-                continue
-            mention_kind = "learning_center" if any(
-                kw in cleaned.casefold() for kw in ("academy", "school", "ta'lim", "talim", "edu", "pdp", "najot")
-            ) else "company"
-            display = cleaned.replace("_", " ").replace(".", " ").title()
-            add_entity({
-                "slug": slug_val,
-                "display_name": display,
-                "kind": mention_kind,
-                "parent_name": "",
-                "specialty": "",
-            })
-            add_connection({
-                "source_name": source_label,
-                "source_kind": "creator",
-                "target_name": display,
-                "target_kind": mention_kind,
-                "kind": "teaches_at" if mention_kind == "learning_center" and complexity.get("is_educator_course") else "promotion",
-                "summary": f"{source_label} mentioned @{cleaned} on {platform}.",
-                "disclosure": "",
-                "offer": "",
-                "confidence": 0.62,
-            })
-
-    return {
-        "confidence": 0.85 if (entities or risk_signals) else 0.55,
-        "requires_deep_analysis": bool(complexity.get("reasons")) and not entities,
-        "entities": entities,
-        "connections": connections,
-    }
+def verify_connection(
+    *,
+    author_name: str,
+    target_name: str,
+    kind: str,
+    quote: str,
+    api_key: str,
+    model: str,
+) -> bool:
+    """Verify independently from the quote alone whether the proposed relationship holds."""
+    user_prompt = (
+        f"Author: {author_name}\n"
+        f"Target: {target_name}\n"
+        f"Kind: {kind}\n"
+        f"Quote: {quote}\n\n"
+        "Does this quote, on its own, show that the author has this relationship with the target?"
+    )
+    body = json.dumps(
+        {
+            "systemInstruction": {"parts": [{"text": VERIFY_SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.0,
+                "maxOutputTokens": 256,
+                "responseMimeType": "application/json",
+                "responseSchema": VERIFY_SCHEMA,
+                "thinkingConfig": {"thinkingLevel": "low"},
+            },
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).encode()
+    telemetry = _active_telemetry.get()
+    try:
+        parsed, usage, latency_ms = preview_gemini.generate_raw(body, api_key, model=model)
+        if not isinstance(parsed, dict) or type(parsed.get("supported")) is not bool:
+            raise preview_gemini.InferenceError("Gemini returned invalid verification output.")
+        supported = bool(parsed["supported"])
+    except preview_gemini.InferenceError as exc:
+        if telemetry is not None:
+            log = _record_usage_log(
+                ingest_post=telemetry["ingest_post"],
+                model_name=model,
+                tier=AIUsageLog.Tier.FALLBACK,
+                routing_reason="verify_connection",
+                usage=None,
+                latency_ms=0,
+                status=AIUsageLog.Status.FAILED,
+                error_message=str(exc),
+                persist=telemetry["persist_logs"],
+            )
+            telemetry["logs"].append(log)
+        raise
+    if telemetry is not None:
+        log = _record_usage_log(
+            ingest_post=telemetry["ingest_post"],
+            model_name=model,
+            tier=AIUsageLog.Tier.FALLBACK,
+            routing_reason="verify_connection",
+            usage=usage,
+            latency_ms=latency_ms,
+            status=AIUsageLog.Status.SUCCESS,
+            connections_found=1 if supported else 0,
+            persist=telemetry["persist_logs"],
+        )
+        telemetry["logs"].append(log)
+    return supported
 
 
 @dataclass
 class RoutedAnalysisResult:
-    """Outcome of tiered Gemini / fallback / rule analysis for one ingested post."""
+    """Outcome of extract-validate-verify analysis for one ingested post."""
 
     tier_used: str
     model_used: str
@@ -754,31 +638,6 @@ def _record_usage_log(
     return AIUsageLog(**kwargs)
 
 
-def _merge_with_rules(ai_output: dict[str, Any], rule_output: dict[str, Any]) -> dict[str, Any]:
-    """Combine AI findings with deterministic entity and connection candidates."""
-    entities_by_slug = {e["slug"]: e for e in ai_output.get("entities", [])}
-    for ent in rule_output.get("entities", []):
-        if ent["slug"] not in entities_by_slug:
-            entities_by_slug[ent["slug"]] = ent
-
-    connections = list(ai_output.get("connections", []))
-    seen_edges = {
-        (slugify(c["source_name"]), slugify(c["target_name"]), c["kind"]) for c in connections
-    }
-    for conn in rule_output.get("connections", []):
-        key = (slugify(conn["source_name"]), slugify(conn["target_name"]), conn["kind"])
-        if key not in seen_edges:
-            seen_edges.add(key)
-            connections.append(conn)
-
-    return {
-        "confidence": ai_output.get("confidence", rule_output.get("confidence", 0.5)),
-        "requires_deep_analysis": ai_output.get("requires_deep_analysis", False),
-        "entities": list(entities_by_slug.values()),
-        "connections": connections,
-    }
-
-
 def route_and_analyze(
     text: str,
     *,
@@ -788,7 +647,7 @@ def route_and_analyze(
     platform: str = "telegram",
     mentions: list[str] | None = None,
     local_cues: list[dict] | None = None,
-    known_targets: list[dict[str, str]] | None = None,
+    known_targets: list[dict[str, Any]] | None = None,
     api_key: str = "",
     use_ai: bool = True,
     force_tier: str | None = None,
@@ -797,245 +656,132 @@ def route_and_analyze(
     max_fallback: int | None = None,
     persist_logs: bool = True,
 ) -> RoutedAnalysisResult:
-    """Analyze a social post using Gemini 3.5 Flash Lite primary routing and Flash 3.8 escalation/fallback."""
-    rule_output = extract_rule_based_structure(
+    """Run candidate nomination, strict LLM extraction, deterministic validation, and quote verification."""
+    del local_cues, force_tier
+    if ingest_post is not None and ingest_post.creator_id is None:
+        return RoutedAnalysisResult(
+            tier_used="none",
+            model_used="",
+            routing_reason="no_attributed_author",
+            used_ai=False,
+            structured={"connections": [], "rejected": []},
+        )
+
+    budgets = budget_state if budget_state is not None else {"primary": 0, "fallback": 0}
+    if not use_ai or not api_key or (max_primary is not None and budgets.get("primary", 0) >= max_primary):
+        return RoutedAnalysisResult(
+            tier_used="none",
+            model_used="",
+            routing_reason="no_model_verdict",
+            used_ai=False,
+            structured={"connections": [], "rejected": []},
+        )
+
+    targets_list = (
+        known_targets
+        if known_targets is not None
+        else [
+            {"slug": t.slug, "display_name": t.display_name, "aliases": list(t.aliases or [])}
+            for t in CreatorPreviewTarget.objects.all()
+        ]
+    )
+    names_by_slug = {t["slug"]: t["display_name"] for t in targets_list}
+    for alias_slug, alias_name, _kind in KNOWN_TARGET_ALIASES.values():
+        names_by_slug.setdefault(alias_slug, alias_name)
+
+    candidate_slugs = extract_rule_based_structure(
         text,
         author_name=author_name,
         author_handle=author_handle,
         platform=platform,
         mentions=mentions,
-        known_targets=known_targets,
-    )
-    initial_tier, reason, _complexity = decide_route(
-        text, mentions=mentions, local_cues=local_cues, force_tier=force_tier,
-    )
+        known_targets=targets_list,
+    )["candidate_targets"]
+    candidate_names = [names_by_slug[s] for s in candidate_slugs if s in names_by_slug]
 
-    if not use_ai or not api_key:
-        return RoutedAnalysisResult(
-            tier_used="none",
-            model_used="rules-only",
-            routing_reason=reason,
-            used_ai=False,
-            structured=rule_output,
-        )
-
-    budgets = budget_state if budget_state is not None else {"primary": 0, "fallback": 0}
-    logs: list[AIUsageLog] = []
     primary_model = primary_model_name()
     fallback_model = fallback_model_name()
-    chosen_tier = initial_tier
+    logs: list[AIUsageLog] = []
+    budgets["primary"] = budgets.get("primary", 0) + 1
 
-    # Respect primary budget cap if exhausted; escalate if fallback budget permits.
-    if chosen_tier == "primary" and max_primary is not None and budgets.get("primary", 0) >= max_primary:
-        chosen_tier = "fallback"
-        reason = "primary_budget_cap"
-
-    if chosen_tier == "fallback":
-        if max_fallback is not None and budgets.get("fallback", 0) >= max_fallback:
-            return RoutedAnalysisResult(
-                tier_used="none",
-                model_used="rules-only",
-                routing_reason="fallback_budget_exhausted",
-                used_ai=False,
-                structured=rule_output,
-            )
-        budgets["fallback"] = budgets.get("fallback", 0) + 1
-        body = build_pipeline_request(
-            text, author_name=author_name, author_handle=author_handle,
-            platform=platform, mentions=mentions, tier="fallback",
-        )
+    telemetry_token = _active_telemetry.set({
+        "ingest_post": ingest_post,
+        "routing_reason": "extract_connections",
+        "persist_logs": persist_logs,
+        "logs": logs,
+    })
+    try:
         try:
-            parsed, usage, latency_ms = preview_gemini.generate_raw(body, api_key, model=fallback_model)
-            sanitized = _merge_with_rules(
-                _sanitize_ai_output(parsed, author_name=author_name, author_handle=author_handle),
-                rule_output,
-            )
-            log = _record_usage_log(
-                ingest_post=ingest_post,
-                model_name=fallback_model,
-                tier=AIUsageLog.Tier.FALLBACK,
-                routing_reason=reason,
-                usage=usage,
-                latency_ms=latency_ms,
-                status=AIUsageLog.Status.SUCCESS,
-                confidence=sanitized["confidence"],
-                entities_found=len(sanitized["entities"]),
-                connections_found=len(sanitized["connections"]),
-                persist=persist_logs,
-            )
-            logs.append(log)
-            return RoutedAnalysisResult(
-                tier_used="fallback",
-                model_used=fallback_model,
-                routing_reason=reason,
-                used_ai=True,
-                structured=sanitized,
-                usage_logs=logs,
-                total_cost_usd=log.estimated_cost_usd,
-                total_tokens=log.total_tokens,
+            extracted = extract_connections(
+                text,
+                author_name=author_name,
+                author_handle=author_handle,
+                platform=platform,
+                mentions=list(mentions or []),
+                candidate_names=candidate_names,
+                api_key=api_key,
+                model=primary_model,
             )
         except preview_gemini.InferenceError as exc:
-            log = _record_usage_log(
-                ingest_post=ingest_post,
-                model_name=fallback_model,
-                tier=AIUsageLog.Tier.FALLBACK,
-                routing_reason=reason,
-                usage=None,
-                latency_ms=0,
-                status=AIUsageLog.Status.FAILED,
-                error_message=str(exc),
-                persist=persist_logs,
-            )
-            logs.append(log)
             return RoutedAnalysisResult(
-                tier_used="fallback",
-                model_used=fallback_model,
-                routing_reason=reason,
+                tier_used="none",
+                model_used=primary_model,
+                routing_reason="model_error",
                 used_ai=False,
-                structured=rule_output,
+                structured={"connections": [], "rejected": []},
                 usage_logs=logs,
+                total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
+                total_tokens=sum(entry.total_tokens for entry in logs),
                 error=str(exc),
             )
 
-    # Primary tier execution (Gemini 3.5 Flash Lite), with automatic escalation to Flash 3.8 when needed.
-    budgets["primary"] = budgets.get("primary", 0) + 1
-    body = build_pipeline_request(
-        text, author_name=author_name, author_handle=author_handle,
-        platform=platform, mentions=mentions, tier="primary",
+        valid_items: list[dict[str, Any]] = []
+        rejected_items: list[dict[str, Any]] = []
+        mentions_list = list(mentions or [])
+        for raw_item in extracted:
+            target = resolve_target(str(raw_item.get("target_name") or ""))
+            reason = validate_extracted(
+                raw_item, post_text=text, mentions=mentions_list, target=target,
+            )
+            if reason:
+                rejected_items.append({**raw_item, "rejected": reason})
+            else:
+                valid_items.append({
+                    **raw_item,
+                    "target_slug": target.slug,
+                    "target_display_name": target.display_name,
+                })
+
+        verify_attempted = False
+        for item in valid_items:
+            if max_fallback is None or budgets.get("fallback", 0) < max_fallback:
+                budgets["fallback"] = budgets.get("fallback", 0) + 1
+                verify_attempted = True
+                try:
+                    verified = verify_connection(
+                        author_name=author_name,
+                        target_name=item["target_display_name"],
+                        kind=item["kind"],
+                        quote=item["quote"],
+                        api_key=api_key,
+                        model=fallback_model,
+                    )
+                except preview_gemini.InferenceError:
+                    verified = False
+            else:
+                verified = False
+            item["verified"] = bool(verified)
+    finally:
+        _active_telemetry.reset(telemetry_token)
+
+    return RoutedAnalysisResult(
+        tier_used="both" if verify_attempted else "primary",
+        model_used=primary_model,
+        routing_reason="extracted",
+        escalated=verify_attempted,
+        used_ai=True,
+        structured={"connections": valid_items, "rejected": rejected_items},
+        usage_logs=logs,
+        total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
+        total_tokens=sum(entry.total_tokens for entry in logs),
     )
-    primary_sanitized: dict[str, Any] | None = None
-    escalate_reason = ""
-    try:
-        parsed, usage, latency_ms = preview_gemini.generate_raw(body, api_key, model=primary_model)
-        primary_sanitized = _merge_with_rules(
-            _sanitize_ai_output(parsed, author_name=author_name, author_handle=author_handle),
-            rule_output,
-        )
-        if primary_sanitized["confidence"] < 0.75:
-            escalate_reason = "low_confidence_escalation"
-        elif primary_sanitized["requires_deep_analysis"]:
-            escalate_reason = "deep_analysis_escalation"
-
-        primary_status = (
-            AIUsageLog.Status.ESCALATED if escalate_reason else AIUsageLog.Status.SUCCESS
-        )
-        primary_log = _record_usage_log(
-            ingest_post=ingest_post,
-            model_name=primary_model,
-            tier=AIUsageLog.Tier.PRIMARY,
-            routing_reason=reason,
-            usage=usage,
-            latency_ms=latency_ms,
-            status=primary_status,
-            confidence=primary_sanitized["confidence"],
-            entities_found=len(primary_sanitized["entities"]),
-            connections_found=len(primary_sanitized["connections"]),
-            persist=persist_logs,
-        )
-        logs.append(primary_log)
-    except preview_gemini.InferenceError as exc:
-        escalate_reason = "failed_primary_escalation"
-        primary_log = _record_usage_log(
-            ingest_post=ingest_post,
-            model_name=primary_model,
-            tier=AIUsageLog.Tier.PRIMARY,
-            routing_reason=reason,
-            usage=None,
-            latency_ms=0,
-            status=AIUsageLog.Status.FAILED,
-            error_message=str(exc),
-            persist=persist_logs,
-        )
-        logs.append(primary_log)
-
-    if not escalate_reason and primary_sanitized is not None:
-        return RoutedAnalysisResult(
-            tier_used="primary",
-            model_used=primary_model,
-            routing_reason=reason,
-            used_ai=True,
-            structured=primary_sanitized,
-            usage_logs=logs,
-            total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
-            total_tokens=sum(entry.total_tokens for entry in logs),
-        )
-
-    # Check fallback budget before escalating from primary to Flash 3.8.
-    can_escalate = max_fallback is None or budgets.get("fallback", 0) < max_fallback
-    if not can_escalate:
-        fallback_struct = primary_sanitized if primary_sanitized is not None else rule_output
-        return RoutedAnalysisResult(
-            tier_used="primary" if primary_sanitized is not None else "none",
-            model_used=primary_model if primary_sanitized is not None else "rules-only",
-            routing_reason=escalate_reason or reason,
-            used_ai=primary_sanitized is not None,
-            structured=fallback_struct,
-            usage_logs=logs,
-            total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
-            total_tokens=sum(entry.total_tokens for entry in logs),
-        )
-
-    budgets["fallback"] = budgets.get("fallback", 0) + 1
-    fallback_body = build_pipeline_request(
-        text, author_name=author_name, author_handle=author_handle,
-        platform=platform, mentions=mentions, tier="fallback",
-    )
-    try:
-        fb_parsed, fb_usage, fb_latency_ms = preview_gemini.generate_raw(
-            fallback_body, api_key, model=fallback_model,
-        )
-        fb_sanitized = _merge_with_rules(
-            _sanitize_ai_output(fb_parsed, author_name=author_name, author_handle=author_handle),
-            rule_output,
-        )
-        fb_log = _record_usage_log(
-            ingest_post=ingest_post,
-            model_name=fallback_model,
-            tier=AIUsageLog.Tier.FALLBACK,
-            routing_reason=escalate_reason,
-            usage=fb_usage,
-            latency_ms=fb_latency_ms,
-            status=AIUsageLog.Status.SUCCESS,
-            confidence=fb_sanitized["confidence"],
-            entities_found=len(fb_sanitized["entities"]),
-            connections_found=len(fb_sanitized["connections"]),
-            persist=persist_logs,
-        )
-        logs.append(fb_log)
-        return RoutedAnalysisResult(
-            tier_used="both",
-            model_used=fallback_model,
-            routing_reason=escalate_reason,
-            escalated=True,
-            used_ai=True,
-            structured=fb_sanitized,
-            usage_logs=logs,
-            total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
-            total_tokens=sum(entry.total_tokens for entry in logs),
-        )
-    except preview_gemini.InferenceError as exc:
-        fb_log = _record_usage_log(
-            ingest_post=ingest_post,
-            model_name=fallback_model,
-            tier=AIUsageLog.Tier.FALLBACK,
-            routing_reason=escalate_reason,
-            usage=None,
-            latency_ms=0,
-            status=AIUsageLog.Status.FAILED,
-            error_message=str(exc),
-            persist=persist_logs,
-        )
-        logs.append(fb_log)
-        best_struct = primary_sanitized if primary_sanitized is not None else rule_output
-        return RoutedAnalysisResult(
-            tier_used="primary" if primary_sanitized is not None else "none",
-            model_used=fallback_model,
-            routing_reason=escalate_reason,
-            escalated=True,
-            used_ai=primary_sanitized is not None,
-            structured=best_struct,
-            usage_logs=logs,
-            total_cost_usd=sum((entry.estimated_cost_usd for entry in logs), Decimal("0.000000")),
-            total_tokens=sum(entry.total_tokens for entry in logs),
-            error=str(exc),
-        )

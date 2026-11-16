@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 from decimal import Decimal
 
@@ -10,6 +11,7 @@ from ortida.core.models import (
     AIUsageLog,
     CreatorPreviewConnection,
     CreatorPreviewMonitor,
+    CreatorPreviewProfile,
     CreatorPreviewTarget,
     PipelineRunLog,
     SocialPostIngest,
@@ -19,35 +21,30 @@ from ortida.core.models import (
 
 @pytest.mark.django_db
 def test_tiered_routing_primary_flash_lite_for_routine_post(monkeypatch):
+    creator = CreatorPreviewProfile.objects.create(
+        slug="test-blogger",
+        display_name="Test Blogger",
+        platform="telegram",
+        handle="test_blogger",
+        source_title="Telegram · @test_blogger",
+        source_url="https://t.me/s/test_blogger",
+        checked_on=dt.date(2026, 11, 16),
+    )
+    CreatorPreviewTarget.objects.create(slug="uzum-market", display_name="Uzum Market", kind="company")
+
     def fake_generate(body, api_key, *, model="", timeout=60):
         assert model == "gemini-3.5-flash-lite"
         return (
             {
-                "confidence": 0.92,
-                "requires_deep_analysis": False,
-                "entities": [
-                    {
-                        "slug": "uzum-market",
-                        "display_name": "Uzum Market",
-                        "kind": "company",
-                        "risk_level": "none",
-                    },
-                ],
                 "connections": [
                     {
-                        "source_name": "Test Blogger",
-                        "source_kind": "creator",
                         "target_name": "Uzum Market",
-                        "target_kind": "company",
                         "kind": "promotion",
-                        "summary": "Shared Uzum Market promo code in routine Telegram post.",
-                        "is_high_risk": False,
-                        "disclosure": "reklama",
-                        "offer": "TEST15",
-                        "confidence": 0.92,
+                        "stance": "promotes",
+                        "quote": "Uzum Market promo code TEST15 is active this week.",
+                        "subject_is_author": True,
                     },
                 ],
-                "risk_assessment": {"is_high_risk": False, "risk_level": "none"},
             },
             {
                 "promptTokenCount": 400,
@@ -62,6 +59,7 @@ def test_tiered_routing_primary_flash_lite_for_routine_post(monkeypatch):
     monkeypatch.setattr(preview_gemini, "generate_raw", fake_generate)
     post = SocialPostIngest.objects.create(
         platform="telegram",
+        creator=creator,
         author_handle="test_blogger",
         source_url="https://t.me/test_blogger/101",
         raw_text="Uzum Market promo code TEST15 is active this week. #reklama",
@@ -75,6 +73,7 @@ def test_tiered_routing_primary_flash_lite_for_routine_post(monkeypatch):
         platform="telegram",
         api_key="test-key",
         use_ai=True,
+        max_fallback=0,
     )
 
     assert result.tier_used == "primary"
@@ -90,42 +89,48 @@ def test_tiered_routing_primary_flash_lite_for_routine_post(monkeypatch):
 
 @pytest.mark.django_db
 def test_tiered_routing_direct_fallback_flash_38_for_imarat_scandal(monkeypatch):
+    creator = CreatorPreviewProfile.objects.create(
+        slug="promo-creator",
+        display_name="Promo Creator",
+        platform="instagram",
+        handle="promo_creator",
+        source_title="Instagram · @promo_creator",
+        source_url="https://www.instagram.com/promo_creator/",
+        checked_on=dt.date(2026, 11, 16),
+    )
+    CreatorPreviewTarget.objects.create(
+        slug="imarat-development",
+        display_name="Imarat Development",
+        kind="investigated",
+        aliases=["imarat_development"],
+    )
     models_called = []
 
     def fake_generate(body, api_key, *, model="", timeout=60):
         models_called.append(model)
-        return (
-            {
-                "confidence": 0.94,
-                "requires_deep_analysis": False,
-                "entities": [
-                    {
-                        "slug": "imarat-development",
-                        "display_name": "Imarat Development",
-                        "kind": "investigated",
-                        "risk_level": "investigated",
-                        "risk_category": "real_estate_dispute",
-                    },
-                ],
-                "connections": [
-                    {
-                        "source_name": "Promo Creator",
-                        "source_kind": "creator",
-                        "target_name": "Imarat Development",
-                        "target_kind": "investigated",
-                        "kind": "high_risk_promo",
-                        "summary": "Promoted Imarat Development apartment installment campaign.",
-                        "is_high_risk": True,
-                        "risk_flag_reason": "Matched investigated real estate watchlist",
-                        "confidence": 0.94,
-                    },
-                ],
-                "risk_assessment": {
-                    "is_high_risk": True,
-                    "risk_level": "investigated",
-                    "risk_category": "real_estate_dispute",
+        if model == "gemini-3.5-flash-lite":
+            return (
+                {
+                    "connections": [
+                        {
+                            "target_name": "Imarat Development",
+                            "kind": "promotion",
+                            "stance": "promotes",
+                            "quote": "Imarat Development boshlang'ich to'lovsiz uy va bo'lib to'lashga kvartira taklif qiladi.",
+                            "subject_is_author": True,
+                        },
+                    ],
                 },
-            },
+                {
+                    "promptTokenCount": 400,
+                    "candidatesTokenCount": 120,
+                    "thoughtsTokenCount": 0,
+                    "totalTokenCount": 520,
+                },
+                85,
+            )
+        return (
+            {"supported": True},
             {
                 "promptTokenCount": 500,
                 "candidatesTokenCount": 200,
@@ -138,6 +143,7 @@ def test_tiered_routing_direct_fallback_flash_38_for_imarat_scandal(monkeypatch)
     monkeypatch.setattr(preview_gemini, "generate_raw", fake_generate)
     post = SocialPostIngest.objects.create(
         platform="instagram",
+        creator=creator,
         author_handle="promo_creator",
         source_url="https://www.instagram.com/p/imarat-101/",
         raw_text="Imarat Development boshlang'ich to'lovsiz uy va bo'lib to'lashga kvartira taklif qiladi.",
@@ -155,17 +161,32 @@ def test_tiered_routing_direct_fallback_flash_38_for_imarat_scandal(monkeypatch)
         use_ai=True,
     )
 
-    assert models_called == ["gemini-3.8-flash"]
-    assert result.tier_used == "fallback"
-    assert result.routing_reason == "high_risk_scandal"
-    log = AIUsageLog.objects.get(ingest_post=post)
-    assert log.tier == AIUsageLog.Tier.FALLBACK
-    assert log.thought_tokens == 150
+    assert models_called == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
+    assert result.tier_used == "both"
+    assert result.model_used == "gemini-3.5-flash-lite"
+    assert result.structured["connections"][0]["verified"] is True
+    fb_log = AIUsageLog.objects.get(ingest_post=post, tier=AIUsageLog.Tier.FALLBACK)
+    assert fb_log.thought_tokens == 150
     assert result.total_cost_usd > Decimal("0")
 
 
 @pytest.mark.django_db
 def test_tiered_routing_low_confidence_escalation_and_primary_failure(monkeypatch):
+    creator = CreatorPreviewProfile.objects.create(
+        slug="mentor-uz",
+        display_name="Mentor",
+        platform="telegram",
+        handle="mentor_uz",
+        source_title="Telegram · @mentor_uz",
+        source_url="https://t.me/s/mentor_uz",
+        checked_on=dt.date(2026, 11, 16),
+    )
+    CreatorPreviewTarget.objects.create(
+        slug="najot-talim",
+        display_name="Najot Ta'lim",
+        kind="learning_center",
+        aliases=["najot_talim", "najottalim"],
+    )
     calls = []
 
     def fake_generate(body, api_key, *, model="", timeout=60):
@@ -173,47 +194,25 @@ def test_tiered_routing_low_confidence_escalation_and_primary_failure(monkeypatc
         if model == "gemini-3.5-flash-lite":
             return (
                 {
-                    "confidence": 0.52,
-                    "requires_deep_analysis": True,
-                    "entities": [],
-                    "connections": [],
-                    "risk_assessment": {"is_high_risk": False, "risk_level": "none"},
+                    "connections": [
+                        {
+                            "target_name": "Najot Ta'lim",
+                            "kind": "teaches_at",
+                            "stance": "promotes",
+                            "quote": "Darslarimiz yangi oqimda boshlanmoqda @najot_talim",
+                            "subject_is_author": True,
+                        },
+                    ],
                 },
                 {"promptTokenCount": 200, "candidatesTokenCount": 50, "totalTokenCount": 250},
                 45,
             )
-        return (
-            {
-                "confidence": 0.91,
-                "requires_deep_analysis": False,
-                "entities": [
-                    {
-                        "slug": "najot-talim",
-                        "display_name": "Najot Ta'lim",
-                        "kind": "learning_center",
-                        "risk_level": "none",
-                    },
-                ],
-                "connections": [
-                    {
-                        "source_name": "Mentor",
-                        "source_kind": "creator",
-                        "target_name": "Najot Ta'lim",
-                        "target_kind": "learning_center",
-                        "kind": "teaches_at",
-                        "summary": "Teaches software bootcamp at Najot Ta'lim.",
-                        "confidence": 0.91,
-                    },
-                ],
-                "risk_assessment": {"is_high_risk": False, "risk_level": "none"},
-            },
-            {"promptTokenCount": 300, "candidatesTokenCount": 140, "thoughtsTokenCount": 80, "totalTokenCount": 520},
-            140,
-        )
+        raise preview_gemini.InferenceError("HTTP 503 verify")
 
     monkeypatch.setattr(preview_gemini, "generate_raw", fake_generate)
     post = SocialPostIngest.objects.create(
         platform="telegram",
+        creator=creator,
         author_handle="mentor_uz",
         source_url="https://t.me/mentor_uz/55",
         raw_text="Darslarimiz yangi oqimda boshlanmoqda @najot_talim",
@@ -231,31 +230,31 @@ def test_tiered_routing_low_confidence_escalation_and_primary_failure(monkeypatc
     )
 
     assert calls == ["gemini-3.5-flash-lite", "gemini-3.8-flash"]
-    assert result.escalated is True
     assert result.tier_used == "both"
+    assert result.structured["connections"][0]["verified"] is False
     logs = list(AIUsageLog.objects.filter(ingest_post=post).order_by("created_at"))
     assert len(logs) == 2
-    assert logs[0].status == AIUsageLog.Status.ESCALATED
-    assert logs[1].status == AIUsageLog.Status.SUCCESS
+    assert logs[0].status == AIUsageLog.Status.SUCCESS
+    assert logs[1].status == AIUsageLog.Status.FAILED
 
-    # Also verify primary InferenceError escalates cleanly to fallback
-    def fail_primary_then_ok(body, api_key, *, model="", timeout=60):
-        if model == "gemini-3.5-flash-lite":
-            raise preview_gemini.InferenceError("HTTP 503")
-        return fake_generate(body, api_key, model=model, timeout=timeout)
+    # Primary InferenceError must return model_error and never fall back to rules or another call
+    def fail_primary(body, api_key, *, model="", timeout=60):
+        raise preview_gemini.InferenceError("HTTP 503 primary")
 
-    monkeypatch.setattr(preview_gemini, "generate_raw", fail_primary_then_ok)
+    monkeypatch.setattr(preview_gemini, "generate_raw", fail_primary)
     post2 = SocialPostIngest.objects.create(
         platform="telegram",
+        creator=creator,
         author_handle="mentor_uz",
         source_url="https://t.me/mentor_uz/56",
         raw_text="Bootcamp schedule update.",
         content_hash="d" * 64,
     )
     res2 = ai_router.route_and_analyze(post2.raw_text, ingest_post=post2, api_key="test-key", use_ai=True)
-    assert res2.escalated is True
+    assert res2.routing_reason == "model_error"
+    assert res2.used_ai is False
+    assert res2.structured["connections"] == []
     assert AIUsageLog.objects.filter(ingest_post=post2, status=AIUsageLog.Status.FAILED).exists()
-    assert AIUsageLog.objects.filter(ingest_post=post2, status=AIUsageLog.Status.SUCCESS).exists()
 
 
 @pytest.mark.django_db
@@ -360,7 +359,7 @@ def test_scrapers_parse_all_platforms_and_ingest():
         platform="instagram",
         mentions=["one23_uz", "purebyliil", "bek_vines"],
     )
-    slugs = {e["slug"] for e in rule_struct["entities"]}
+    slugs = set(rule_struct["candidate_targets"])
     assert "one23" in slugs
     assert "pure-by-liil" in slugs
     assert "bek-vines" not in slugs
@@ -390,9 +389,9 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     )
     assert triage_res["is_high_risk"] is True
 
-    # Verify new ingested post mentioning Iman Invest produces no risk labels on profiles/connections (Step 4;
-    # Step 6 further stops profile auto-creation and rules-only connection creation on use_ai=False).
+    # Post by unknown author with use_ai=False produces no profile, no connection, and no risk change.
     iman_before = CreatorPreviewTarget.objects.get(slug="iman-invest")
+    profile_count_before = CreatorPreviewProfile.objects.count()
     ingest = SocialPostIngest.objects.create(
         platform="telegram",
         author_handle="new_fin_blogger",
@@ -408,10 +407,10 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     assert run_log.status == PipelineRunLog.Status.COMPLETED
     ingest.refresh_from_db()
     assert ingest.risk_signals
-    assert not CreatorPreviewConnection.objects.filter(source_url=ingest.source_url, is_high_risk=True).exists()
-    assert not CreatorPreviewConnection.objects.filter(source_url=ingest.source_url, kind="high_risk_promo").exists()
-    if ingest.creator_id:
-        assert ingest.creator.risk_level == "none"
+    assert ingest.pipeline_status == SocialPostIngest.PipelineStatus.QUEUED
+    assert CreatorPreviewProfile.objects.count() == profile_count_before
+    assert not CreatorPreviewProfile.objects.filter(handle="new_fin_blogger").exists()
+    assert not CreatorPreviewConnection.objects.filter(source_url=ingest.source_url).exists()
     iman_after = CreatorPreviewTarget.objects.get(slug="iman-invest")
     assert iman_after.risk_level == iman_before.risk_level
 
@@ -448,18 +447,9 @@ def test_source_url_verification_cyrillic_slug_and_telegram_search():
     assert posts[0].source_url == "https://t.me/s/imanumapp/966"
     assert any("?q=instagram" in u for u in seen_urls)
 
-    cyr_sanitized = ai_router._sanitize_ai_output({
-        "confidence": 0.9,
-        "entities": [
-            {"slug": "", "display_name": "Ташкент Плаза", "kind": "company"},
-            {"slug": "gazyoqbot", "display_name": "Gaz Yoq Bot", "kind": "company"},
-        ],
-        "connections": [],
-    })
-    ent_slugs = {e["slug"] for e in cyr_sanitized["entities"]}
-    assert "tashkent-plaza" in ent_slugs
-    assert "entity" not in ent_slugs
-    assert "gazyoqbot" not in ent_slugs
+    assert ai_router._safe_entity_slug("", "Ташкент Плаза") == "tashkent-plaza"
+    assert ai_router._safe_entity_slug("entity", "Entity") == ""
+    assert ai_router._is_noisy_mention_handle("gazyoqbot") is True
 
     pipeline.seed_expanded_network()
     iman = CreatorPreviewTarget.objects.get(slug="iman-invest")

@@ -9,13 +9,14 @@ import re
 from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.utils.text import slugify
 
-from . import ai_router, preview_triage, scrapers
+from . import ai_router, scrapers
 from .models import (
     CreatorPreviewConnection,
     CreatorPreviewMonitor,
@@ -26,6 +27,7 @@ from .models import (
     SocialPostIngest,
     TargetConnection,
 )
+from .relation_rules import AUTO_ACCEPT_KINDS
 from .risk_watchlist import WATCHLISTED_ENTITIES, detect_risk_signals
 
 HANDLE_CLEAN_RE = re.compile(r"[^A-Za-z0-9_.-]+")
@@ -120,70 +122,16 @@ def _upgrade_risk(current: str, candidate: str) -> str:
     return current
 
 
-def _known_target_catalog() -> list[dict[str, str]]:
+def _known_target_catalog() -> list[dict[str, Any]]:
     return [
         {
             "slug": target.slug,
             "display_name": target.display_name,
             "kind": target.kind,
-            "risk_level": target.risk_level,
-            "risk_category": target.risk_category,
-            "risk_summary": target.risk_summary,
+            "aliases": list(target.aliases or []),
         }
         for target in CreatorPreviewTarget.objects.all()
     ]
-
-
-def _ensure_target(
-    display_name: str,
-    kind: str,
-    *,
-    slug_hint: str = "",
-    parent_target: CreatorPreviewTarget | None = None,
-) -> tuple[CreatorPreviewTarget, bool]:
-    alias = ai_router._resolve_canonical_alias(slug_hint or display_name) or ai_router._resolve_canonical_alias(display_name)
-    if alias is not None:
-        slug, display_name, kind = alias
-    else:
-        slug = slugify(ai_router._transliterate_cyrillic(slug_hint or display_name))[:80]
-        if not slug:
-            slug = _safe_slug("target", display_name)
-    slug = CANONICAL_TARGET_SLUG_MAP.get(slug, slug)
-    if slug == "pdp-academy":
-        kind = CreatorPreviewTarget.Kind.LEARNING_CENTER
-    elif slug in {"profsoyuz-creator-network", "foydali", "latmedia"}:
-        kind = CreatorPreviewTarget.Kind.PROMO_NETWORK
-    valid_kind = kind if kind in CONNECTION_VALID_TARGET_KINDS else CreatorPreviewTarget.Kind.COMPANY
-
-    risk_level = "none"
-    risk_category = ""
-    risk_summary = ""
-    if slug in WATCHLISTED_ENTITIES:
-        w = WATCHLISTED_ENTITIES[slug]
-        valid_kind = w["kind"]
-        risk_level = w["risk_level"]
-        risk_category = w["risk_category"]
-        risk_summary = w["risk_summary"]
-
-    target = CreatorPreviewTarget.objects.filter(slug=slug).first()
-    if target is None:
-        target = CreatorPreviewTarget.objects.filter(display_name__iexact=display_name).first()
-    if target is None:
-        target = CreatorPreviewTarget.objects.create(
-            slug=slug,
-            display_name=display_name[:120],
-            kind=valid_kind,
-            parent_target=parent_target,
-            risk_level=risk_level,
-            risk_category=risk_category[:40],
-            risk_summary=risk_summary[:500],
-        )
-        return target, True
-
-    if parent_target and target.parent_target_id is None and parent_target.pk != target.pk:
-        target.parent_target = parent_target
-        target.save(update_fields=["parent_target"])
-    return target, False
 
 
 @transaction.atomic
@@ -193,216 +141,96 @@ def materialize_analysis(
     *,
     auto_map: bool = True,
 ) -> dict[str, int]:
-    """Persist structured AI/rule findings into Preview targets and connections."""
+    """Persist validated model-extracted connections into CreatorPreviewConnection."""
+    ingest_post.risk_signals = detect_risk_signals(
+        ingest_post.raw_text, ingest_post.mentioned_handles,
+    )
+
+    if result.routing_reason in {"no_attributed_author", "no_model_verdict", "model_error"}:
+        ingest_post.pipeline_status = SocialPostIngest.PipelineStatus.QUEUED
+        ingest_post.routing_tier = SocialPostIngest.RoutingTier.NONE
+        ingest_post.routing_reason = result.routing_reason[:64]
+        ingest_post.confidence_score = None
+        ingest_post.extracted_entities = []
+        ingest_post.extracted_connections = []
+        ingest_post.processed_at = timezone.now()
+        ingest_post.save()
+        return {"entities_created": 0, "connections_created": 0, "high_risk_flagged": 0}
+
     structured = result.structured or {}
-    entities_data = structured.get("entities") or []
-    connections_data = structured.get("connections") or []
+    valid_items = structured.get("connections") or []
+    rejected_items = structured.get("rejected") or []
 
-    entities_created = 0
     connections_created = 0
-    high_risk_flagged = 0
-
+    creator = ingest_post.creator
     source_url = _valid_https_url(ingest_post.source_url)
     source_date = ingest_post.source_date or timezone.localdate()
-    reviewed_on = max(source_date, timezone.localdate())
+    now = timezone.now()
 
-    # Ensure creator profile exists when mapping creator posts automatically.
-    creator = ingest_post.creator
-    if auto_map and creator is None and ingest_post.author_handle:
-        clean_handle = _safe_handle(ingest_post.author_handle)
-        platform = ingest_post.platform
-        if platform not in CreatorPreviewProfile.Platform.values:
-            platform = CreatorPreviewProfile.Platform.WEB
-        creator = CreatorPreviewProfile.objects.filter(
-            handle__iexact=clean_handle, platform=platform,
-        ).first() or CreatorPreviewProfile.objects.filter(handle__iexact=clean_handle).first()
-        author_alias = ai_router._resolve_canonical_alias(clean_handle)
-        author_slug = slugify(ai_router._transliterate_cyrillic(clean_handle))
-        is_known_target = (
-            author_alias is not None
-            or CreatorPreviewTarget.objects.filter(slug=author_slug).exists()
-        )
-        if creator is None and not is_known_target:
-            creator = CreatorPreviewProfile.objects.create(
-                slug=_safe_slug(platform, clean_handle),
-                display_name=clean_handle.replace("_", " ").replace(".", " ").title(),
-                platform=platform,
-                handle=clean_handle,
-                source_title=f"{platform.title()} · @{clean_handle}"[:150],
-                source_url=source_url,
-                checked_on=reviewed_on,
-            )
-            entities_created += 1
-        if creator is not None:
-            ingest_post.creator = creator
-
-    creator_identity_keys = set()
-    if creator is not None:
-        creator_identity_keys = {
-            slugify(creator.slug),
-            slugify(creator.display_name),
-            slugify(creator.handle),
-            creator.handle.casefold(),
-        } - {""}
-
-    targets_by_key: dict[str, CreatorPreviewTarget] = {}
-    # First create parent/standalone targets so parent_target links can resolve cleanly.
-    for ent in entities_data:
-        name = str(ent.get("display_name") or "").strip()
-        if not name or ai_router._is_noisy_mention_handle(name):
-            continue
-        ent_slug = slugify(ai_router._transliterate_cyrillic(str(ent.get("slug") or name)))
-        if (
-            not ent_slug
-            or ent_slug == "entity"
-            or ent_slug in creator_identity_keys
-            or ai_router._is_noisy_mention_handle(ent_slug)
-            or str(ent.get("kind") or "").strip() == "creator"
-        ):
-            continue
-        target, created = _ensure_target(
-            name,
-            str(ent.get("kind") or "company"),
-            slug_hint=str(ent.get("slug") or ""),
-        )
-        if created:
-            entities_created += 1
-        targets_by_key[slugify(name)] = target
-        targets_by_key[target.slug] = target
-
-    # Resolve parent_name relationships after all targets exist.
-    for ent in entities_data:
-        parent_name = str(ent.get("parent_name") or "").strip()
-        name = str(ent.get("display_name") or "").strip()
-        if not parent_name or not name:
-            continue
-        child = targets_by_key.get(slugify(name))
-        parent = targets_by_key.get(slugify(parent_name))
-        if parent is None:
-            parent, created = _ensure_target(parent_name, "learning_center")
-            if created:
-                entities_created += 1
-            targets_by_key[slugify(parent_name)] = parent
-        if child and parent and child.parent_target_id is None and child.pk != parent.pk:
-            child.parent_target = parent
-            child.save(update_fields=["parent_target"])
-
-    if auto_map and scrapers.is_verified_source_url(source_url):
-        for conn in connections_data:
-            target_name = str(conn.get("target_name") or "").strip()
-            source_name = str(conn.get("source_name") or "").strip()
-            summary = str(conn.get("summary") or "").strip()
-            if not target_name or not summary or ai_router._is_noisy_mention_handle(target_name):
-                continue
-
-            target_key = slugify(ai_router._transliterate_cyrillic(target_name))
-            if not target_key or target_key == "entity" or target_key in creator_identity_keys:
-                continue
-            target_obj = targets_by_key.get(target_key)
+    if auto_map and creator is not None and scrapers.is_verified_source_url(source_url):
+        for item in valid_items:
+            target_obj = CreatorPreviewTarget.objects.filter(slug=item.get("target_slug")).first()
             if target_obj is None:
-                target_obj, t_created = _ensure_target(
-                    target_name, str(conn.get("target_kind") or "company"),
-                )
-                if t_created:
-                    entities_created += 1
-                targets_by_key[target_key] = target_obj
-                targets_by_key[target_obj.slug] = target_obj
-
-            conn_kind = str(conn.get("kind") or "promotion")
-            if (
-                conn_kind not in CreatorPreviewConnection.Kind.values
-                or conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO
-            ):
-                conn_kind = CreatorPreviewConnection.Kind.PROMOTION
-
-            # Decide whether source_name maps to a TargetConnection (target-to-target) or CreatorConnection.
-            source_key = slugify(source_name)
-            source_target = targets_by_key.get(source_key) or CreatorPreviewTarget.objects.filter(
-                slug=source_key,
-            ).first()
-            is_creator_source = creator is not None and (
-                source_key in (creator_identity_keys | {"source-channel"})
-                or (source_target is None and str(conn.get("source_kind") or "creator") == "creator")
+                continue
+            kind = str(item["kind"])
+            quote = str(item["quote"])
+            verified = bool(item.get("verified"))
+            conn_status = (
+                "accepted"
+                if (verified and kind in AUTO_ACCEPT_KINDS and settings.ORTIDA_AUTO_ACCEPT)
+                else "candidate"
             )
+            summary = f'{creator.display_name}: "{quote}"'[:1200]
+            edge_slug = _safe_slug(creator.slug, target_obj.slug, kind, source_url)
+            _, created = CreatorPreviewConnection.objects.get_or_create(
+                creator=creator,
+                target=target_obj,
+                kind=kind,
+                source_url=source_url,
+                defaults={
+                    "slug": edge_slug,
+                    "summary": summary,
+                    "source_title": f"{ingest_post.platform.title()} post · @{ingest_post.author_handle or creator.handle}"[:150],
+                    "source_date": source_date,
+                    "reviewed_on": None,
+                    "reviewed_by": "",
+                    "source_locator": "Post text",
+                    "evidence_basis": "publisher" if ingest_post.platform == "web" else "post",
+                    "evidence_quote": quote[:1000],
+                    "status": conn_status,
+                    "provenance": "model",
+                    "source_check": "quote_found",
+                    "source_checked_at": now,
+                    "is_high_risk": False,
+                    "risk_flag_reason": "",
+                    "discovered_by_model": result.model_used[:48],
+                    "confidence_score": None,
+                },
+            )
+            if created:
+                connections_created += 1
 
-            if is_creator_source and creator is not None:
-                edge_slug = _safe_slug(creator.slug, target_obj.slug, conn_kind, source_url)
-                existing = CreatorPreviewConnection.objects.filter(
-                    creator=creator, target=target_obj, kind=conn_kind, source_url=source_url,
-                ).first()
-                if existing is None:
-                    locator = "Profile bio / post caption" if conn_kind == "founding" else ""
-                    CreatorPreviewConnection.objects.create(
-                        slug=edge_slug,
-                        creator=creator,
-                        target=target_obj,
-                        kind=conn_kind,
-                        summary=summary[:1200],
-                        source_title=f"{ingest_post.platform.title()} post · @{ingest_post.author_handle or creator.handle}"[:150],
-                        source_url=source_url,
-                        source_date=source_date,
-                        reviewed_on=reviewed_on,
-                        source_locator=locator,
-                        evidence_basis="post" if ingest_post.platform != "web" else "publisher",
-                        disclosure=str(conn.get("disclosure") or "")[:120],
-                        offer=str(conn.get("offer") or "")[:240],
-                        is_high_risk=False,
-                        risk_flag_reason="",
-                        discovered_by_model=result.model_used[:48],
-                        confidence_score=float(conn.get("confidence") or structured.get("confidence") or 0.7),
-                    )
-                    connections_created += 1
-            elif source_target is not None and source_target.pk != target_obj.pk:
-                edge_slug = _safe_slug(source_target.slug, target_obj.slug, conn_kind, source_url, max_length=100)
-                existing_tc = TargetConnection.objects.filter(
-                    source_target=source_target, target=target_obj, kind=conn_kind, source_url=source_url,
-                ).first()
-                if existing_tc is None:
-                    TargetConnection.objects.create(
-                        slug=edge_slug,
-                        source_target=source_target,
-                        target=target_obj,
-                        kind=conn_kind,
-                        summary=summary[:1200],
-                        source_title=f"{ingest_post.platform.title()} · {source_target.display_name}"[:150],
-                        source_url=source_url,
-                        source_date=source_date,
-                        reviewed_on=reviewed_on,
-                        evidence_basis="post" if ingest_post.platform != "web" else "publisher",
-                        is_high_risk=False,
-                        risk_flag_reason="",
-                        discovered_by_model=result.model_used[:48],
-                        confidence_score=float(conn.get("confidence") or structured.get("confidence") or 0.7),
-                    )
-                    connections_created += 1
-
-    status = SocialPostIngest.PipelineStatus.MAPPED if connections_created else (
-        SocialPostIngest.PipelineStatus.ROUTED_FALLBACK
-        if result.tier_used in {"fallback", "both"}
+    ingest_post.pipeline_status = (
+        SocialPostIngest.PipelineStatus.MAPPED
+        if connections_created
         else SocialPostIngest.PipelineStatus.ROUTED_PRIMARY
-        if result.tier_used == "primary"
-        else SocialPostIngest.PipelineStatus.TRIAGED
     )
-    ingest_post.pipeline_status = status
     ingest_post.routing_tier = (
         result.tier_used
         if result.tier_used in SocialPostIngest.RoutingTier.values
         else SocialPostIngest.RoutingTier.NONE
     )
     ingest_post.routing_reason = result.routing_reason[:64]
-    ingest_post.confidence_score = float(structured.get("confidence") or 0.0)
-    ingest_post.extracted_entities = entities_data[:30]
-    ingest_post.extracted_connections = connections_data[:40]
-    ingest_post.risk_signals = detect_risk_signals(
-        ingest_post.raw_text, ingest_post.mentioned_handles,
-    )
-    ingest_post.processed_at = timezone.now()
+    ingest_post.confidence_score = None
+    ingest_post.extracted_entities = []
+    ingest_post.extracted_connections = [*valid_items, *rejected_items][:40]
+    ingest_post.processed_at = now
     ingest_post.save()
 
     return {
-        "entities_created": entities_created,
+        "entities_created": 0,
         "connections_created": connections_created,
-        "high_risk_flagged": high_risk_flagged,
+        "high_risk_flagged": 0,
     }
 
 
@@ -1334,12 +1162,6 @@ def run_pipeline(
 
         known_catalog = _known_target_catalog()
         for post in pending_posts:
-            local = preview_triage.local_cues(
-                [preview_triage.TextInput("text", post.source_url, post.raw_text)],
-                preview_triage.target_patterns(
-                    {t["slug"]: t["display_name"] for t in known_catalog}, {},
-                ),
-            )
             result = ai_router.route_and_analyze(
                 post.raw_text,
                 ingest_post=post,
@@ -1347,7 +1169,6 @@ def run_pipeline(
                 author_handle=post.author_handle,
                 platform=post.platform,
                 mentions=post.mentioned_handles,
-                local_cues=local,
                 known_targets=known_catalog,
                 api_key=resolved_key,
                 use_ai=use_ai,
@@ -1360,8 +1181,6 @@ def run_pipeline(
             total_connections += counts["connections_created"]
             total_high_risk += counts["high_risk_flagged"]
             total_cost += result.total_cost_usd
-            if counts["entities_created"]:
-                known_catalog = _known_target_catalog()
 
         run_log.status = (
             PipelineRunLog.Status.PARTIAL if notes else PipelineRunLog.Status.COMPLETED

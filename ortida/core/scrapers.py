@@ -55,6 +55,7 @@ class ScrapedPost:
     external_links: list[str] = field(default_factory=list)
     media_urls: list[str] = field(default_factory=list)
     title: str = ""
+    forwarded: bool = False
 
 
 class _MetaAndTextParser(HTMLParser):
@@ -150,6 +151,8 @@ def parse_telegram_channel(
     parsed_map = preview_sources.telegram_posts(html, inferred_handle)
 
     for item in list(parsed_map.values())[:limit]:
+        if item.forwarded:
+            continue
         if since_year is not None and item.published_on and item.published_on.year < since_year:
             continue
         cleaned_text = preview_triage.clean_text(item.text)

@@ -28,7 +28,7 @@ SIGNALS = {
     "account_mention": r"(?<![\w.])@[A-Za-z0-9_][A-Za-z0-9_.]{1,29}(?![\w.])",
 }
 RULES = {kind: re.compile(pattern, re.IGNORECASE) for kind, pattern in SIGNALS.items()}
-AMBIGUOUS_NAMES = {"click", "frame", "honor", "visa"}
+AMBIGUOUS_NAMES = {"click", "frame", "honor", "visa", "foydali", "telegram", "humans", "oson"}
 UZBEK_CASE_SUFFIXES = ("da", "dan", "ga", "dagi", "ning", "ni", "да", "дан", "га", "даги", "нинг", "ни")
 CONTACTS = re.compile(
     r"[\w.+-]+@[\w.-]+\.[a-z]{2,}|\+?\d(?:[ ()-]*\d){8,}|\bhttps?://\S+",
