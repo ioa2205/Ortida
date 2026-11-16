@@ -409,9 +409,8 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     ).exists()
 
     ctx = creator_map.map_context()
-    assert ctx["high_risk_count"] >= 4
-    assert any(edge["high_risk"] for edge in ctx["graph"]["edges"])
-    assert any(link["source"].startswith("target-") for link in ctx["links"])
+    assert ctx["records"] == []
+    assert ctx["links"] == []
 
 
 @pytest.mark.django_db

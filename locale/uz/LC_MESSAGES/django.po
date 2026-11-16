@@ -77,6 +77,9 @@ msgstr "Autentifikator kodi"
 msgid "Automated source check"
 msgstr "Manbani avtomatik tekshirish"
 
+msgid "Automatically accepted"
+msgstr "Avtomatik tasdiqlangan"
+
 msgid "Available"
 msgstr "Mavjud"
 
@@ -127,6 +130,9 @@ msgstr "Kampaniya va nashr manbalari"
 
 msgid "Campaign credit"
 msgstr "Kampaniyadagi ishtirok"
+
+msgid "Candidate"
+msgstr "Nomzod"
 
 msgid "Caption"
 msgstr "Post izohi"
@@ -764,6 +770,9 @@ msgstr "Yo‘naltirish · qo‘lda tekshirish"
 msgid "Registered shareholder"
 msgstr "Ro‘yxatdan o‘tgan ulush egasi"
 
+msgid "Rejected"
+msgstr "Rad etilgan"
+
 msgid "Related courses, centers & affiliates"
 msgstr "Bog‘liq kurslar, markazlar va kompaniyalar"
 
@@ -790,6 +799,9 @@ msgstr "Avval tekshiring"
 
 msgid "Review priority"
 msgstr "Tekshiruv ustuvorligi"
+
+msgid "Reviewed"
+msgstr "Tekshirilgan"
 
 msgid "Revision history"
 msgstr "O‘zgarishlar tarixi"

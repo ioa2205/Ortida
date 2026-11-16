@@ -89,10 +89,10 @@
 
 {% for node in nodes %}
 <template data-map-panel="node={{ node.id }}">
-  <p class="map-kicker" data-kind="{{ node.kind }}">● {{ node.code }} · {{ node.kind_label }} · {{ node.year_span }}</p>
+  <p class="map-kicker" data-kind="{{ node.kind }}">● {{ node.code }} · {{ node.kind_label }}{% if node.year_span %} · {{ node.year_span }}{% endif %}</p>
   <h2 class="inspector-title" tabindex="-1">{{ node.name }}</h2>
   <div class="dossier-hero{% if node.high_risk %} is-high-risk{% endif %}">
-    <strong>{{ node.records|length }} DOCUMENTED LINKS · {{ node.year_span }}</strong>
+    <strong>{{ node.records|length }} DOCUMENTED LINKS{% if node.year_span %} · {{ node.year_span }}{% endif %}</strong>
     <span>{{ node.counterpart_count }} CONNECTED ENTITIES{% if node.specialty %} · {{ node.specialty|upper }}{% endif %}</span>
   </div>
   {% if node.telegram_url or node.instagram_url or node.profile %}

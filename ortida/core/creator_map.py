@@ -3,9 +3,17 @@ from datetime import date
 
 from django.core.exceptions import ValidationError
 
-from .i18n import PREVIEW_BASES, PREVIEW_KINDS, PREVIEW_RELATIONS, PREVIEW_SOURCE_STATES, RISK_LABELS
+from .i18n import (
+    PREVIEW_BASES,
+    PREVIEW_KINDS,
+    PREVIEW_RECORD_STATUSES,
+    PREVIEW_RELATIONS,
+    PREVIEW_SOURCE_STATES,
+    RISK_LABELS,
+)
 from .identity import search_key
 from .models import (
+    PUBLIC_STATUSES,
     CreatorPreviewConnection,
     CreatorPreviewMonitor,
     CreatorPreviewProfile,
@@ -46,13 +54,16 @@ def record_view(connection, monitors=None):
         "risk_level": risk_level,
         "risk_label": RISK_LABELS.get(risk_level, ""),
         "risk_flag_reason": getattr(connection, "risk_flag_reason", ""),
-        "discovered_by_model": getattr(connection, "discovered_by_model", ""),
-        "confidence_score": getattr(connection, "confidence_score", None),
+        "status": connection.status,
+        "status_label": PREVIEW_RECORD_STATUSES.get(connection.status, connection.status),
+        "provenance": connection.provenance,
+        "evidence_quote": connection.evidence_quote,
+        "reviewed_by": connection.reviewed_by,
         "summary": connection.summary,
         "source_url": connection.source_url,
         "source_title": connection.source_title,
         "source_date": connection.source_date,
-        "reviewed_on": connection.reviewed_on,
+        "reviewed_on": connection.reviewed_on if connection.status == "reviewed" else None,
         "source_locator": connection.source_locator,
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
         "disclosure": connection.disclosure,
@@ -97,13 +108,16 @@ def target_record_view(connection, monitors=None):
         "risk_level": risk_level,
         "risk_label": RISK_LABELS.get(risk_level, ""),
         "risk_flag_reason": connection.risk_flag_reason,
-        "discovered_by_model": connection.discovered_by_model,
-        "confidence_score": connection.confidence_score,
+        "status": connection.status,
+        "status_label": PREVIEW_RECORD_STATUSES.get(connection.status, connection.status),
+        "provenance": connection.provenance,
+        "evidence_quote": connection.evidence_quote,
+        "reviewed_by": connection.reviewed_by,
         "summary": connection.summary,
         "source_url": connection.source_url,
         "source_title": connection.source_title,
         "source_date": connection.source_date,
-        "reviewed_on": connection.reviewed_on,
+        "reviewed_on": connection.reviewed_on if connection.status == "reviewed" else None,
         "source_locator": connection.source_locator,
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
         "disclosure": "",
@@ -118,11 +132,15 @@ def preview_records():
     monitors = {monitor.url: monitor for monitor in CreatorPreviewMonitor.objects.filter(is_feed=False, enabled=True)}
     records = [
         record_view(connection, monitors)
-        for connection in CreatorPreviewConnection.objects.select_related("creator", "target")
+        for connection in CreatorPreviewConnection.objects.filter(status__in=PUBLIC_STATUSES).select_related(
+            "creator", "target",
+        )
     ]
     records.extend(
         target_record_view(connection, monitors)
-        for connection in TargetConnection.objects.select_related("source_target", "target")
+        for connection in TargetConnection.objects.filter(status__in=PUBLIC_STATUSES).select_related(
+            "source_target", "target",
+        )
     )
     return records
 
@@ -239,7 +257,7 @@ def map_context():
             y_min, y_max = min(years), max(years)
             node["year_span"] = f"{y_min}–{y_max}" if y_min != y_max else str(y_min)
         else:
-            node["year_span"] = "2021–2026"
+            node["year_span"] = ""
         if not node.get("high_risk") and any(r.get("is_high_risk") for r in node["records"]):
             node["risk_alert"] = True
         else:

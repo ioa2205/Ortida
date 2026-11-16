@@ -231,6 +231,12 @@ RISK_LABELS = {
 }
 PREVIEW_BASES = {"post": _("Creator post"), "publisher": _("Publisher listing"),
                  "document": _("Primary document"), "report": _("Reported listing")}
+PREVIEW_RECORD_STATUSES = {
+    "candidate": _("Candidate"),
+    "accepted": _("Automatically accepted"),
+    "reviewed": _("Reviewed"),
+    "rejected": _("Rejected"),
+}
 PREVIEW_SOURCE_STATES = {
     "unchecked": _("Unchecked"), "available": _("Available"), "ok": _("Available"),
     "changed": _("Changed · review needed"), "unavailable": _("Unavailable"),

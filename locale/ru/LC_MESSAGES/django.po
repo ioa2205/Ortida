@@ -77,6 +77,9 @@ msgstr "Код из приложения-аутентификатора"
 msgid "Automated source check"
 msgstr "Автоматическая проверка источника"
 
+msgid "Automatically accepted"
+msgstr "Принято автоматически"
+
 msgid "Available"
 msgstr "Доступен"
 
@@ -127,6 +130,9 @@ msgstr "Материалы кампаний и издателей"
 
 msgid "Campaign credit"
 msgstr "Участие в кампании"
+
+msgid "Candidate"
+msgstr "Кандидат"
 
 msgid "Caption"
 msgstr "Подпись к публикации"
@@ -764,6 +770,9 @@ msgstr "Перенаправление · ручная проверка"
 msgid "Registered shareholder"
 msgstr "Зарегистрированный акционер"
 
+msgid "Rejected"
+msgstr "Отклонено"
+
 msgid "Related courses, centers & affiliates"
 msgstr "Связанные курсы, центры и компании"
 
@@ -790,6 +799,9 @@ msgstr "Проверить в первую очередь"
 
 msgid "Review priority"
 msgstr "Приоритет проверки"
+
+msgid "Reviewed"
+msgstr "Проверено"
 
 msgid "Revision history"
 msgstr "История изменений"

@@ -26,6 +26,7 @@ def test_analytics_middleware_and_beacon_api(settings):
     settings.HOSTED_CREATOR_PREVIEW = False
     settings.ORTIDA_ANALYTICS_ENABLED = True
     pipeline.seed_expanded_network()
+    CreatorPreviewConnection.objects.filter(slug="exp-timur-imarat").update(status="reviewed")
 
     client = Client(REMOTE_ADDR="127.0.0.1")
     res_map = client.get("/en/map")

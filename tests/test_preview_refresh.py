@@ -173,7 +173,8 @@ def test_shared_pages_show_grouped_evidence_and_real_coverage(client, profile, s
         CreatorPreviewConnection.objects.create(slug=f"record-{number}", creator=profile, target=target,
             kind="promotion", summary="A fictional test offer.", source_title="Test source",
             source_url=f"https://t.me/s/example/{number}", source_date=day,
-            reviewed_on="2025-03-01", evidence_basis="post", source_locator=f"Post {number}")
+            reviewed_on="2025-03-01", evidence_basis="post", source_locator=f"Post {number}",
+            status="reviewed", provenance="human")
     graph = client.get("/en/map").context["graph"]
     assert len(graph["edges"]) == 1
     assert len(graph["edges"][0]["records"]) == 3

@@ -97,7 +97,8 @@ def test_hosted_preview_serves_public_routes_and_keeps_research_private(client, 
     target = CreatorPreviewTarget.objects.create(slug="fixture-brand", display_name="Fixture brand", kind="brand")
     CreatorPreviewConnection.objects.create(slug="fixture-record", creator_id=SAMPLE["slug"], target=target,
         kind="promotion", summary="A fictional test promotion.", source_title="Fixture post",
-        source_url="https://example.org/post", source_date="2025-01-01")
+        source_url="https://example.org/post", source_date="2025-01-01",
+        status="reviewed", provenance="human")
     monitor = CreatorPreviewMonitor.objects.create(
         url="https://t.me/s/fixture", creator_id=SAMPLE["slug"], is_feed=True)
     CreatorPreviewCandidate.objects.create(
@@ -142,6 +143,8 @@ def test_map_and_profiles_show_the_same_source_record(client, dataset, settings,
     for _ in range(2):
         call_command("import_creator_preview", str(profile_manifest), "--connections", str(connection_manifest), stdout=StringIO())
     assert CreatorPreviewConnection.objects.count() == 1
+    assert client.get("/en/map").context["graph"]["edges"] == []
+    CreatorPreviewConnection.objects.filter(slug="sample-promo").update(status="reviewed", provenance="human")
 
     page = client.get("/en/map")
     assert page.status_code == 200
@@ -210,6 +213,7 @@ def test_founder_credit_requires_evidence_and_filters_separately(client, db, set
     role.update(reviewed_on="2025-01-01", source_locator="About page, founding team section", evidence_basis="document")
     connections.write_text(json.dumps(document), encoding="utf-8")
     call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
+    CreatorPreviewConnection.objects.filter(slug="sample-founder").update(status="reviewed", provenance="human")
     graph = client.get("/en/map").context["graph"]
     assert [edge["kind"] for edge in graph["edges"]] == ["founding"]
     assert b"/en/connections/sample-founder" in client.get("/en/connections?kind=founding").content

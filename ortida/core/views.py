@@ -9,7 +9,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import DatabaseError
-from django.db.models import Case, Count, F, Value, When
+from django.db.models import Case, Count, F, Q, Value, When
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -37,6 +37,7 @@ from .i18n import (
 )
 from .identity import search_key, visible_entities, visible_profiles_at
 from .models import (
+    PUBLIC_STATUSES,
     Assertion,
     CorrectionCase,
     CoverageWindow,
@@ -61,7 +62,7 @@ def health(request):
     try:
         ready = PublicationClock.objects.filter(pk=1).exists()
         if ready and settings.HOSTED_CREATOR_PREVIEW:
-            ready = CreatorPreviewConnection.objects.exists()
+            ready = CreatorPreviewConnection.objects.filter(status__in=PUBLIC_STATUSES).exists()
     except DatabaseError:
         ready = False
     if not ready:
@@ -109,7 +110,9 @@ def creators(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    profiles = CreatorPreviewProfile.objects.annotate(connection_count=Count("connections"))
+    profiles = CreatorPreviewProfile.objects.annotate(
+        connection_count=Count("connections", filter=Q(connections__status__in=PUBLIC_STATUSES)),
+    )
     platform = request.GET.get("platform", "")
     if platform in CreatorPreviewProfile.Platform.values:
         profiles = profiles.filter(platform=platform)
@@ -143,11 +146,13 @@ def creator_index(request, locale):
     term = request.GET.get("q", "")[:120].strip()
     kind = request.GET.get("type", "")
     key = search_key(term.removeprefix("@"))
-    profiles = CreatorPreviewProfile.objects.annotate(connection_count=Count("connections"))
+    profiles = CreatorPreviewProfile.objects.annotate(
+        connection_count=Count("connections", filter=Q(connections__status__in=PUBLIC_STATUSES)),
+    )
     targets = CreatorPreviewTarget.objects.select_related("parent_target").annotate(
-        connection_count=Count("connections", distinct=True)
-        + Count("outgoing_connections", distinct=True)
-        + Count("incoming_connections", distinct=True),
+        connection_count=Count("connections", filter=Q(connections__status__in=PUBLIC_STATUSES), distinct=True)
+        + Count("outgoing_connections", filter=Q(outgoing_connections__status__in=PUBLIC_STATUSES), distinct=True)
+        + Count("incoming_connections", filter=Q(incoming_connections__status__in=PUBLIC_STATUSES), distinct=True),
     )
     entities = [{"name": p.display_name, "kind": "creator", "kind_label": PREVIEW_KINDS["creator"],
                  "detail": f"@{p.handle}" + (f" · {p.specialty}" if p.specialty else ""),

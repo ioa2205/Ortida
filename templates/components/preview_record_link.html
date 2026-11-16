@@ -1,5 +1,5 @@
 <a class="preview-record-link{% if record.is_high_risk %} is-high-risk{% endif %}" href="{% url 'creator_connection' locale=locale slug=record.id %}" data-record-id="{{ record.id }}"{% if in_map %} data-map-select="record={{ record.id }}"{% endif %}>
-  <span class="preview-record-kind" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.is_high_risk %} · !{% endif %}</span>
+  <span class="preview-record-kind" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.status_label %} · <span class="record-status" data-status="{{ record.status }}">{{ record.status_label }}</span>{% endif %}{% if record.is_high_risk %} · !{% endif %}</span>
   <strong>{% if counterpart %}{{ counterpart }}{% else %}{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}{% endif %}</strong>
   <span class="record-link-arrow" aria-hidden="true">↗</span>
   <time class="preview-record-date">{{ record.source_date|date:'Y-m-d'|default:t.undated }}</time>

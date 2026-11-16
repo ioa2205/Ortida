@@ -1,10 +1,11 @@
-<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.is_high_risk %} · <span class="risk-pill" data-risk="{{ record.risk_level }}">{{ t.high_risk_flag }}</span>{% endif %}</p>
+<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.status_label %} · <span class="record-status" data-status="{{ record.status }}">{{ record.status_label }}</span>{% endif %}{% if record.is_high_risk %} · <span class="risk-pill" data-risk="{{ record.risk_level }}">{{ t.high_risk_flag }}</span>{% endif %}</p>
 {% if standalone %}<h1 class="inspector-title">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h1>
 {% else %}<h2 class="inspector-title" tabindex="-1">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h2>{% endif %}
 {% if record.is_high_risk %}<p class="source-alert">{{ t.high_risk_flag }}{% if record.risk_flag_reason %}: {{ record.risk_flag_reason }}{% endif %}</p>{% endif %}
 <section class="preview-source">
   <h3 class="map-kicker">{{ t.map_summary }}</h3>
   <p lang="en">{{ record.summary }}</p>
+  {% if record.evidence_quote %}<blockquote>{{ record.evidence_quote }}</blockquote>{% endif %}
   <a class="preview-source-link" data-analytics-source="{{ record.id }}" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
   {% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}<p class="preview-muted">{{ t.compensation_unknown }}</p>{% endif %}
   {% if record.kind == 'founding' %}<p class="preview-muted">{{ t.founding_scope }}</p>{% endif %}
@@ -12,7 +13,7 @@
   <dl class="evidence-facts">
     <div><dt>{{ t.evidence_basis }}</dt><dd>{{ record.evidence_basis|default:'—' }}</dd></div>
     <div><dt>{{ t.source_published }}</dt><dd>{{ record.source_date|date:'Y-m-d'|default:t.undated }}</dd></div>
-    <div><dt>{{ t.evidence_checked }}</dt><dd>{{ record.reviewed_on|date:'Y-m-d'|default:'—' }}</dd></div>
+    {% if record.reviewed_on %}<div><dt>{{ t.evidence_checked }}</dt><dd>{{ record.reviewed_on|date:'Y-m-d' }}</dd></div>{% endif %}
     {% if record.source_locator %}<div><dt>{{ t.locator }}</dt><dd lang="en">{{ record.source_locator }}</dd></div>{% endif %}
     {% if record.disclosure or record.kind == 'promotion' or record.kind == 'campaign' %}<div><dt>{{ t.ad_disclosure }}</dt><dd>{{ record.disclosure|default:t.no_disclosure }}</dd></div>{% endif %}
     <div><dt>{{ t.automated_check }}</dt><dd class="source-state" data-status="{{ record.monitor.status }}">{{ record.source_status }}{% if record.monitor.checked_at %}<small>{{ record.monitor.checked_at|date:'Y-m-d H:i' }}</small>{% endif %}</dd></div>

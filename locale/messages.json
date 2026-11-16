@@ -362,5 +362,9 @@
   "Watchlist": ["Kuzatuv ro‘yxati", "В списке наблюдения"],
   "Elevated scrutiny": ["Kuchaytirilgan e’tibor", "Повышенное внимание"],
   "High-risk / financial controversy": ["Yuqori xavf / moliyaviy mojaro", "Высокий риск / финансовый спор"],
-  "Investigated entity": ["Tergovdagi subyekt", "Расследуемый субъект"]
+  "Investigated entity": ["Tergovdagi subyekt", "Расследуемый субъект"],
+  "Candidate": ["Nomzod", "Кандидат"],
+  "Automatically accepted": ["Avtomatik tasdiqlangan", "Принято автоматически"],
+  "Reviewed": ["Tekshirilgan", "Проверено"],
+  "Rejected": ["Rad etilgan", "Отклонено"]
 }
