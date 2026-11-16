@@ -10,36 +10,15 @@ from django.utils import timezone
 
 from ortida.core.models import CreatorPreviewConnection, CreatorPreviewProfile, CreatorPreviewTarget
 from ortida.core.preview_triage import preview_source_identity
+from ortida.core.relation_rules import TARGET_KINDS
 
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
-OPTIONAL_PROFILE_FIELDS = {"category", "specialty", "risk_level"}
+OPTIONAL_PROFILE_FIELDS = {"category", "specialty"}
 TARGET_FIELDS = {"slug", "display_name", "kind"}
 OPTIONAL_TARGET_FIELDS = {"risk_level", "risk_category", "risk_summary", "metadata"}
 CONNECTION_FIELDS = {"slug", "creator_id", "target_id", "kind", "summary", "source_title", "source_url", "source_date"}
 DETAIL_FIELDS = {
-    "reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer",
-    "is_high_risk", "risk_flag_reason", "discovered_by_model", "confidence_score",
-}
-TARGET_KINDS = {
-    "promotion": {
-        "brand", "company", "agency", "event", "organization",
-        "it_course", "learning_center", "promo_network", "investigated",
-    },
-    "campaign": {"brand", "company", "organization", "learning_center", "promo_network", "investigated"},
-    "collaboration": {
-        "brand", "company", "organization", "public_figure", "educator",
-        "learning_center", "promo_network", "investigated",
-    },
-    "credit": {"media"},
-    "award": {"event"},
-    "contact": {"agency", "promo_network"},
-    "founding": {"brand", "company", "organization", "agency", "learning_center", "promo_network", "media"},
-    "teaches_at": {"learning_center", "organization"},
-    "instructs_course": {"it_course", "learning_center"},
-    "offers_course": {"it_course", "learning_center", "organization"},
-    "network_member": {"promo_network", "agency"},
-    "high_risk_promo": {"investigated", "company", "brand", "promo_network", "organization"},
-    "affiliated_with": {"company", "brand", "organization", "public_figure", "learning_center", "investigated"},
+    "reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer", "evidence_quote",
 }
 
 
@@ -132,14 +111,8 @@ def load_connections(path, creator_ids):
         values = text_fields({key: item[key] for key in CONNECTION_FIELDS}, CONNECTION_FIELDS,
                              label, optional_date="source_date")
         details = {key: item[key] for key in DETAIL_FIELDS if key in item}
-        for key, value in details.items():
-            if key == "is_high_risk":
-                if not isinstance(value, bool):
-                    raise ValueError(f"{label} requires a boolean for is_high_risk.")
-            elif key == "confidence_score":
-                if not isinstance(value, (int, float)):
-                    raise ValueError(f"{label} requires a numeric confidence_score.")
-            elif not isinstance(value, str):
+        for value in details.values():
+            if not isinstance(value, str):
                 raise ValueError(f"{label} requires text for evidence details.")
         values.update(details)
         connection = CreatorPreviewConnection(**values)
@@ -160,7 +133,11 @@ def load_connections(path, creator_ids):
         if connection.slug in connections or source in sources:
             raise ValueError(f"{label} duplicates a slug or source.")
         sources.add(source)
-        connections[connection.slug] = {key: getattr(connection, key) for key in (CONNECTION_FIELDS - {"slug"}) | details.keys()}
+        connections[connection.slug] = {
+            **{key: getattr(connection, key) for key in (CONNECTION_FIELDS - {"slug"}) | details.keys()},
+            "provenance": "human",
+            "status": "reviewed" if connection.reviewed_on else "candidate",
+        }
     return targets, connections
 
 

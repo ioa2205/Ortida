@@ -366,63 +366,6 @@ def build_pipeline_request(
     return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
 
 
-def _normalize_target_kind(kind: str) -> str:
-    cleaned = slugify(kind).replace("-", "_")
-    if cleaned in VALID_TARGET_KINDS:
-        return cleaned
-    aliases = {
-        "influencer": "public_figure",
-        "blogger": "public_figure",
-        "creator": "public_figure",
-        "course": "it_course",
-        "bootcamp": "it_course",
-        "academy": "learning_center",
-        "school": "learning_center",
-        "teacher": "educator",
-        "instructor": "educator",
-        "scandal": "investigated",
-    }
-    return aliases.get(cleaned, "company")
-
-
-def _normalize_connection_kind(kind: str) -> str:
-    cleaned = slugify(kind).replace("-", "_")
-    if cleaned in VALID_CONNECTION_KINDS:
-        return cleaned
-    aliases = {
-        "teaches": "teaches_at",
-        "instructor": "instructs_course",
-        "course": "offers_course",
-        "affiliate": "affiliated_with",
-        "promo": "promotion",
-        "founder": "founding",
-        "ambassador": "campaign",
-        "coauthor": "collaboration",
-    }
-    return aliases.get(cleaned, "promotion")
-
-
-def _compatible_connection_kind(conn_kind: str, target_kind: str) -> str:
-    """Ensure connection kind and target kind satisfy CreatorPreviewConnection validation invariants."""
-    if target_kind == "media":
-        return "credit" if conn_kind not in {"founding"} else conn_kind
-    if target_kind == "event":
-        return "award"
-    if conn_kind == "credit" and target_kind != "media":
-        return "collaboration"
-    if conn_kind == "award" and target_kind != "event":
-        return "campaign"
-    if conn_kind == "contact" and target_kind not in {"agency", "promo_network"}:
-        return "promotion"
-    if conn_kind == "teaches_at" and target_kind not in {"learning_center", "organization"}:
-        return "instructs_course" if target_kind == "it_course" else "collaboration"
-    if conn_kind in {"instructs_course", "offers_course"} and target_kind not in {"it_course", "learning_center", "organization"}:
-        return "promotion"
-    if conn_kind == "network_member" and target_kind not in {"promo_network", "agency"}:
-        return "collaboration"
-    return conn_kind
-
-
 def _resolve_canonical_alias(raw_name_or_slug: str) -> tuple[str, str, str] | None:
     key = raw_name_or_slug.lstrip("@").strip().casefold()
     if key in KNOWN_TARGET_ALIASES:
@@ -465,7 +408,7 @@ def _sanitize_ai_output(
             if _is_noisy_mention_handle(raw_slug) or _is_noisy_mention_handle(name):
                 continue
             slug = _safe_entity_slug(raw_slug, name)
-            target_kind = _normalize_target_kind(str(raw.get("kind") or "company"))
+            target_kind = str(raw.get("kind") or "").strip()
         if not slug or slug in author_keys or name.lstrip("@").casefold() in author_keys:
             continue
         if slug in seen_entity_slugs:
@@ -494,13 +437,10 @@ def _sanitize_ai_output(
         else:
             if _is_noisy_mention_handle(target_name) or not _safe_entity_slug(target_name, target_name):
                 continue
-            target_kind = _normalize_target_kind(str(raw.get("target_kind") or "company"))
+            target_kind = str(raw.get("target_kind") or "").strip()
         if slugify(_transliterate_cyrillic(target_name)) in author_keys:
             continue
-        conn_kind = _compatible_connection_kind(
-            _normalize_connection_kind(str(raw.get("kind") or "promotion")),
-            target_kind,
-        )
+        conn_kind = str(raw.get("kind") or "").strip()
         connections.append({
             "source_name": source_name,
             "source_kind": str(raw.get("source_kind") or "creator").strip()[:24],
@@ -611,7 +551,6 @@ def extract_rule_based_structure(
             conn_kind = "collaboration"
         elif a_kind == "learning_center" and complexity.get("is_educator_course"):
             conn_kind = "teaches_at"
-        conn_kind = _compatible_connection_kind(conn_kind, a_kind)
         add_connection({
             "source_name": source_label,
             "source_kind": "creator",
@@ -659,7 +598,6 @@ def extract_rule_based_structure(
                 conn_kind = "founding"
             elif is_ambassador_cue:
                 conn_kind = "campaign"
-            conn_kind = _compatible_connection_kind(conn_kind, t_kind)
 
             add_connection({
                 "source_name": source_label,

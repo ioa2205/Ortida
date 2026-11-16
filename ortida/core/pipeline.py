@@ -308,14 +308,11 @@ def materialize_analysis(
                 targets_by_key[target_key] = target_obj
                 targets_by_key[target_obj.slug] = target_obj
 
-            raw_conn_kind = str(conn.get("kind") or "promotion")
+            conn_kind = str(conn.get("kind") or "promotion")
             if (
-                raw_conn_kind not in CreatorPreviewConnection.Kind.values
-                or raw_conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO
+                conn_kind not in CreatorPreviewConnection.Kind.values
+                or conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO
             ):
-                raw_conn_kind = CreatorPreviewConnection.Kind.PROMOTION
-            conn_kind = ai_router._compatible_connection_kind(raw_conn_kind, target_obj.kind)
-            if conn_kind == CreatorPreviewConnection.Kind.HIGH_RISK_PROMO:
                 conn_kind = CreatorPreviewConnection.Kind.PROMOTION
 
             # Decide whether source_name maps to a TargetConnection (target-to-target) or CreatorConnection.

@@ -213,7 +213,8 @@ def test_founder_credit_requires_evidence_and_filters_separately(client, db, set
     role.update(reviewed_on="2025-01-01", source_locator="About page, founding team section", evidence_basis="document")
     connections.write_text(json.dumps(document), encoding="utf-8")
     call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
-    CreatorPreviewConnection.objects.filter(slug="sample-founder").update(status="reviewed", provenance="human")
+    stored_founder = CreatorPreviewConnection.objects.get(slug="sample-founder")
+    assert (stored_founder.provenance, stored_founder.status) == ("human", "reviewed")
     graph = client.get("/en/map").context["graph"]
     assert [edge["kind"] for edge in graph["edges"]] == ["founding"]
     assert b"/en/connections/sample-founder" in client.get("/en/connections?kind=founding").content
@@ -222,3 +223,71 @@ def test_founder_credit_requires_evidence_and_filters_separately(client, db, set
     assert detail.status_code == 200
     assert b"Ownership shares and current management require separate evidence." in detail.content
     assert b"About page, founding team section" in detail.content
+
+
+def test_import_sets_human_provenance(db, settings, tmp_path):
+    settings.CREATOR_PREVIEW = True
+    profiles = manifest_at(tmp_path, SAMPLE)
+    connections = tmp_path / "connections.json"
+    document = {
+        "schema_version": 1,
+        "targets": [{"slug": "sample-brand", "display_name": "Sample Brand", "kind": "brand"}],
+        "connections": [
+            {
+                "slug": "reviewed-import",
+                "creator_id": SAMPLE["slug"],
+                "target_id": "sample-brand",
+                "kind": "promotion",
+                "summary": "Reviewed import row.",
+                "source_title": "Post 1",
+                "source_url": "https://example.org/post-1",
+                "source_date": "2025-01-01",
+                "reviewed_on": "2025-01-02",
+                "evidence_quote": "Use code ORIK",
+            },
+            {
+                "slug": "candidate-import",
+                "creator_id": SAMPLE["slug"],
+                "target_id": "sample-brand",
+                "kind": "promotion",
+                "summary": "Unreviewed import row.",
+                "source_title": "Post 2",
+                "source_url": "https://example.org/post-2",
+                "source_date": "2025-01-01",
+            },
+        ],
+    }
+    connections.write_text(json.dumps(document), encoding="utf-8")
+    call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
+
+    reviewed = CreatorPreviewConnection.objects.get(slug="reviewed-import")
+    candidate = CreatorPreviewConnection.objects.get(slug="candidate-import")
+    assert (reviewed.provenance, reviewed.status) == ("human", "reviewed")
+    assert reviewed.evidence_quote == "Use code ORIK"
+    assert (candidate.provenance, candidate.status) == ("human", "candidate")
+
+
+def test_import_rejects_model_fields(db, settings, tmp_path):
+    settings.CREATOR_PREVIEW = True
+    profiles = manifest_at(tmp_path, SAMPLE)
+    connections = tmp_path / "connections.json"
+    document = {
+        "schema_version": 1,
+        "targets": [{"slug": "sample-brand", "display_name": "Sample Brand", "kind": "brand"}],
+        "connections": [{
+            "slug": "bad-import",
+            "creator_id": SAMPLE["slug"],
+            "target_id": "sample-brand",
+            "kind": "promotion",
+            "summary": "Should be rejected.",
+            "source_title": "Post",
+            "source_url": "https://example.org/post-bad",
+            "source_date": "2025-01-01",
+            "discovered_by_model": "gemini-3.5-flash-lite",
+        }],
+    }
+    connections.write_text(json.dumps(document), encoding="utf-8")
+    with pytest.raises(CommandError, match="manifest rejected"):
+        call_command("import_creator_preview", profiles, connections=connections, stdout=StringIO())
+    assert not CreatorPreviewConnection.objects.exists()
+
