@@ -38,6 +38,9 @@ document.addEventListener('click', event => {
 const creatorMap = document.querySelector<HTMLElement>('[data-creator-map]');
 if (creatorMap) void import('./creator-map').then(({ mountCreatorMap }) => mountCreatorMap(creatorMap));
 
+const reviewQueue = document.querySelector<HTMLElement>('[data-review-queue]');
+if (reviewQueue) void import('./admin-review').then(({ mountReviewQueue }) => mountReviewQueue(reviewQueue));
+
 const network = document.getElementById('network');
 const graphScript = document.getElementById('graph-data');
 if (network && graphScript?.textContent) {

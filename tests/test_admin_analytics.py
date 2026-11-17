@@ -353,41 +353,48 @@ def _create_review_candidate(suffix: str = "1"):
     return creator_conn, target_conn
 
 
-@pytest.mark.django_db
-def test_review_accept_makes_record_public(settings):
+REVIEW_URL = "/en/admin-dashboard/review"
+
+
+def _editor(username: str):
+    user = get_user_model().objects.create_user(username=username, password="strong-password-123")
+    EditorialMembership.objects.create(user=user, can_prepare=True, can_review=True)
+    client = Client(REMOTE_ADDR="192.0.2.1")
+    client.force_login(user)
+    return user, client
+
+
+@pytest.fixture
+def hosted(settings):
     settings.CREATOR_PREVIEW = False
     settings.HOSTED_CREATOR_PREVIEW = True
+
+
+@pytest.mark.django_db
+def test_review_accept_makes_record_public(hosted):
     creator_conn, _ = _create_review_candidate("accept")
-
-    User = get_user_model()
-    editor = User.objects.create_user(username="review_editor", password="strong-password-123")
-    EditorialMembership.objects.create(user=editor, can_prepare=True, can_review=True)
-
-    client = Client(REMOTE_ADDR="192.0.2.1")
-    client.force_login(editor)
+    editor, client = _editor("review_editor")
 
     assert all(r["id"] != creator_conn.slug for r in creator_map.preview_records())
     dash = client.get("/en/admin-dashboard")
     assert dash.status_code == 200
-    html = dash.content.decode("utf-8")
-    assert "Review queue" in html
+    assert "Open review queue" in dash.content.decode("utf-8")
+    assert admin_dashboard.collect_admin_metrics("7d")["review_counts"]["candidate"] == 2
+
+    page = client.get(REVIEW_URL)
+    html = page.content.decode("utf-8")
+    assert page.status_code == 200
     assert creator_conn.evidence_quote in html
     assert 'target="_blank"' in html
-
-    metrics = admin_dashboard.collect_admin_metrics("7d")
-    assert any(item["slug"] == creator_conn.slug for item in metrics["review_queue"])
+    assert 'name="decision"' in html
 
     resp = client.post(
-        "/en/admin-dashboard",
-        {
-            "action": "review",
-            "table": "creator",
-            "slug": creator_conn.slug,
-            "decision": "accept",
-        },
-        follow=True,
+        REVIEW_URL,
+        {"item": f"creator:{creator_conn.slug}", "decision": "accept", "next": f"{REVIEW_URL}?status=candidate"},
     )
-    assert resp.status_code == 200
+    assert resp.status_code == 302
+    assert resp["Location"].startswith(f"{REVIEW_URL}?status=candidate&notice=")
+    assert resp["Location"].endswith("#queue")
 
     creator_conn.refresh_from_db()
     assert creator_conn.status == "reviewed"
@@ -402,89 +409,110 @@ def test_review_accept_makes_record_public(settings):
 
 
 @pytest.mark.django_db
-def test_review_reject_hides_record(settings):
-    settings.CREATOR_PREVIEW = False
-    settings.HOSTED_CREATOR_PREVIEW = True
+def test_bulk_reject_returns_json_and_hides_records(hosted):
     creator_conn, target_conn = _create_review_candidate("reject")
+    _, client = _editor("reject_editor")
 
-    User = get_user_model()
-    editor = User.objects.create_user(username="reject_editor", password="strong-password-123")
-    EditorialMembership.objects.create(user=editor, can_prepare=True, can_review=True)
-
-    client = Client(REMOTE_ADDR="192.0.2.1")
-    client.force_login(editor)
-
-    resp1 = client.post(
-        "/en/admin-dashboard",
-        {
-            "action": "review",
-            "table": "creator",
-            "slug": creator_conn.slug,
-            "decision": "reject",
-        },
+    resp = client.post(
+        REVIEW_URL,
+        {"item": [f"creator:{creator_conn.slug}", f"target:{target_conn.slug}"], "decision": "reject"},
+        HTTP_ACCEPT="application/json",
     )
-    assert resp1.status_code == 302
-    resp2 = client.post(
-        "/en/admin-dashboard",
-        {
-            "action": "review",
-            "table": "target",
-            "slug": target_conn.slug,
-            "decision": "reject",
-        },
-    )
-    assert resp2.status_code == 302
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["message"] == "Rejected: 2 connections."
+    assert {u["key"]: u["status"] for u in body["updated"]} == {
+        f"creator:{creator_conn.slug}": "rejected",
+        f"target:{target_conn.slug}": "rejected",
+    }
+    assert body["counts"]["rejected"] == 2
+    assert body["counts"]["candidate"] == 0
 
-    creator_conn.refresh_from_db()
-    target_conn.refresh_from_db()
-    assert creator_conn.status == "rejected"
-    assert creator_conn.reviewed_by == "reject_editor"
-    assert creator_conn.reviewed_on is None
-    assert target_conn.status == "rejected"
-    assert target_conn.reviewed_by == "reject_editor"
-    assert target_conn.reviewed_on is None
-
+    for row in (creator_conn, target_conn):
+        row.refresh_from_db()
+        assert (row.status, row.reviewed_by, row.reviewed_on) == ("rejected", "reject_editor", None)
     public_ids = {r["id"] for r in creator_map.preview_records()}
     assert creator_conn.slug not in public_ids
     assert target_conn.slug not in public_ids
 
 
 @pytest.mark.django_db
-def test_review_requires_staff(settings):
-    settings.CREATOR_PREVIEW = False
-    settings.HOSTED_CREATOR_PREVIEW = True
-    creator_conn, _ = _create_review_candidate("anon")
+def test_bulk_decision_is_all_or_nothing(hosted):
+    creator_conn, _ = _create_review_candidate("atomic")
+    _, client = _editor("atomic_editor")
 
-    anon = Client(REMOTE_ADDR="192.0.2.1")
-    resp = anon.post(
-        "/en/admin-dashboard",
-        {
-            "action": "review",
-            "table": "creator",
-            "slug": creator_conn.slug,
-            "decision": "accept",
-        },
+    resp = client.post(
+        REVIEW_URL,
+        {"item": [f"creator:{creator_conn.slug}", "creator:does-not-exist"], "decision": "accept"},
+        HTTP_ACCEPT="application/json",
     )
-    assert resp.status_code == 404
+    assert resp.status_code == 400
+    assert "not found" in resp.json()["error"]
+    creator_conn.refresh_from_db()
+    assert creator_conn.status == "candidate"
 
-    User = get_user_model()
-    regular = User.objects.create_user(username="non_staff_user", password="strong-password-123")
-    anon.force_login(regular)
-    resp_regular = anon.post(
-        "/en/admin-dashboard",
-        {
-            "action": "review",
-            "table": "creator",
-            "slug": creator_conn.slug,
-            "decision": "accept",
-        },
-    )
-    assert resp_regular.status_code == 404
+    empty = client.post(REVIEW_URL, {"decision": "accept"}, HTTP_ACCEPT="application/json")
+    assert empty.status_code == 400
+
+
+@pytest.mark.django_db
+def test_undo_returns_record_to_waiting(hosted):
+    creator_conn, _ = _create_review_candidate("undo")
+    _, client = _editor("undo_editor")
+    client.post(REVIEW_URL, {"item": f"creator:{creator_conn.slug}", "decision": "accept"})
+    client.post(REVIEW_URL, {"item": f"creator:{creator_conn.slug}", "decision": "reopen"})
 
     creator_conn.refresh_from_db()
     assert creator_conn.status == "candidate"
-    assert creator_conn.reviewed_by == ""
+    # The reviewer stays recorded so a deploy keeps the undo.
+    assert creator_conn.reviewed_by == "undo_editor"
     assert creator_conn.reviewed_on is None
+    assert all(r["id"] != creator_conn.slug for r in creator_map.preview_records())
+
+
+@pytest.mark.django_db
+def test_review_filters_and_accuracy_checks(hosted):
+    creator_conn, target_conn = _create_review_candidate("filter")
+    other, _ = _create_review_candidate("other")
+    other.evidence_quote = "Bugun ajoyib kun"
+    other.save(update_fields=["evidence_quote"])
+    _, client = _editor("filter_editor")
+
+    by_entity = client.get(REVIEW_URL, {"entity": "review-target-filter"}).content.decode("utf-8")
+    assert f'data-row="creator:{creator_conn.slug}"' in by_entity
+    assert f'data-row="target:{target_conn.slug}"' in by_entity
+    assert f'data-row="creator:{other.slug}"' not in by_entity
+
+    only_orgs = client.get(REVIEW_URL, {"table": "target"}).content.decode("utf-8")
+    assert f'data-row="creator:{creator_conn.slug}"' not in only_orgs
+    assert f'data-row="target:{target_conn.slug}"' in only_orgs
+
+    search = client.get(REVIEW_URL, {"q": "ajoyib"}).content.decode("utf-8")
+    assert f'data-row="creator:{other.slug}"' in search
+    assert f'data-row="creator:{creator_conn.slug}"' not in search
+    # The saved quote does not name the organization, so the reviewer is warned.
+    assert "Quote doesn&#x27;t name Review Target other" in search
+
+    rejected = client.get(REVIEW_URL, {"status": "rejected"}).content.decode("utf-8")
+    assert "data-row=" not in rejected
+    assert client.get(REVIEW_URL, {"per_page": 25, "page": 99}).status_code == 200
+
+
+@pytest.mark.django_db
+def test_review_requires_staff(hosted):
+    creator_conn, _ = _create_review_candidate("anon")
+    payload = {"item": f"creator:{creator_conn.slug}", "decision": "accept"}
+
+    anon = Client(REMOTE_ADDR="192.0.2.1")
+    assert anon.get(REVIEW_URL).status_code == 404
+    assert anon.post(REVIEW_URL, payload).status_code == 404
+
+    regular = get_user_model().objects.create_user(username="non_staff_user", password="strong-password-123")
+    anon.force_login(regular)
+    assert anon.post(REVIEW_URL, payload).status_code == 404
+
+    creator_conn.refresh_from_db()
+    assert (creator_conn.status, creator_conn.reviewed_by, creator_conn.reviewed_on) == ("candidate", "", None)
 
 
 @pytest.mark.django_db
@@ -495,17 +523,14 @@ def test_review_needs_signed_in_reviewer_on_open_local_preview(monkeypatch):
     creator_conn, _ = _create_review_candidate("local")
 
     anon = Client()
-    page = anon.get("/en/admin-dashboard")
+    page = anon.get(REVIEW_URL)
     assert page.status_code == 200
     html = page.content.decode("utf-8")
     assert "Sign in to review" in html
     assert 'name="decision"' not in html
     assert anon.get("/en/admin-dashboard/sign-in").status_code == 200
 
-    resp = anon.post(
-        "/en/admin-dashboard",
-        {"action": "review", "table": "creator", "slug": creator_conn.slug, "decision": "accept"},
-    )
+    resp = anon.post(REVIEW_URL, {"item": f"creator:{creator_conn.slug}", "decision": "accept"})
     assert resp.status_code == 403
 
     from django.contrib.auth.models import AnonymousUser
@@ -514,7 +539,5 @@ def test_review_needs_signed_in_reviewer_on_open_local_preview(monkeypatch):
         review.decide("creator", creator_conn.slug, "accept", AnonymousUser())
 
     creator_conn.refresh_from_db()
-    assert creator_conn.status == "candidate"
-    assert creator_conn.reviewed_by == ""
-    assert creator_conn.reviewed_on is None
+    assert (creator_conn.status, creator_conn.reviewed_by, creator_conn.reviewed_on) == ("candidate", "", None)
     assert all(r["id"] != creator_conn.slug for r in creator_map.preview_records())

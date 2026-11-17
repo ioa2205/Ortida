@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Review queue · Ortida{% endblock %}
+{% block content %}
+<div class="workspace-page admin-page review-page" data-review-queue data-filter-status="{{ f.status }}">
+  <header class="page-heading admin-masthead">
+    <div>
+      <p class="map-kicker"><a href="{% url 'admin_dashboard' locale=locale %}">← Admin dashboard</a></p>
+      <h1>Review queue</h1>
+      <p class="page-deck">Only accepted connections appear on the public site. Open the source and check that it shows the relationship before you accept.</p>
+    </div>
+    <div class="admin-toolbar">
+      {% if request.user.is_authenticated %}
+        <span class="review-user">Signed in as <strong>{{ request.user.get_username }}</strong></span>
+        <form method="post" action="{% url 'admin_logout' locale=locale %}" class="admin-inline-form">
+          {% csrf_token %}
+          <button class="admin-range-link" type="submit">Sign out</button>
+        </form>
+      {% else %}
+        <a class="admin-range-link" href="{% url 'admin_login' locale=locale %}">Sign in</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <p class="admin-notice" role="status" aria-live="polite" data-review-status{% if not notice %} hidden{% endif %}>{{ notice }}</p>
+
+  <nav class="review-tabs" aria-label="Review status">
+    {% for key, label, query, count in status_tabs %}
+      <a href="?{{ query }}"{% if f.status == key %} aria-current="page"{% endif %}>{{ label }} <span class="review-count" data-status-count="{{ key }}">{{ count }}</span></a>
+    {% endfor %}
+  </nav>
+
+  <form method="get" class="review-filters" data-review-filters>
+    <input type="hidden" name="status" value="{{ f.status }}">
+    {% if f.entity %}<input type="hidden" name="entity" value="{{ f.entity }}">{% endif %}
+    <label class="review-search">Search
+      <input type="search" name="q" value="{{ f.q }}" placeholder="Name, quote or link">
+    </label>
+    <label>Type
+      <select name="table">
+        <option value="all">All</option>
+        <option value="creator"{% if f.table == "creator" %} selected{% endif %}>Creator → organization</option>
+        <option value="target"{% if f.table == "target" %} selected{% endif %}>Organization → organization</option>
+      </select>
+    </label>
+    <label>Kind
+      <select name="kind">
+        <option value="">All</option>
+        {% for key, label in kinds %}<option value="{{ key }}"{% if f.kind == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Origin
+      <select name="provenance">
+        <option value="">All</option>
+        {% for key, label in provenances %}<option value="{{ key }}"{% if f.provenance == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Order
+      <select name="sort">
+        <option value="oldest">Oldest first</option>
+        <option value="newest"{% if f.sort == "newest" %} selected{% endif %}>Newest first</option>
+      </select>
+    </label>
+    <label>Per page
+      <select name="per_page">
+        {% for size in page_sizes %}<option value="{{ size }}"{% if f.per_page == size %} selected{% endif %}>{{ size }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="button button-outline" type="submit">Apply</button>
+    <a class="review-reset" href="?status={{ f.status }}">Reset</a>
+  </form>
+
+  {% if top_entities %}
+    <div class="review-chips" aria-label="Organizations with the most waiting connections">
+      <span class="review-chips-label">Most waiting</span>
+      {% for e in top_entities %}
+        <a href="?{{ e.query }}"{% if f.entity == e.slug %} aria-current="true"{% endif %}>{{ e.name }} <b>{{ e.count }}</b></a>
+      {% endfor %}
+      {% if f.entity %}<a class="review-chip-clear" href="?{{ clear_entity_query }}">Clear organization ×</a>{% endif %}
+    </div>
+  {% endif %}
+
+  <section id="queue" class="review-queue">
+    {% if can_review %}
+      <form id="bulk-form" method="post" class="review-bulkbar">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="admin-check"><input type="checkbox" data-select-all> Select page</label>
+        <span class="review-selected"><strong data-selected-count>0</strong> selected</span>
+        <button type="submit" name="decision" value="accept" class="button button-primary" data-bulk disabled>Accept selected</button>
+        <button type="submit" name="decision" value="reject" class="button button-outline" data-bulk disabled>Reject selected</button>
+        <button type="submit" name="decision" value="reopen" class="button button-outline" data-bulk disabled>Undo selected</button>
+        <span class="review-keys">J/K move · X select · A accept · R reject · U undo</span>
+      </form>
+    {% else %}
+      <p class="admin-notice">You can browse the queue. <a href="{% url 'admin_login' locale=locale %}">Sign in to review</a> to accept or reject.</p>
+    {% endif %}
+
+    <p class="review-range">{% if total %}Showing {{ first_index }}–{{ last_index }} of {{ total }}{% else %}Nothing matches these filters.{% endif %}</p>
+
+    <ol class="review-list">
+      {% for item in items %}
+        <li class="review-row" data-row="{{ item.key }}" data-status="{{ item.status }}" tabindex="-1">
+          {% if can_review %}
+            <input class="review-select" type="checkbox" name="item" value="{{ item.key }}" form="bulk-form" aria-label="Select {{ item.source_name }} → {{ item.target_name }}">
+          {% endif %}
+          <div class="review-main">
+            <p class="review-edge">
+              <a href="{{ item.source_page }}" target="_blank" rel="noopener">{{ item.source_name }}</a>
+              <span class="review-arrow" aria-hidden="true">→</span>
+              <a href="{{ item.target_page }}" target="_blank" rel="noopener">{{ item.target_name }}</a>
+            </p>
+            <p class="review-tags">
+              <span class="review-tag">{{ item.kind_label }}</span>
+              <span class="review-tag" data-provenance="{{ item.provenance }}">{{ item.provenance }}</span>
+              {% if item.table == "target" %}<span class="review-tag">org → org</span>{% endif %}
+              <span class="review-state" data-row-status>{{ item.status_label }}{% if item.reviewed_by %} · {{ item.reviewed_by }}{% endif %}</span>
+            </p>
+            {% if item.evidence_quote %}<blockquote class="review-quote">{{ item.evidence_quote }}</blockquote>{% endif %}
+            <p class="review-summary">{{ item.summary }}</p>
+            <ul class="review-checks">
+              {% for check in item.checks %}<li data-level="{{ check.level }}">{{ check.text }}</li>{% endfor %}
+            </ul>
+          </div>
+          <div class="review-side">
+            {% if item.source_url %}
+              <a class="review-source" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">{{ item.source_host }} ↗</a>
+            {% else %}
+              <span class="review-source">No source link</span>
+            {% endif %}
+            <span class="review-date">{{ item.source_date|date:"Y-m-d"|default:"No date" }}</span>
+            {% if can_review %}
+              <form method="post" class="review-actions">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <input type="hidden" name="item" value="{{ item.key }}">
+                <button type="submit" name="decision" value="accept" class="button button-primary" data-when="open">Accept</button>
+                <button type="submit" name="decision" value="reject" class="button button-outline" data-when="open">Reject</button>
+                <button type="submit" name="decision" value="reopen" class="button button-outline" data-when="decided">Undo</button>
+              </form>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {% if pages > 1 %}
+      <nav class="review-pager" aria-label="Pages">
+        {% if prev_query %}<a href="?{{ prev_query }}#queue">← Previous</a>{% endif %}
+        <span>Page {{ page }} of {{ pages }}</span>
+        {% if next_query %}<a href="?{{ next_query }}#queue">Next →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -115,20 +115,51 @@ def backfill_review_state() -> dict[str, int]:
     return counts
 
 
-def decide(table: str, slug: str, decision: str, user) -> None:
-    """Apply a staff accept or reject decision to a creator or target connection."""
-    from django.utils import timezone
+# decision -> resulting status. "reopen" undoes a decision and keeps the reviewer's name, so a
+# deploy does not overwrite it (see sync_deployed_preview).
+DECISIONS = {"accept": "reviewed", "reject": "rejected", "reopen": "candidate"}
 
+STATUS_LABELS = {
+    "candidate": "Waiting",
+    "reviewed": "Accepted",
+    "accepted": "Auto-accepted",
+    "rejected": "Rejected",
+}
+
+
+def _connection_model(table: str):
     from .models import CreatorPreviewConnection, TargetConnection
 
-    table_map = {
-        "creator": CreatorPreviewConnection,
-        "target": TargetConnection,
-    }
-    model = table_map.get(table)
+    model = {"creator": CreatorPreviewConnection, "target": TargetConnection}.get(table)
     if model is None:
         raise ValueError(f"Unsupported connection table: {table!r}")
-    if decision not in ("accept", "reject"):
+    return model
+
+
+def status_counts() -> dict[str, int]:
+    """Count creator and target connections per review status."""
+    from django.db.models import Count
+
+    counts = dict.fromkeys(STATUS_LABELS, 0)
+    for table in ("creator", "target"):
+        for row in _connection_model(table).objects.values("status").annotate(n=Count("slug")):
+            counts[row["status"]] = counts.get(row["status"], 0) + row["n"]
+    counts["all"] = sum(counts[s] for s in STATUS_LABELS)
+    return counts
+
+
+@transaction.atomic
+def decide_many(items: list[tuple[str, str]], decision: str, user) -> list:
+    """Apply one decision to several connections; nothing is saved if any item fails."""
+    return [decide(table, slug, decision, user) for table, slug in items]
+
+
+def decide(table: str, slug: str, decision: str, user):
+    """Apply a staff accept, reject or reopen decision to a creator or target connection."""
+    from django.utils import timezone
+
+    model = _connection_model(table)
+    if decision not in DECISIONS:
         raise ValueError(f"Unsupported review decision: {decision!r}")
 
     row = model.objects.filter(slug=slug).first()
@@ -139,13 +170,9 @@ def decide(table: str, slug: str, decision: str, user) -> None:
     if not username:
         # A public "reviewed" record must always name the person who checked it.
         raise ValueError("A signed-in reviewer is required to record a decision.")
-    if decision == "accept":
-        row.status = "reviewed"
-        row.reviewed_by = username
-        row.reviewed_on = timezone.localdate()
-    else:
-        row.status = "rejected"
-        row.reviewed_by = username
-        row.reviewed_on = None
+    row.status = DECISIONS[decision]
+    row.reviewed_by = username
+    row.reviewed_on = timezone.localdate() if decision == "accept" else None
     row.save(update_fields=["status", "reviewed_by", "reviewed_on"])
+    return row
 

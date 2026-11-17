@@ -14,6 +14,7 @@
           <a class="admin-range-link" href="?range={{ r_key }}"{% if metrics.range == r_key %} aria-current="true"{% endif %}>{{ r_label }}</a>
         {% endfor %}
       </nav>
+      <a class="admin-range-link admin-range-link-strong" href="{% url 'admin_review' locale=locale %}">Review queue · {{ metrics.review_counts.candidate }}</a>
       <a class="admin-range-link" href="{% url 'admin_metrics_api' %}?range={{ metrics.range }}">JSON API ↗</a>
       {% if request.user.is_authenticated %}
       <form method="post" action="{% url 'admin_logout' locale=locale %}" class="admin-inline-form">
@@ -270,62 +271,14 @@
   <section class="admin-section" id="review-queue">
     <div class="admin-section-head">
       <h2>Review queue</h2>
-      <span class="badge">{{ metrics.review_queue|length }} oldest candidates</span>
+      <a class="button button-primary" href="{% url 'admin_review' locale=locale %}">Open review queue</a>
     </div>
-    <div class="admin-card">
-      {% if metrics.review_queue %}
-        <div class="admin-scroll-table">
-          <table class="admin-table">
-            <thead>
-              <tr>
-                <th>Connection</th>
-                <th>Quote / Summary</th>
-                <th>Provenance</th>
-                <th>Source</th>
-                <th>Decision</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in metrics.review_queue %}
-                <tr>
-                  <td><strong>{{ item.source }}</strong> &rarr; {{ item.target }} <span class="badge">{{ item.kind }}</span></td>
-                  <td>
-                    {% if item.evidence_quote %}
-                      <blockquote>{{ item.evidence_quote }}</blockquote>
-                    {% endif %}
-                    <div class="preview-muted">{{ item.summary }}</div>
-                  </td>
-                  <td><code>{{ item.provenance }}</code></td>
-                  <td>
-                    {% if item.source_url %}
-                      <a href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">Source</a>
-                    {% else %}
-                      <span class="preview-muted">None</span>
-                    {% endif %}
-                  </td>
-                  <td>
-                    {% if can_review %}
-                    <form method="post" class="admin-actions">
-                      {% csrf_token %}
-                      <input type="hidden" name="action" value="review">
-                      <input type="hidden" name="table" value="{{ item.table }}">
-                      <input type="hidden" name="slug" value="{{ item.slug }}">
-                      <button type="submit" name="decision" value="accept" class="button button-primary">Accept</button>
-                      <button type="submit" name="decision" value="reject" class="button button-outline">Reject</button>
-                    </form>
-                    {% else %}
-                    <a href="{% url 'admin_login' locale=locale %}">Sign in to review</a>
-                    {% endif %}
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <p class="preview-muted">No candidate connections waiting in the review queue.</p>
-      {% endif %}
-    </div>
+    <dl class="admin-mini-stats admin-review-summary">
+      <div><dt>Waiting</dt><dd>{{ metrics.review_counts.candidate }}</dd></div>
+      <div><dt>Accepted</dt><dd>{{ metrics.review_counts.reviewed }}</dd></div>
+      <div><dt>Auto-accepted</dt><dd>{{ metrics.review_counts.accepted }}</dd></div>
+      <div><dt>Rejected</dt><dd>{{ metrics.review_counts.rejected }}</dd></div>
+    </dl>
   </section>
 
   <section class="admin-section">
