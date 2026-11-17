@@ -6,8 +6,9 @@ from pathlib import Path
 import pytest
 from django.core.management import call_command
 
-from ortida.core import pipeline
+from ortida.core import pipeline, review
 from ortida.core.management.commands.sync_deployed_preview import (
+    SNAPSHOT_PATH,
     export_preview_snapshot,
     sync_preview_snapshot,
 )
@@ -150,6 +151,56 @@ def test_snapshot_v2_round_trip(tmp_path):
 
     sync_preview_snapshot(export_path)
     _assert_snapshot_clean_counts()
+
+
+@pytest.mark.django_db
+def test_deploy_keeps_review_decisions_made_in_production(django_user_model):
+    sync_preview_snapshot(SNAPSHOT_PATH)
+    reviewer = django_user_model.objects.create_user(username="editor", password="x-long-test-pass-2026")
+    review.decide("target", "tc-kun-imarat-arrest-2026", "accept", reviewer)
+    review.decide("creator", "exp-xushnudbek-imarat-2025", "reject", reviewer)
+
+    # The next deploy loads the same snapshot, which still lists both rows as candidates.
+    sync_preview_snapshot(SNAPSHOT_PATH)
+
+    accepted = TargetConnection.objects.get(slug="tc-kun-imarat-arrest-2026")
+    assert (accepted.status, accepted.reviewed_by) == ("reviewed", "editor")
+    assert accepted.reviewed_on is not None
+    assert accepted.status in PUBLIC_STATUSES
+    rejected = CreatorPreviewConnection.objects.get(slug="exp-xushnudbek-imarat-2025")
+    assert (rejected.status, rejected.reviewed_by) == ("rejected", "editor")
+    # Rows nobody decided still follow the snapshot.
+    assert CreatorPreviewConnection.objects.get(slug="exp-timur-imarat").status == "candidate"
+
+
+@pytest.mark.django_db
+def test_deploy_keeps_pipeline_rows_created_in_production():
+    sync_preview_snapshot(SNAPSHOT_PATH)
+    creator = CreatorPreviewProfile.objects.get(slug="xushnudbek")
+    # The pipeline found a new brand and a new edge after the snapshot was exported.
+    new_target = CreatorPreviewTarget.objects.create(slug="prod-new-brand", display_name="Prod New Brand", kind="brand")
+    edge_fields = {
+        "creator": creator,
+        "target": new_target,
+        "kind": "promotion",
+        "summary": "Found by the pipeline in production.",
+        "source_title": "Telegram post",
+    }
+    CreatorPreviewConnection.objects.create(
+        slug="prod-model-edge", source_url="https://t.me/s/xushnudbek/99001", provenance="model", **edge_fields,
+    )
+    # A seed row that was dropped from the snapshot must still be removed.
+    CreatorPreviewConnection.objects.create(
+        slug="exp-dropped-seed", source_url="https://t.me/s/xushnudbek/99002", provenance="seed", **edge_fields,
+    )
+    orphan = CreatorPreviewTarget.objects.create(slug="prod-orphan-target", display_name="Orphan", kind="brand")
+
+    sync_preview_snapshot(SNAPSHOT_PATH)
+
+    assert CreatorPreviewConnection.objects.filter(slug="prod-model-edge", status="candidate").exists()
+    assert CreatorPreviewTarget.objects.filter(slug=new_target.slug).exists()
+    assert not CreatorPreviewConnection.objects.filter(slug="exp-dropped-seed").exists()
+    assert not CreatorPreviewTarget.objects.filter(slug=orphan.slug).exists()
 
 
 @pytest.mark.django_db

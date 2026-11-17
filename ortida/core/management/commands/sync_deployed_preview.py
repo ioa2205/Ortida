@@ -14,6 +14,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Q
 from django.utils.dateparse import parse_date, parse_datetime
 
 from ortida.core import pipeline, review
@@ -282,6 +283,47 @@ def _bootstrap_admin_from_env() -> bool:
     return True
 
 
+# Provenances that only the pipeline creates, so a row may exist in production and not yet in the snapshot.
+PIPELINE_PROVENANCES = ("model", "rules")
+
+
+def _production_decision(model, slug: str, duplicates) -> dict[str, Any] | None:
+    """Return the review decision already recorded for this record, if a reviewer made one.
+
+    Decisions are made on the live dashboard, so the committed snapshot cannot know about
+    them. A deploy must never reset one.
+    """
+    row = (
+        model.objects.filter(slug=slug).exclude(reviewed_by="").first()
+        or duplicates.exclude(reviewed_by="").first()
+    )
+    if row is None:
+        return None
+    return {"status": row.status, "reviewed_by": row.reviewed_by, "reviewed_on": row.reviewed_on}
+
+
+def _prune_missing_rows(profile_slugs, target_slugs, conn_slugs, tconn_slugs) -> None:
+    """Delete rows the snapshot no longer has, except production work the snapshot cannot hold.
+
+    Kept: pipeline rows, rows a reviewer decided, and the profiles and targets they point to.
+    To remove a kept row, reject it on the dashboard instead of deleting it.
+    """
+    production_work = Q(provenance__in=PIPELINE_PROVENANCES) | ~Q(reviewed_by="")
+    CreatorPreviewConnection.objects.exclude(slug__in=conn_slugs).exclude(production_work).delete()
+    TargetConnection.objects.exclude(slug__in=tconn_slugs).exclude(production_work).delete()
+
+    used_profiles = set(CreatorPreviewConnection.objects.values_list("creator_id", flat=True))
+    used_targets = (
+        set(CreatorPreviewConnection.objects.values_list("target_id", flat=True))
+        | set(TargetConnection.objects.values_list("source_target_id", flat=True))
+        | set(TargetConnection.objects.values_list("target_id", flat=True))
+    )
+    CreatorPreviewProfile.objects.exclude(slug__in=profile_slugs | used_profiles).delete()
+    stale_targets = CreatorPreviewTarget.objects.exclude(slug__in=target_slugs | used_targets)
+    stale_targets.update(parent_target=None)
+    stale_targets.delete()
+
+
 @transaction.atomic
 def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = True) -> dict[str, int]:
     """Reconcile the database with the committed creator network snapshot idempotently."""
@@ -308,11 +350,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
     tconn_slugs = {item["slug"] for item in tconns_data}
 
     if prune:
-        CreatorPreviewConnection.objects.exclude(slug__in=conn_slugs).delete()
-        TargetConnection.objects.exclude(slug__in=tconn_slugs).delete()
-        CreatorPreviewProfile.objects.exclude(slug__in=profile_slugs).delete()
-        CreatorPreviewTarget.objects.exclude(slug__in=target_slugs).update(parent_target=None)
-        CreatorPreviewTarget.objects.exclude(slug__in=target_slugs).delete()
+        _prune_missing_rows(profile_slugs, target_slugs, conn_slugs, tconn_slugs)
 
     for item in profiles_data:
         CreatorPreviewProfile.objects.filter(
@@ -354,12 +392,14 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
 
     missing_status = False
     for item in connections_data:
-        CreatorPreviewConnection.objects.filter(
+        duplicates = CreatorPreviewConnection.objects.filter(
             creator_id=item["creator_id"],
             target_id=item["target_id"],
             kind=item["kind"],
             source_url=item["source_url"],
-        ).exclude(slug=item["slug"]).delete()
+        ).exclude(slug=item["slug"])
+        decision = _production_decision(CreatorPreviewConnection, item["slug"], duplicates)
+        duplicates.delete()
         if "status" in item:
             conn_status = item["status"]
             conn_provenance = item.get("provenance") or "model"
@@ -375,43 +415,45 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             )
             discovered_by_model = "" if conn_provenance == "human" else (item.get("discovered_by_model") or "")
             confidence_score = None if conn_provenance == "human" else item.get("confidence_score")
-        CreatorPreviewConnection.objects.update_or_create(
-            slug=item["slug"],
-            defaults={
-                "creator_id": item["creator_id"],
-                "target_id": item["target_id"],
-                "kind": item["kind"],
-                "summary": item["summary"],
-                "source_title": item["source_title"],
-                "source_url": item["source_url"],
-                "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
-                "reviewed_on": parse_date(item["reviewed_on"]) if item.get("reviewed_on") else None,
-                "source_locator": item.get("source_locator") or "",
-                "evidence_basis": item.get("evidence_basis") or "",
-                "disclosure": item.get("disclosure") or "",
-                "offer": item.get("offer") or "",
-                "is_high_risk": bool(item.get("is_high_risk")),
-                "risk_flag_reason": item.get("risk_flag_reason") or "",
-                "discovered_by_model": discovered_by_model,
-                "confidence_score": confidence_score,
-                "status": conn_status,
-                "provenance": conn_provenance,
-                "evidence_quote": item.get("evidence_quote") or "",
-                "reviewed_by": item.get("reviewed_by") or "",
-                "source_check": item.get("source_check") or "unchecked",
-                "source_checked_at": (
-                    parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
-                ),
-            },
-        )
+        defaults = {
+            "creator_id": item["creator_id"],
+            "target_id": item["target_id"],
+            "kind": item["kind"],
+            "summary": item["summary"],
+            "source_title": item["source_title"],
+            "source_url": item["source_url"],
+            "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
+            "reviewed_on": parse_date(item["reviewed_on"]) if item.get("reviewed_on") else None,
+            "source_locator": item.get("source_locator") or "",
+            "evidence_basis": item.get("evidence_basis") or "",
+            "disclosure": item.get("disclosure") or "",
+            "offer": item.get("offer") or "",
+            "is_high_risk": bool(item.get("is_high_risk")),
+            "risk_flag_reason": item.get("risk_flag_reason") or "",
+            "discovered_by_model": discovered_by_model,
+            "confidence_score": confidence_score,
+            "status": conn_status,
+            "provenance": conn_provenance,
+            "evidence_quote": item.get("evidence_quote") or "",
+            "reviewed_by": item.get("reviewed_by") or "",
+            "source_check": item.get("source_check") or "unchecked",
+            "source_checked_at": (
+                parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+            ),
+        }
+        if decision:
+            defaults.update(decision)
+        CreatorPreviewConnection.objects.update_or_create(slug=item["slug"], defaults=defaults)
 
     for item in tconns_data:
-        TargetConnection.objects.filter(
+        duplicates = TargetConnection.objects.filter(
             source_target_id=item["source_target_id"],
             target_id=item["target_id"],
             kind=item["kind"],
             source_url=item["source_url"],
-        ).exclude(slug=item["slug"]).delete()
+        ).exclude(slug=item["slug"])
+        decision = _production_decision(TargetConnection, item["slug"], duplicates)
+        duplicates.delete()
         if "status" in item:
             tc_status = item["status"]
             tc_provenance = item.get("provenance") or "model"
@@ -427,33 +469,33 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             )
             discovered_by_model = "" if tc_provenance == "human" else (item.get("discovered_by_model") or "")
             confidence_score = None if tc_provenance == "human" else item.get("confidence_score")
-        TargetConnection.objects.update_or_create(
-            slug=item["slug"],
-            defaults={
-                "source_target_id": item["source_target_id"],
-                "target_id": item["target_id"],
-                "kind": item["kind"],
-                "summary": item["summary"],
-                "source_title": item["source_title"],
-                "source_url": item["source_url"],
-                "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
-                "reviewed_on": parse_date(item["reviewed_on"]) if item.get("reviewed_on") else None,
-                "source_locator": item.get("source_locator") or "",
-                "evidence_basis": item.get("evidence_basis") or "",
-                "is_high_risk": bool(item.get("is_high_risk")),
-                "risk_flag_reason": item.get("risk_flag_reason") or "",
-                "discovered_by_model": discovered_by_model,
-                "confidence_score": confidence_score,
-                "status": tc_status,
-                "provenance": tc_provenance,
-                "evidence_quote": item.get("evidence_quote") or "",
-                "reviewed_by": item.get("reviewed_by") or "",
-                "source_check": item.get("source_check") or "unchecked",
-                "source_checked_at": (
-                    parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
-                ),
-            },
-        )
+        defaults = {
+            "source_target_id": item["source_target_id"],
+            "target_id": item["target_id"],
+            "kind": item["kind"],
+            "summary": item["summary"],
+            "source_title": item["source_title"],
+            "source_url": item["source_url"],
+            "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
+            "reviewed_on": parse_date(item["reviewed_on"]) if item.get("reviewed_on") else None,
+            "source_locator": item.get("source_locator") or "",
+            "evidence_basis": item.get("evidence_basis") or "",
+            "is_high_risk": bool(item.get("is_high_risk")),
+            "risk_flag_reason": item.get("risk_flag_reason") or "",
+            "discovered_by_model": discovered_by_model,
+            "confidence_score": confidence_score,
+            "status": tc_status,
+            "provenance": tc_provenance,
+            "evidence_quote": item.get("evidence_quote") or "",
+            "reviewed_by": item.get("reviewed_by") or "",
+            "source_check": item.get("source_check") or "unchecked",
+            "source_checked_at": (
+                parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+            ),
+        }
+        if decision:
+            defaults.update(decision)
+        TargetConnection.objects.update_or_create(slug=item["slug"], defaults=defaults)
 
     for item in monitors_data:
         creator_id = item.get("creator_id") if item.get("creator_id") in profile_slugs else None
