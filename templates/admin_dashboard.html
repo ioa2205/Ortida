@@ -304,6 +304,7 @@
                     {% endif %}
                   </td>
                   <td>
+                    {% if can_review %}
                     <form method="post" class="admin-actions">
                       {% csrf_token %}
                       <input type="hidden" name="action" value="review">
@@ -312,6 +313,9 @@
                       <button type="submit" name="decision" value="accept" class="button button-primary">Accept</button>
                       <button type="submit" name="decision" value="reject" class="button button-outline">Reject</button>
                     </form>
+                    {% else %}
+                    <a href="{% url 'admin_login' locale=locale %}">Sign in to review</a>
+                    {% endif %}
                   </td>
                 </tr>
               {% endfor %}

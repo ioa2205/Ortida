@@ -495,7 +495,8 @@ def admin_login(request, locale):
     if not creator_preview_available(request):
         raise Http404
     set_locale(request, locale)
-    if admin_dashboard_authorized(request):
+    # Local preview visitors are authorized without an account; they still need this form to review.
+    if request.user.is_authenticated and admin_dashboard_authorized(request):
         return redirect("admin_dashboard", locale=locale)
 
     form = AdminLoginForm(request.POST or None)
@@ -564,6 +565,9 @@ def admin_dashboard(request, locale):
                 f"AI cost ${run_log.total_cost_usd}."
             )
         elif action == "review":
+            # The local preview opens this page without an account, but a decision needs a named reviewer.
+            if not request.user.is_authenticated:
+                return HttpResponse("Sign in to record a review decision.", status=403)
             table = request.POST.get("table", "")
             slug = request.POST.get("slug", "")
             decision = request.POST.get("decision", "")
@@ -584,6 +588,7 @@ def admin_dashboard(request, locale):
             "metrics": metrics,
             "notice": request.GET.get("notice", "")[:240],
             "ranges": [("24h", "24h"), ("7d", "7d"), ("30d", "30d"), ("all", "All")],
+            "can_review": request.user.is_authenticated,
             "creator_page": True,
         },
     )

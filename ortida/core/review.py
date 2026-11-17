@@ -136,6 +136,9 @@ def decide(table: str, slug: str, decision: str, user) -> None:
         raise ValueError(f"Connection {table}:{slug!r} not found")
 
     username = user.get_username() if user is not None and hasattr(user, "get_username") else ""
+    if not username:
+        # A public "reviewed" record must always name the person who checked it.
+        raise ValueError("A signed-in reviewer is required to record a decision.")
     if decision == "accept":
         row.status = "reviewed"
         row.reviewed_by = username

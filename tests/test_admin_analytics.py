@@ -485,3 +485,36 @@ def test_review_requires_staff(settings):
     assert creator_conn.status == "candidate"
     assert creator_conn.reviewed_by == ""
     assert creator_conn.reviewed_on is None
+
+
+@pytest.mark.django_db
+def test_review_needs_signed_in_reviewer_on_open_local_preview(monkeypatch):
+    # The local preview authorizes the dashboard without an account.
+    monkeypatch.setattr(admin_dashboard, "local_creator_preview_available", lambda request: True)
+    monkeypatch.setattr(admin_dashboard, "creator_preview_available", lambda request: True)
+    creator_conn, _ = _create_review_candidate("local")
+
+    anon = Client()
+    page = anon.get("/en/admin-dashboard")
+    assert page.status_code == 200
+    html = page.content.decode("utf-8")
+    assert "Sign in to review" in html
+    assert 'name="decision"' not in html
+    assert anon.get("/en/admin-dashboard/sign-in").status_code == 200
+
+    resp = anon.post(
+        "/en/admin-dashboard",
+        {"action": "review", "table": "creator", "slug": creator_conn.slug, "decision": "accept"},
+    )
+    assert resp.status_code == 403
+
+    from django.contrib.auth.models import AnonymousUser
+
+    with pytest.raises(ValueError):
+        review.decide("creator", creator_conn.slug, "accept", AnonymousUser())
+
+    creator_conn.refresh_from_db()
+    assert creator_conn.status == "candidate"
+    assert creator_conn.reviewed_by == ""
+    assert creator_conn.reviewed_on is None
+    assert all(r["id"] != creator_conn.slug for r in creator_map.preview_records())

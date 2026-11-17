@@ -407,7 +407,9 @@ def test_pipeline_seed_and_cli_execution_builds_expanded_and_high_risk_graph():
     )
     assert run_log.status == PipelineRunLog.Status.COMPLETED
     ingest.refresh_from_db()
-    assert ingest.risk_signals
+    # A post with no attributed author is left out of the batch entirely, so nothing is written to it.
+    assert ingest.risk_signals == []
+    assert ingest.processed_at is None
     assert ingest.pipeline_status == SocialPostIngest.PipelineStatus.QUEUED
     assert CreatorPreviewProfile.objects.count() == profile_count_before
     assert not CreatorPreviewProfile.objects.filter(handle="new_fin_blogger").exists()
@@ -521,3 +523,50 @@ def test_cost_uses_current_prices():
     assert ai_router.calculate_cost_usd(
         "gemini-4-hydrogen", 1_000_000, 0, cached_tokens=1_000_000
     ) == Decimal("0.075000")
+
+
+@pytest.mark.django_db
+def test_posts_without_author_do_not_fill_the_batch(monkeypatch):
+    from ortida.core.models import CreatorPreviewProfile
+
+    profile = CreatorPreviewProfile.objects.create(
+        slug="batch-author", display_name="Batch Author", platform="telegram", handle="batchauthor",
+        source_title="Telegram · @batchauthor", source_url="https://t.me/s/batchauthor",
+        checked_on=dt.date(2026, 11, 16),
+    )
+    now = timezone.now()
+    authored = SocialPostIngest.objects.create(
+        platform="telegram", creator=profile, author_handle="batchauthor",
+        source_url="https://t.me/s/batchauthor/1", raw_text="Yangi video chiqdi.",
+        content_hash="a" * 64, created_at=now - dt.timedelta(days=2),
+    )
+    orphans = [
+        SocialPostIngest.objects.create(
+            platform="telegram", author_handle="unknownchan",
+            source_url=f"https://t.me/s/unknownchan/{idx}", raw_text="Reklama posti.",
+            content_hash=f"{idx}" * 64, created_at=now - dt.timedelta(minutes=idx),
+        )
+        for idx in range(1, 4)
+    ]
+    seen: list[str] = []
+
+    def fake_extract(text, **kwargs):
+        seen.append(text)
+        return []
+
+    monkeypatch.setattr(ai_router, "extract_connections", fake_extract)
+
+    # A batch of one: the newer author-less posts must not take the only slot.
+    for _ in range(2):
+        pipeline.run_pipeline(
+            platforms=["telegram"], use_ai=True, api_key="test-key", max_primary=1, max_fallback=0,
+            fetch_fn=lambda *args, **kwargs: (200, b"", "text/html"),
+        )
+
+    assert seen == ["Yangi video chiqdi."]
+    authored.refresh_from_db()
+    assert authored.pipeline_status == SocialPostIngest.PipelineStatus.ROUTED_PRIMARY
+    for orphan in orphans:
+        orphan.refresh_from_db()
+        assert orphan.pipeline_status == SocialPostIngest.PipelineStatus.QUEUED
+        assert orphan.processed_at is None

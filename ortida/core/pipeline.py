@@ -1066,9 +1066,12 @@ def run_pipeline(
         target_statuses = [SocialPostIngest.PipelineStatus.QUEUED]
         if reanalyze_existing:
             target_statuses.append(SocialPostIngest.PipelineStatus.TRIAGED)
+        # Posts with no attributed author can never produce a connection. Leaving them in the
+        # batch would refill it on every run; they rejoin once ingestion attaches a creator.
         pending_posts = SocialPostIngest.objects.filter(
             platform__in=resolved_platforms,
             pipeline_status__in=target_statuses,
+            creator__isnull=False,
         ).select_related("creator")[: (max_primary + max_fallback)]
 
         known_catalog = _known_target_catalog()
