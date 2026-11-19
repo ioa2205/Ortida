@@ -1,7 +1,13 @@
+"""Query, aggregation, comparison, and graph builders for Ortida public pages."""
+
+from __future__ import annotations
+
 from collections import Counter, defaultdict
 from datetime import date
 
 from django.core.exceptions import ValidationError
+
+from ortida.domain.sectors import FLAGSHIP_SECTORS
 
 from .i18n import (
     PREVIEW_BASES,
@@ -10,6 +16,7 @@ from .i18n import (
     PREVIEW_RELATIONS,
     PREVIEW_SOURCE_STATES,
     RISK_LABELS,
+    SECTOR_LABELS,
 )
 from .identity import search_key
 from .models import (
@@ -17,12 +24,38 @@ from .models import (
     CreatorPreviewConnection,
     CreatorPreviewMonitor,
     CreatorPreviewProfile,
+    CreatorPreviewTarget,
+    RecordResponse,
     TargetConnection,
 )
-from .preview_refresh import source_url
+
+AD_KINDS = frozenset({"promotion", "campaign", "high_risk_promo"})
+OWN_VENTURE_KINDS = frozenset({"founding", "affiliated_with"})
 
 
-def record_view(connection, monitors=None):
+def source_url(url: str) -> str:
+    return (url or "").split("#", 1)[0]
+
+
+def _source_alert_state(connection, monitor) -> tuple[bool, bool, str]:
+    """Return (is_changed, is_unavailable, state_key) combining source_check and monitor status."""
+    sc = getattr(connection, "source_check", "unchecked") or "unchecked"
+    mon_status = monitor.status if monitor else ""
+    mon_changed = bool(monitor and monitor.baseline_hash and monitor.latest_hash and monitor.latest_hash != monitor.baseline_hash)
+    if sc == "not_found" or mon_status == "unavailable":
+        return False, True, "not_found"
+    if mon_changed or mon_status == "changed":
+        return True, False, "changed"
+    if sc in {"quote_found", "target_named"}:
+        return False, False, sc
+    if mon_status in {"available", "ok"}:
+        return False, False, "available"
+    if sc == "unsupported":
+        return False, False, "unsupported"
+    return False, False, mon_status or "manual_check"
+
+
+def record_view(connection, monitors=None, locale: str = "uz"):
     monitor = (monitors or {}).get(source_url(connection.source_url))
     target_risk = getattr(connection.target, "risk_level", "none")
     creator_risk = getattr(connection.creator, "risk_level", "none")
@@ -36,10 +69,13 @@ def record_view(connection, monitors=None):
         if target_risk in {"investigated", "high_risk", "elevated", "watch"}
         else ("high_risk" if is_high_risk else "none")
     )
+    summary_text, summary_lang = connection.localized_summary(locale)
+    is_changed, is_unavailable, state_key = _source_alert_state(connection, monitor)
+    sector = getattr(connection.target, "sector", "other") or "other"
     return {
         "id": connection.slug,
         "kind": connection.kind,
-        "kind_label": PREVIEW_RELATIONS[connection.kind],
+        "kind_label": PREVIEW_RELATIONS.get(connection.kind, connection.kind),
         "creator": connection.creator,
         "target": connection.target,
         "source": f"creator-{connection.creator_id}",
@@ -48,6 +84,8 @@ def record_view(connection, monitors=None):
         "target_slug": connection.target.slug,
         "source_name": connection.creator.display_name,
         "target_name": connection.target.display_name,
+        "sector": sector,
+        "sector_label": SECTOR_LABELS.get(sector, sector),
         "source_is_target": False,
         "is_target_edge": False,
         "is_high_risk": is_high_risk,
@@ -59,7 +97,8 @@ def record_view(connection, monitors=None):
         "provenance": connection.provenance,
         "evidence_quote": connection.evidence_quote,
         "reviewed_by": connection.reviewed_by,
-        "summary": connection.summary,
+        "summary": summary_text,
+        "summary_lang": summary_lang,
         "source_url": connection.source_url,
         "source_title": connection.source_title,
         "source_date": connection.source_date,
@@ -67,14 +106,21 @@ def record_view(connection, monitors=None):
         "source_locator": connection.source_locator,
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
         "disclosure": connection.disclosure,
+        "has_disclosure": bool((connection.disclosure or "").strip()),
         "offer": connection.offer,
+        "promo_code": connection.promo_code,
         "monitor": monitor,
-        "source_status": PREVIEW_SOURCE_STATES.get(monitor.status if monitor else "manual_check"),
-        "source_changed": bool(monitor and monitor.baseline_hash and monitor.latest_hash != monitor.baseline_hash),
+        "source_check": connection.source_check,
+        "source_checked_at": connection.source_checked_at,
+        "source_status_changed_at": connection.source_status_changed_at,
+        "source_state_key": state_key,
+        "source_status": PREVIEW_SOURCE_STATES.get(state_key, PREVIEW_SOURCE_STATES["manual_check"]),
+        "source_changed": is_changed,
+        "source_unavailable": is_unavailable,
     }
 
 
-def target_record_view(connection, monitors=None):
+def target_record_view(connection, monitors=None, locale: str = "uz"):
     monitor = (monitors or {}).get(source_url(connection.source_url))
     src_risk = getattr(connection.source_target, "risk_level", "none")
     dst_risk = getattr(connection.target, "risk_level", "none")
@@ -90,10 +136,13 @@ def target_record_view(connection, monitors=None):
         if src_risk in {"investigated", "high_risk", "elevated", "watch"}
         else ("high_risk" if is_high_risk else "none")
     )
+    summary_text, summary_lang = connection.localized_summary(locale)
+    is_changed, is_unavailable, state_key = _source_alert_state(connection, monitor)
+    sector = getattr(connection.target, "sector", "other") or "other"
     return {
         "id": connection.slug,
         "kind": connection.kind,
-        "kind_label": PREVIEW_RELATIONS[connection.kind],
+        "kind_label": PREVIEW_RELATIONS.get(connection.kind, connection.kind),
         "creator": connection.source_target,
         "target": connection.target,
         "source": f"target-{connection.source_target_id}",
@@ -102,6 +151,8 @@ def target_record_view(connection, monitors=None):
         "target_slug": connection.target.slug,
         "source_name": connection.source_target.display_name,
         "target_name": connection.target.display_name,
+        "sector": sector,
+        "sector_label": SECTOR_LABELS.get(sector, sector),
         "source_is_target": True,
         "is_target_edge": True,
         "is_high_risk": is_high_risk,
@@ -113,7 +164,8 @@ def target_record_view(connection, monitors=None):
         "provenance": connection.provenance,
         "evidence_quote": connection.evidence_quote,
         "reviewed_by": connection.reviewed_by,
-        "summary": connection.summary,
+        "summary": summary_text,
+        "summary_lang": summary_lang,
         "source_url": connection.source_url,
         "source_title": connection.source_title,
         "source_date": connection.source_date,
@@ -121,37 +173,62 @@ def target_record_view(connection, monitors=None):
         "source_locator": connection.source_locator,
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
         "disclosure": "",
+        "has_disclosure": False,
         "offer": "",
+        "promo_code": connection.promo_code,
         "monitor": monitor,
-        "source_status": PREVIEW_SOURCE_STATES.get(monitor.status if monitor else "manual_check"),
-        "source_changed": bool(monitor and monitor.baseline_hash and monitor.latest_hash != monitor.baseline_hash),
+        "source_check": connection.source_check,
+        "source_checked_at": connection.source_checked_at,
+        "source_status_changed_at": connection.source_status_changed_at,
+        "source_state_key": state_key,
+        "source_status": PREVIEW_SOURCE_STATES.get(state_key, PREVIEW_SOURCE_STATES["manual_check"]),
+        "source_changed": is_changed,
+        "source_unavailable": is_unavailable,
     }
 
 
-def preview_records():
-    monitors = {monitor.url: monitor for monitor in CreatorPreviewMonitor.objects.filter(is_feed=False, enabled=True)}
+def preview_records(locale: str = "uz"):
+    monitors = {
+        monitor.url: monitor
+        for monitor in CreatorPreviewMonitor.objects.filter(is_feed=False, enabled=True)
+    }
     records = [
-        record_view(connection, monitors)
-        for connection in CreatorPreviewConnection.objects.filter(status__in=PUBLIC_STATUSES).select_related(
-            "creator", "target",
-        )
+        record_view(connection, monitors, locale=locale)
+        for connection in CreatorPreviewConnection.objects.filter(
+            status__in=PUBLIC_STATUSES,
+            target__merged_into__isnull=True,
+        ).select_related("creator", "target")
     ]
     records.extend(
-        target_record_view(connection, monitors)
-        for connection in TargetConnection.objects.filter(status__in=PUBLIC_STATUSES).select_related(
-            "source_target", "target",
-        )
+        target_record_view(connection, monitors, locale=locale)
+        for connection in TargetConnection.objects.filter(
+            status__in=PUBLIC_STATUSES,
+            source_target__merged_into__isnull=True,
+            target__merged_into__isnull=True,
+        ).select_related("source_target", "target")
     )
+    records.sort(key=lambda r: (r["source_date"] is not None, r["source_date"] or date.min, r["id"]), reverse=True)
     return records
 
 
 def preview_query(params):
-    query = {"q": params.get("q", "")[:120].strip(), "kind": params.get("kind", ""),
-             "from": params.get("from", ""), "to": params.get("to", ""),
-             "undated": params.get("undated", "1") != "0", "focus": params.get("focus", "")[:180],
-             "risk": params.get("risk", "") in {"1", "true", "high"}}
+    query = {
+        "q": params.get("q", "")[:120].strip(),
+        "kind": params.get("kind", ""),
+        "sector": params.get("sector", ""),
+        "disclosure": params.get("disclosure", ""),
+        "from": params.get("from", ""),
+        "to": params.get("to", ""),
+        "undated": params.get("undated", "1") != "0",
+        "focus": params.get("focus", "")[:180],
+        "risk": params.get("risk", "") in {"1", "true", "high"},
+    }
     if query["kind"] and query["kind"] not in PREVIEW_RELATIONS:
         raise ValidationError({"kind": "Choose an available relationship type."})
+    if query["sector"] and query["sector"] not in SECTOR_LABELS:
+        raise ValidationError({"sector": "Choose an available sector."})
+    if query["disclosure"] and query["disclosure"] not in {"yes", "no"}:
+        raise ValidationError({"disclosure": "Choose a valid disclosure filter."})
     try:
         start = date.fromisoformat(query["from"]) if query["from"] else None
         end = date.fromisoformat(query["to"]) if query["to"] else None
@@ -174,8 +251,19 @@ def filter_preview_records(records, query):
             continue
         if query["kind"] and record["kind"] != query["kind"]:
             continue
-        if term and term not in search_key(f"{record['creator'].display_name} {record['target'].display_name} {record['summary']}"):
+        if query.get("sector") and record.get("sector") != query["sector"]:
             continue
+        if query.get("disclosure") == "yes" and not record.get("has_disclosure"):
+            continue
+        if query.get("disclosure") == "no" and record.get("has_disclosure"):
+            continue
+        if term:
+            haystack = search_key(
+                f"{record['source_name']} {record['target_name']} {record['summary']} "
+                f"{record.get('evidence_quote', '')} {record.get('promo_code', '')} {record.get('offer', '')}"
+            )
+            if term not in haystack:
+                continue
         day = record["source_date"]
         if day is None:
             if not query["undated"]:
@@ -189,13 +277,223 @@ def filter_preview_records(records, query):
     return results
 
 
-def map_context():
-    profiles = list(CreatorPreviewProfile.objects.all())
-    records = preview_records()
+def entity_fact_strip(records: list[dict], *, self_node_id: str | None = None) -> dict[str, int]:
+    """Compute neutral, verifiable 4-number fact strip for any creator or brand dossier."""
+    ad_records = [r for r in records if r["kind"] in AD_KINDS]
+    if self_node_id:
+        counterpart_ids = {
+            r["destination"] if r["source"] == self_node_id else r["source"]
+            for r in records
+        }
+    else:
+        counterpart_ids = {
+            r["destination"] if not r["source_is_target"] else r["source"]
+            for r in records
+        }
+    return {
+        "total": len(records),
+        "ads_total": len(ad_records),
+        "disclosed": sum(1 for r in records if r["has_disclosure"]),
+        "own_ventures": sum(1 for r in records if r["kind"] in OWN_VENTURE_KINDS),
+        "unavailable_or_changed": sum(1 for r in records if r["source_unavailable"] or r["source_changed"]),
+        "counterparts": len(counterpart_ids),
+    }
+
+
+def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8) -> list[dict]:
+    """Return brands/organizations promoted or credited across multiple distinct creators."""
+    by_target: dict[str, list[dict]] = defaultdict(list)
+    for rec in records:
+        if rec["source_is_target"]:
+            continue
+        if rec["kind"] in {"award"}:
+            continue
+        by_target[rec["target_slug"]].append(rec)
+
+    waves = []
+    for slug, items in by_target.items():
+        creators = {}
+        for item in items:
+            creators[item["source_slug"]] = item["creator"]
+        if len(creators) < min_creators:
+            continue
+        target = items[0]["target"]
+        dates = [item["source_date"] for item in items if item["source_date"]]
+        waves.append({
+            "target": target,
+            "slug": slug,
+            "name": target.display_name,
+            "sector": target.sector,
+            "sector_label": SECTOR_LABELS.get(target.sector, target.sector),
+            "creator_count": len(creators),
+            "creators": list(creators.values())[:6],
+            "record_count": len(items),
+            "disclosed_count": sum(1 for item in items if item["has_disclosure"]),
+            "latest_date": max(dates) if dates else None,
+            "earliest_date": min(dates) if dates else None,
+        })
+    waves.sort(
+        key=lambda w: (w["creator_count"], w["record_count"], w["latest_date"] or date.min),
+        reverse=True,
+    )
+    return waves[:limit]
+
+
+def sector_summary(records: list[dict]) -> list[dict]:
+    """Count public targets and records per flagship sector (skipping empty sectors)."""
+    rec_counts: Counter = Counter()
+    target_sets: dict[str, set[str]] = defaultdict(set)
+    for rec in records:
+        sec = rec.get("sector", "other")
+        rec_counts[sec] += 1
+        target_sets[sec].add(rec["target_slug"])
+
+    rows = []
+    for slug in FLAGSHIP_SECTORS:
+        if rec_counts[slug]:
+            rows.append({
+                "slug": slug,
+                "label": SECTOR_LABELS[slug],
+                "record_count": rec_counts[slug],
+                "brand_count": len(target_sets[slug]),
+            })
+    return rows
+
+
+def shared_brands_for_target(target_slug: str, records: list[dict], *, limit: int = 6) -> list[dict]:
+    """2-hop overlap: brands promoted by the same creators who promoted target_slug."""
+    creators_of_target = {
+        rec["source_slug"]
+        for rec in records
+        if not rec["source_is_target"] and rec["target_slug"] == target_slug
+    }
+    if not creators_of_target:
+        return []
+    overlap: dict[str, set[str]] = defaultdict(set)
+    target_objs: dict[str, CreatorPreviewTarget] = {}
+    for rec in records:
+        if rec["source_is_target"]:
+            continue
+        if rec["source_slug"] in creators_of_target and rec["target_slug"] != target_slug:
+            if rec["kind"] == "award":
+                continue
+            overlap[rec["target_slug"]].add(rec["source_slug"])
+            target_objs[rec["target_slug"]] = rec["target"]
+    ranked = sorted(overlap.items(), key=lambda pair: (-len(pair[1]), target_objs[pair[0]].display_name.casefold()))
+    return [
+        {"target": target_objs[slug], "shared_count": len(cset), "slug": slug}
+        for slug, cset in ranked[:limit]
+    ]
+
+
+def monthly_timeline(records: list[dict]) -> list[dict]:
+    """Group dated records by YYYY-MM for visual campaign timeline strips."""
+    counts: Counter = Counter()
+    for rec in records:
+        if rec["source_date"]:
+            counts[rec["source_date"].strftime("%Y-%m")] += 1
+    if not counts:
+        return []
+    peak = max(counts.values())
+    buckets = []
+    for month, count in sorted(counts.items()):
+        pct = max(12, round((count / peak) * 100))
+        svg_h = max(8, round((pct / 100) * 64))
+        buckets.append({
+            "month": month,
+            "count": count,
+            "pct": pct,
+            "svg_h": svg_h,
+            "svg_y": 64 - svg_h,
+        })
+    return buckets
+
+
+def changed_or_vanished_records(records: list[dict]) -> list[dict]:
+    """Return public records whose source URL changed or became unavailable."""
+    flagged = [r for r in records if r["source_unavailable"] or r["source_changed"]]
+    flagged.sort(
+        key=lambda r: (
+            r["source_status_changed_at"] is not None,
+            r["source_date"] or date.min,
+            r["id"],
+        ),
+        reverse=True,
+    )
+    return flagged
+
+
+def offer_records(records: list[dict], query_text: str = "") -> list[dict]:
+    """Return public records containing a documented promo code or commercial offer."""
+    term = search_key(query_text)
+    rows = []
+    for rec in records:
+        if not (rec.get("promo_code") or rec.get("offer")):
+            continue
+        if term:
+            haystack = search_key(
+                f"{rec['source_name']} {rec['target_name']} {rec.get('promo_code', '')} {rec.get('offer', '')} {rec['summary']}"
+            )
+            if term not in haystack:
+                continue
+        rows.append(rec)
+    return rows
+
+
+def resolve_compare_entity(token: str, records: list[dict]):
+    """Resolve 'creator:<slug>' or 'brand:<slug>' into a structured comparison profile."""
+    kind, _, slug = (token or "").partition(":")
+    if kind == "creator" and slug:
+        obj = CreatorPreviewProfile.objects.filter(pk=slug).first()
+        if obj is None:
+            return None
+        ent_records = [r for r in records if not r["source_is_target"] and r["source_slug"] == slug]
+        counterparts = {r["target_slug"]: r["target"] for r in ent_records}
+        return {
+            "token": f"creator:{slug}",
+            "kind": "creator",
+            "slug": slug,
+            "name": obj.display_name,
+            "subtitle": f"{obj.get_platform_display()} · @{obj.handle}",
+            "records": ent_records,
+            "counterparts": counterparts,
+            "stats": entity_fact_strip(ent_records, self_node_id=f"creator-{slug}"),
+        }
+    if kind == "brand" and slug:
+        obj = CreatorPreviewTarget.objects.filter(pk=slug, merged_into__isnull=True).first()
+        if obj is None:
+            return None
+        ent_records = [
+            r for r in records
+            if r["target_slug"] == slug or (r["source_is_target"] and r["source_slug"] == slug)
+        ]
+        counterparts = {}
+        for r in ent_records:
+            if not r["source_is_target"] and r["target_slug"] == slug:
+                counterparts[r["source_slug"]] = r["creator"]
+        return {
+            "token": f"brand:{slug}",
+            "kind": "brand",
+            "slug": slug,
+            "name": obj.display_name,
+            "subtitle": SECTOR_LABELS.get(obj.sector, obj.sector),
+            "records": ent_records,
+            "counterparts": counterparts,
+            "stats": entity_fact_strip(ent_records, self_node_id=f"target-{slug}"),
+        }
+    return None
+
+
+def map_context(locale: str = "uz"):
+    """Build archival network map nodes, edges, and dynamic filters (zero empty nodes or dead presets)."""
+    records = preview_records(locale=locale)
+    active_creator_slugs = {r["source_slug"] for r in records if not r["source_is_target"]}
+    profiles = list(CreatorPreviewProfile.objects.filter(slug__in=active_creator_slugs))
     targets = {record["target"].pk: record["target"] for record in records}
     for record in records:
         if record.get("source_is_target"):
             targets[record["creator"].pk] = record["creator"]
+
     by_node = defaultdict(list)
     for record in records:
         by_node[record["source"]].append(record)
@@ -204,48 +502,63 @@ def map_context():
     grouped = defaultdict(list)
     for record in records:
         grouped[(record["source"], record["destination"], record["kind"])].append(record)
-    links = [{"id": f"link-{source}--{target}--{kind}", "source": source, "target": target,
-              "kind": kind, "records": items, "first": items[0],
-              "high_risk": any(item["is_high_risk"] for item in items)}
-             for (source, target, kind), items in grouped.items()]
+    links = [
+        {
+            "id": f"link-{source}--{target}--{kind}",
+            "source": source,
+            "target": target,
+            "kind": kind,
+            "records": items,
+            "first": items[0],
+            "high_risk": any(item["is_high_risk"] for item in items),
+        }
+        for (source, target, kind), items in grouped.items()
+    ]
 
     nodes = [
-        {"id": f"creator-{profile.slug}", "name": profile.display_name, "kind": "creator",
-         "profile": profile, "risk_level": profile.risk_level,
-         "platform": profile.platform, "handle": profile.handle,
-         "specialty": profile.specialty,
-         "telegram_url": f"https://t.me/s/{profile.handle}" if profile.platform == "telegram" else "",
-         "telegram_handle": profile.handle if profile.platform == "telegram" else "",
-         "instagram_url": profile.account_url if profile.platform == "instagram" else "",
-         "instagram_handle": profile.handle if profile.platform == "instagram" else "",
-         "high_risk": profile.risk_level in {"high_risk", "investigated"},
-         "lookup": search_key(f"{profile.display_name} {profile.handle} {profile.specialty}")}
+        {
+            "id": f"creator-{profile.slug}",
+            "name": profile.display_name,
+            "kind": "creator",
+            "profile": profile,
+            "risk_level": profile.risk_level,
+            "platform": profile.platform,
+            "handle": profile.handle,
+            "specialty": profile.specialty,
+            "telegram_url": f"https://t.me/s/{profile.handle}" if profile.platform == "telegram" else "",
+            "telegram_handle": profile.handle if profile.platform == "telegram" else "",
+            "instagram_url": profile.account_url if profile.platform == "instagram" else "",
+            "instagram_handle": profile.handle if profile.platform == "instagram" else "",
+            "high_risk": profile.risk_level in {"high_risk", "investigated"},
+            "lookup": search_key(f"{profile.display_name} {profile.handle} {profile.specialty}"),
+        }
         for profile in profiles
     ]
     nodes.extend(
-        {"id": f"target-{target.slug}", "name": target.display_name,
-         "kind": target.kind, "target": target, "risk_level": target.risk_level,
-         "platform": "", "handle": target.slug,
-         "specialty": target.risk_category or (target.metadata or {}).get("sector", "") or (target.metadata or {}).get("focus", ""),
-         "telegram_url": (target.metadata or {}).get("telegram_url", ""),
-         "telegram_handle": (target.metadata or {}).get("telegram_handle", ""),
-         "instagram_url": (target.metadata or {}).get("instagram_url", ""),
-         "instagram_handle": (target.metadata or {}).get("instagram_handle", ""),
-         "high_risk": target.risk_level in {"high_risk", "investigated"},
-         "lookup": search_key(
-             f"{target.display_name} {target.risk_category} "
-             f"{(target.metadata or {}).get('telegram_handle', '')} {(target.metadata or {}).get('instagram_handle', '')}"
-         )}
+        {
+            "id": f"target-{target.slug}",
+            "name": target.display_name,
+            "kind": target.kind,
+            "sector": target.sector,
+            "target": target,
+            "risk_level": target.risk_level,
+            "platform": "",
+            "handle": target.slug,
+            "specialty": str(SECTOR_LABELS.get(target.sector, "")),
+            "telegram_url": (target.metadata or {}).get("telegram_url", ""),
+            "telegram_handle": (target.metadata or {}).get("telegram_handle", ""),
+            "instagram_url": (target.metadata or {}).get("instagram_url", ""),
+            "instagram_handle": (target.metadata or {}).get("instagram_handle", ""),
+            "high_risk": target.risk_level in {"high_risk", "investigated"},
+            "lookup": search_key(
+                f"{target.display_name} {' '.join(target.aliases or [])} "
+                f"{(target.metadata or {}).get('telegram_handle', '')} {(target.metadata or {}).get('instagram_handle', '')}"
+            ),
+        }
         for target in sorted(targets.values(), key=lambda target: target.display_name.casefold())
     )
-    prefix_map = {
-        "creator": "CRE", "investigated": "INV", "learning_center": "EDU",
-        "it_course": "CRS", "educator": "MNT", "promo_network": "NET",
-        "company": "COM", "brand": "BRD", "agency": "AGY", "media": "MED",
-        "public_figure": "PUB", "organization": "ORG", "event": "EVT",
-    }
-    for idx, node in enumerate(nodes, 1):
-        node["code"] = f"{prefix_map.get(node['kind'], 'ENT')}-{idx:04d}"
+
+    for node in nodes:
         node["records"] = by_node[node["id"]]
         node["kind_label"] = PREVIEW_KINDS.get(node["kind"], node["kind"])
         node["counterpart_count"] = len({
@@ -258,15 +571,13 @@ def map_context():
             node["year_span"] = f"{y_min}–{y_max}" if y_min != y_max else str(y_min)
         else:
             node["year_span"] = ""
-        if not node.get("high_risk") and any(r.get("is_high_risk") for r in node["records"]):
-            node["risk_alert"] = True
-        else:
-            node["risk_alert"] = False
 
     kinds = Counter(node["kind"] for node in nodes)
     relations = Counter(record["kind"] for record in records)
-    featured = [next((record for record in records if record["kind"] == kind), None)
-                for kind in ("high_risk_promo", "campaign", "teaches_at", "promotion", "collaboration")]
+    featured = [
+        next((record for record in records if record["kind"] == kind), None)
+        for kind in ("founding", "campaign", "promotion", "collaboration")
+    ]
     return {
         "nodes": nodes,
         "records": records,
@@ -274,22 +585,95 @@ def map_context():
         "featured": [record for record in featured if record][:4],
         "kind_counts": [(kind, label, kinds[kind]) for kind, label in PREVIEW_KINDS.items() if kinds[kind]],
         "relation_counts": [(kind, label, relations[kind]) for kind, label in PREVIEW_RELATIONS.items() if relations[kind]],
+        "sector_counts": sector_summary(records),
         "high_risk_count": sum(1 for record in records if record["is_high_risk"]),
         "source_count": len({record["source_url"] for record in records}),
         "graph": {
-            "nodes": [{"id": node["id"], "label": node["name"], "kind": node["kind"],
-                       "code": node["code"],
-                       "risk_level": node["risk_level"], "high_risk": node["high_risk"],
-                       "platform": node.get("platform", ""), "specialty": node.get("specialty", ""),
-                       "year_span": node["year_span"],
-                       "degree": len({(r["source"], r["destination"]) for r in node["records"]})} for node in nodes],
-            "edges": [{"id": link["id"], "source": link["source"], "target": link["target"], "kind": link["kind"],
-                       "kind_label": str(PREVIEW_RELATIONS.get(link["kind"], link["kind"])).upper(),
-                       "high_risk": link["high_risk"],
-                       "records": [{"id": r["id"], "date": r["source_date"].isoformat() if r["source_date"] else "",
-                                    "url": r["source_url"], "high_risk": r["is_high_risk"],
-                                    "lookup": search_key(
-                                        f"{r['creator'].display_name} {r['target'].display_name} {r['summary']}")}
-                                   for r in link["records"]]} for link in links],
+            "nodes": [
+                {
+                    "id": node["id"],
+                    "label": node["name"],
+                    "kind": node["kind"],
+                    "sector": node.get("sector", ""),
+                    "risk_level": node["risk_level"],
+                    "high_risk": node["high_risk"],
+                    "platform": node.get("platform", ""),
+                    "specialty": node.get("specialty", ""),
+                    "year_span": node["year_span"],
+                    "degree": len({(r["source"], r["destination"]) for r in node["records"]}),
+                }
+                for node in nodes
+            ],
+            "edges": [
+                {
+                    "id": link["id"],
+                    "source": link["source"],
+                    "target": link["target"],
+                    "kind": link["kind"],
+                    "kind_label": str(PREVIEW_RELATIONS.get(link["kind"], link["kind"])),
+                    "high_risk": link["high_risk"],
+                    "sector": link["first"].get("sector", "other"),
+                    "records": [
+                        {
+                            "id": r["id"],
+                            "date": r["source_date"].isoformat() if r["source_date"] else "",
+                            "url": r["source_url"],
+                            "high_risk": r["is_high_risk"],
+                            "sector": r.get("sector", "other"),
+                            "lookup": search_key(
+                                f"{r['source_name']} {r['target_name']} {r['summary']} {r.get('promo_code', '')}"
+                            ),
+                        }
+                        for r in link["records"]
+                    ],
+                }
+                for link in links
+            ],
         },
     }
+
+
+def ego_graph_for_entity(entity_node_id: str, records: list[dict], *, locale: str = "uz") -> dict:
+    """Compact 1-hop ego graph JSON for embedding directly on Creator and Brand dossiers."""
+    filtered = [r for r in records if r["source"] == entity_node_id or r["destination"] == entity_node_id]
+    node_map: dict[str, dict] = {}
+    edge_groups: dict[tuple[str, str, str], list[dict]] = defaultdict(list)
+
+    for r in filtered:
+        edge_groups[(r["source"], r["destination"], r["kind"])].append(r)
+        if r["source"] not in node_map:
+            node_map[r["source"]] = {
+                "id": r["source"],
+                "label": r["source_name"],
+                "kind": r["creator"].kind if r["source_is_target"] else "creator",
+                "focus": r["source"] == entity_node_id,
+                "url": f"/{locale}/brands/{r['source_slug']}" if r["source_is_target"] else f"/{locale}/creators/{r['source_slug']}",
+            }
+        if r["destination"] not in node_map:
+            node_map[r["destination"]] = {
+                "id": r["destination"],
+                "label": r["target_name"],
+                "kind": r["target"].kind,
+                "focus": r["destination"] == entity_node_id,
+                "url": f"/{locale}/brands/{r['target_slug']}",
+            }
+
+    edges = [
+        {
+            "id": f"e-{src}--{dst}--{kind}",
+            "source": src,
+            "target": dst,
+            "kind": kind,
+            "label": str(PREVIEW_RELATIONS.get(kind, kind)) + (f" ×{len(items)}" if len(items) > 1 else ""),
+            "url": f"/{locale}/records/{items[0]['id']}",
+        }
+        for (src, dst, kind), items in edge_groups.items()
+    ]
+    return {"nodes": list(node_map.values()), "edges": edges}
+
+
+def published_responses_for(connection_slug: str, *, is_target_edge: bool = False) -> list[RecordResponse]:
+    qs = RecordResponse.objects.filter(status=RecordResponse.Status.PUBLISHED)
+    if is_target_edge:
+        return list(qs.filter(target_connection_id=connection_slug).order_by("published_at", "created_at"))
+    return list(qs.filter(creator_connection_id=connection_slug).order_by("published_at", "created_at"))

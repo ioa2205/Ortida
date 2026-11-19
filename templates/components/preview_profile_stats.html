@@ -1,5 +1,0 @@
-<dl class="profile-stats">
-  <div><dt>{{ t.observations }}</dt><dd>{{ records|length|stringformat:'02d' }}</dd></div>
-  <div><dt>{{ t.counterparts }}</dt><dd>{{ counterpart_count|stringformat:'02d' }}</dd></div>
-  <div class="profile-period"><dt>{{ t.source_period }}</dt><dd>{% if dated_records %}{% with first=dated_records|last last=dated_records|first %}{{ first.source_date|date:'Y-m-d' }} — {{ last.source_date|date:'Y-m-d' }}{% endwith %}{% else %}{{ t.undated }}{% endif %}</dd></div>
-</dl>

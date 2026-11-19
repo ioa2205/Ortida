@@ -1,30 +1,75 @@
 {% extends 'base.html' %}
 {% block title %}{{ creator.display_name }} · Ortida{% endblock %}
-{% block page_banner %}{% endblock %}
 {% block content %}
-<article class="workspace-page profile-page">
-  <a class="back-link" href="{% url 'creator_index' locale=locale %}?type=creator">← {{ t.index }}</a>
-  <header class="page-heading profile-masthead">
-    <div><p class="map-kicker" data-kind="creator">{{ creator.get_platform_display }} · @{{ creator.handle }}{% if creator.risk_level != 'none' %} · <span class="risk-pill" data-risk="{{ creator.risk_level }}">{{ risk_label }}</span>{% endif %}</p>
-    <h1>{{ creator.display_name }}</h1>
-    {% if creator.specialty %}<p class="preview-muted">{{ t.educator_specialty }}: {{ creator.specialty }}</p>{% endif %}</div>
-    <div class="preview-profile-links">
-      <a href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }} <span aria-hidden="true">↗</span></a>
-      <a href="{{ creator.account_url }}" target="_blank" rel="noopener noreferrer">{{ t.creator_account }} <span aria-hidden="true">↗</span></a>
+<article class="page-shell">
+  <a class="back-link" href="{% url 'creator_index' locale=locale %}?type=creator">← {{ t.brands_and_creators }}</a>
+
+  <header class="editorial-header">
+    <div class="masthead-row">
+      <div>
+        <p class="kicker kicker-cobalt">{{ creator.get_platform_display }} · @{{ creator.handle }}</p>
+        <h1>{{ creator.display_name }}</h1>
+        {% if creator.specialty %}<p class="editorial-deck">{{ creator.specialty }}</p>{% endif %}
+      </div>
+      <div class="masthead-actions">
+        <a class="btn btn-primary btn-small" href="{{ creator.account_url }}" target="_blank" rel="noopener noreferrer">{{ t.creator_account }} ↗</a>
+        <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }}</a>
+        <a class="btn btn-outline btn-small" href="{% url 'compare' locale=locale %}?a=creator:{{ creator.slug }}">{{ t.compare_with }}</a>
+      </div>
     </div>
   </header>
-  {% include 'components/preview_profile_stats.html' %}
-  <div class="workspace-columns"><aside class="section-rail">
-    <h2>{{ t.creator_source }}</h2>
-    <p><a href="{{ creator.source_url }}" target="_blank" rel="noopener noreferrer">{{ creator.source_title }} <span aria-hidden="true">↗</span></a></p>
-    <p class="preview-muted">{{ t.creator_checked }} · <time datetime="{{ creator.checked_on|date:'Y-m-d' }}">{{ creator.checked_on|date:'Y-m-d' }}</time></p>
-  </aside><div>
-    <section class="coverage-section account-profile-coverage">
+
+  <dl class="fact-strip">
+    <div><dt>{{ t.observations }}</dt><dd>{{ stats.total }}</dd></div>
+    <div><dt>{{ t.disclosed_count }}</dt><dd class="{% if stats.disclosed %}is-verified{% endif %}">{{ stats.disclosed }}</dd></div>
+    <div><dt>{{ t.own_ventures_count }}</dt><dd class="{% if stats.own_ventures %}is-ochre{% endif %}">{{ stats.own_ventures }}</dd></div>
+    <div><dt>{{ t.unavailable_count }}</dt><dd class="{% if stats.unavailable_or_changed %}is-alert{% endif %}">{{ stats.unavailable_or_changed }}</dd></div>
+  </dl>
+
+  {% if own_ventures %}
+  <section class="callout-sheet">
+    <p class="kicker kicker-ochre">{{ t.own_ventures_count }}</p>
+    <h2>{{ t.own_ventures_title }}</h2>
+    <p>{{ t.own_ventures_note }}</p>
+    <ul class="plain-link-list">
+      {% for rec in own_ventures %}
+      <li>
+        <a href="{% url 'brand' locale=locale slug=rec.target_slug %}"><strong>{{ rec.target_name }}</strong></a>
+        <span><a href="{% url 'record' locale=locale slug=rec.id %}" class="mono text-sm">{{ rec.kind_label }} ↗</a></span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if ego_graph.edges %}
+  <details class="ego-map-disclosure" data-ego-disclosure>
+    <summary>{{ t.show_ego_map }} ({{ counterpart_count }} {{ t.counterparts }})</summary>
+    <div class="ego-map-canvas" data-ego-map="creator-ego-data"></div>
+  </details>
+  {{ ego_graph|json_script:'creator-ego-data' }}
+  {% endif %}
+
+  <div class="workspace-columns">
+    <aside class="section-rail">
+      <h2>{{ t.creator_source }}</h2>
+      <p class="text-body"><a href="{{ creator.source_url }}" target="_blank" rel="noopener noreferrer">{{ creator.source_title }} ↗</a></p>
+      <p class="mono muted text-sm">{{ t.creator_checked }} · {{ creator.checked_on|date:'Y-m-d' }}</p>
+
       <h2>{{ t.account_coverage }}</h2>
       {% include 'components/preview_account_reviews.html' with account=creator %}
-      {% if content_lead_count %}<p><a href="{% url 'creator_content_leads' locale=locale %}?creator={{ creator.pk|urlencode }}">{{ t.content_leads }} · {{ content_lead_count }} ↗</a></p>{% endif %}
+    </aside>
+
+    <section>
+      <div class="section-head">
+        <h2>{{ t.observations }} ({{ records|length }})</h2>
+      </div>
+      {% if records %}
+        {% include 'components/preview_observations.html' with creator=creator %}
+      {% else %}
+        <p class="empty-copy">{{ t.map_empty }}</p>
+      {% endif %}
     </section>
-    <section>{% if records %}{% include 'components/preview_observations.html' %}{% else %}<p class="empty-copy">{{ t.map_empty }}</p>{% endif %}</section>
-  </div></div>
+  </div>
 </article>
 {% endblock %}

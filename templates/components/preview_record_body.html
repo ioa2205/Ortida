@@ -1,23 +1,53 @@
-<p class="map-kicker" data-relation="{{ record.kind }}">{{ record.kind_label }}{% if record.status_label %} · <span class="record-status" data-status="{{ record.status }}">{{ record.status_label }}</span>{% endif %}{% if record.is_high_risk %} · <span class="risk-pill" data-risk="{{ record.risk_level }}">{{ t.high_risk_flag }}</span>{% endif %}</p>
-{% if standalone %}<h1 class="inspector-title">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h1>
-{% else %}<h2 class="inspector-title" tabindex="-1">{{ record.creator.display_name }} <span aria-hidden="true">→</span> {{ record.target.display_name }}</h2>{% endif %}
-{% if record.is_high_risk %}<p class="source-alert">{{ t.high_risk_flag }}{% if record.risk_flag_reason %}: {{ record.risk_flag_reason }}{% endif %}</p>{% endif %}
-<section class="preview-source">
-  <h3 class="map-kicker">{{ t.map_summary }}</h3>
-  <p lang="en">{{ record.summary }}</p>
-  {% if record.evidence_quote %}<blockquote>{{ record.evidence_quote }}</blockquote>{% endif %}
-  <a class="preview-source-link" data-analytics-source="{{ record.id }}" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ record.source_title }} <span aria-hidden="true">↗</span></a>
-  {% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}<p class="preview-muted">{{ t.compensation_unknown }}</p>{% endif %}
-  {% if record.kind == 'founding' %}<p class="preview-muted">{{ t.founding_scope }}</p>{% endif %}
-  {% if record.offer %}<h3 class="map-kicker">{{ t.offer }}</h3><p lang="en">{{ record.offer }}</p><p class="preview-muted">{{ t.offer_note }}</p>{% endif %}
-  <dl class="evidence-facts">
-    <div><dt>{{ t.evidence_basis }}</dt><dd>{{ record.evidence_basis|default:'—' }}</dd></div>
-    <div><dt>{{ t.source_published }}</dt><dd>{{ record.source_date|date:'Y-m-d'|default:t.undated }}</dd></div>
-    {% if record.reviewed_on %}<div><dt>{{ t.evidence_checked }}</dt><dd>{{ record.reviewed_on|date:'Y-m-d' }}</dd></div>{% endif %}
-    {% if record.source_locator %}<div><dt>{{ t.locator }}</dt><dd lang="en">{{ record.source_locator }}</dd></div>{% endif %}
-    {% if record.disclosure or record.kind == 'promotion' or record.kind == 'campaign' %}<div><dt>{{ t.ad_disclosure }}</dt><dd>{{ record.disclosure|default:t.no_disclosure }}</dd></div>{% endif %}
-    <div><dt>{{ t.automated_check }}</dt><dd class="source-state" data-status="{{ record.monitor.status }}">{{ record.source_status }}{% if record.monitor.checked_at %}<small>{{ record.monitor.checked_at|date:'Y-m-d H:i' }}</small>{% endif %}</dd></div>
-  </dl>
-  {% if record.source_changed %}<p class="source-alert">{{ t.source_changed }}</p>{% endif %}
-  {% if record.monitor and record.monitor.status != 'available' and record.monitor.status != 'changed' and record.monitor.status != 'unchecked' %}<p class="source-alert">{{ t.source_problem }}</p>{% endif %}
-</section>
+<div class="obs-badges mb-10">
+  <span class="stamp stamp-cobalt">{{ record.kind_label }}</span>
+  {% if record.status_label %}<span class="stamp">{{ record.status_label }}</span>{% endif %}
+  {% if record.has_disclosure %}<span class="stamp stamp-botanical">{{ t.disclosed_stamp }}</span>{% elif record.kind == 'promotion' or record.kind == 'campaign' %}<span class="stamp">{{ t.no_disclosure }}</span>{% endif %}
+  {% if record.promo_code %}<span class="stamp stamp-code">{{ t.promo_code }}: {{ record.promo_code }}</span>{% endif %}
+  {% if record.source_unavailable or record.source_changed %}<span class="stamp stamp-vermilion">{{ record.source_status }}</span>{% endif %}
+</div>
+
+{% if standalone %}
+<h1>{{ record.source_name }} <span aria-hidden="true">→</span> {{ record.target_name }}</h1>
+{% else %}
+<h2 class="inspector-title" tabindex="-1">{{ record.source_name }} <span aria-hidden="true">→</span> {{ record.target_name }}</h2>
+{% endif %}
+
+{% if record.evidence_quote %}
+<blockquote class="receipt-quote">«{{ record.evidence_quote }}»</blockquote>
+{% endif %}
+
+<p class="receipt-summary" lang="{{ record.summary_lang }}">{{ record.summary }}</p>
+
+{% if record.offer %}
+<div class="callout-sheet mb-18">
+  <p class="kicker kicker-ochre">{{ t.offer }}</p>
+  <p class="text-ink mb-4">{{ record.offer }}</p>
+  <p class="m-0 text-sm2">{{ t.offer_note }}</p>
+</div>
+{% endif %}
+
+<div class="receipt-actions">
+  <a class="btn btn-primary" data-analytics-source="{{ record.id }}" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ t.original_source }} ↗</a>
+  {% if citation_text %}
+  <button type="button" class="btn btn-outline" data-copy-citation="{{ citation_text }}" data-copied-label="{{ t.citation_copied }}">{{ t.copy_citation }}</button>
+  {% endif %}
+</div>
+
+{% if record.source_changed %}<div class="callout-sheet is-alert"><p class="m-0">{{ t.source_changed }}</p></div>{% endif %}
+{% if record.source_unavailable %}<div class="callout-sheet is-alert"><p class="m-0">{{ t.source_problem }}</p></div>{% endif %}
+
+<dl class="facts-table">
+  <div><dt>{{ t.evidence_basis }}</dt><dd>{{ record.evidence_basis|default:'—' }}</dd></div>
+  <div><dt>{{ t.source_published }}</dt><dd class="mono">{{ record.source_date|date:'Y-m-d'|default:t.undated }}</dd></div>
+  {% if record.reviewed_on %}<div><dt>{{ t.evidence_checked }}</dt><dd class="mono">{{ record.reviewed_on|date:'Y-m-d' }}</dd></div>{% endif %}
+  {% if record.source_locator %}<div><dt>{{ t.locator }}</dt><dd>{{ record.source_locator }}</dd></div>{% endif %}
+  {% if record.disclosure or record.kind == 'promotion' or record.kind == 'campaign' %}<div><dt>{{ t.ad_disclosure }}</dt><dd>{{ record.disclosure|default:t.no_disclosure }}</dd></div>{% endif %}
+  <div><dt>{{ t.automated_check }}</dt><dd>{{ record.source_status }}{% if record.source_checked_at %} · <span class="mono muted">{{ record.source_checked_at|date:'Y-m-d' }}</span>{% endif %}</dd></div>
+</dl>
+
+{% if record.kind == 'campaign' or record.kind == 'promotion' or record.kind == 'collaboration' %}
+<p class="muted text-meta mt-14">{{ t.compensation_unknown }}</p>
+{% endif %}
+{% if record.kind == 'founding' %}
+<p class="muted text-meta mt-14">{{ t.founding_scope }}</p>
+{% endif %}

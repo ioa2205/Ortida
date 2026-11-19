@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{{ target.display_name }} · Ortida{% endblock %}
+{% block content %}
+<article class="page-shell">
+  <a class="back-link" href="{% url 'creator_index' locale=locale %}?sector={{ target.sector }}">← {{ t.brands_and_creators }}</a>
+
+  <header class="editorial-header">
+    <div class="masthead-row">
+      <div>
+        <p class="kicker kicker-cobalt">{{ sector_label }} · {{ kind_label }}</p>
+        <h1>{{ target.display_name }}</h1>
+        {% if target.risk_summary %}<p class="editorial-deck text-vermilion">{{ target.risk_summary }}</p>{% endif %}
+      </div>
+      <div class="masthead-actions">
+        <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}#node=target-{{ target.slug }}">{{ t.map_open }}</a>
+        <a class="btn btn-outline btn-small" href="{% url 'compare' locale=locale %}?a=brand:{{ target.slug }}">{{ t.compare_with }}</a>
+      </div>
+    </div>
+  </header>
+
+  <dl class="fact-strip">
+    <div><dt>{{ t.observations }}</dt><dd>{{ stats.total }}</dd></div>
+    <div><dt>{{ t.counterparts }}</dt><dd>{{ counterpart_count }}</dd></div>
+    <div><dt>{{ t.disclosed_count }}</dt><dd class="{% if stats.disclosed %}is-verified{% endif %}">{{ stats.disclosed }}</dd></div>
+    <div><dt>{{ t.unavailable_count }}</dt><dd class="{% if stats.unavailable_or_changed %}is-alert{% endif %}">{{ stats.unavailable_or_changed }}</dd></div>
+  </dl>
+
+  {% if timeline %}
+  <section class="mb-26">
+    <p class="kicker">{{ t.timeline_title }}</p>
+    <div class="timeline-strip" aria-label="{{ t.timeline_title }}">
+      {% for bucket in timeline %}
+      <div class="timeline-col">
+        <span class="timeline-count">{{ bucket.count }}</span>
+        <div class="timeline-bar-wrap">
+          <svg class="timeline-svg" viewBox="0 0 24 64" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="{{ bucket.svg_y }}" width="24" height="{{ bucket.svg_h }}"/>
+          </svg>
+        </div>
+        <span class="timeline-month">{{ bucket.month }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if ego_graph.edges %}
+  <details class="ego-map-disclosure" data-ego-disclosure>
+    <summary>{{ t.show_ego_map }} ({{ counterpart_count }} {{ t.counterparts }})</summary>
+    <div class="ego-map-canvas" data-ego-map="brand-ego-data"></div>
+  </details>
+  {{ ego_graph|json_script:'brand-ego-data' }}
+  {% endif %}
+
+  <div class="workspace-columns">
+    <aside class="section-rail">
+      <h2>{{ t.coverage_scope }}</h2>
+      <p class="muted text-body-sm">{{ t.scope_boundary }}</p>
+
+      {% if target.parent_target %}
+      <h3>{{ t.related_entities }}</h3>
+      <p class="text-body-md"><a href="{% url 'brand' locale=locale slug=target.parent_target.slug %}"><strong>{{ target.parent_target.display_name }}</strong> ↗</a></p>
+      {% endif %}
+
+      {% if sub_targets %}
+      <h3>{{ t.course_curriculum }}</h3>
+      <ul class="plain-link-list">
+        {% for sub in sub_targets %}
+        <li><a href="{% url 'brand' locale=locale slug=sub.slug %}">{{ sub.display_name }}</a><span class="mono muted">↗</span></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      {% if shared_brands %}
+      <h3>{{ t.shared_brands_title }}</h3>
+      <ul class="plain-link-list">
+        {% for item in shared_brands %}
+        <li>
+          <a href="{% url 'brand' locale=locale slug=item.slug %}">{{ item.target.display_name }}</a>
+          <span class="mono muted text-xs">
+            {{ item.shared_count }} ·
+            <a href="{% url 'compare' locale=locale %}?a=brand:{{ target.slug }}&amp;b=brand:{{ item.slug }}">{{ t.compare_with }}</a>
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </aside>
+
+    <section>
+      <div class="section-head">
+        <h2>{{ t.observations }} ({{ records|length }})</h2>
+      </div>
+      {% include 'components/preview_observations.html' with target=target %}
+    </section>
+  </div>
+</article>
+{% endblock %}

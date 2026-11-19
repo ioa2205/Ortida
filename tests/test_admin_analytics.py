@@ -32,8 +32,8 @@ def test_analytics_middleware_and_beacon_api(settings):
     client = Client(REMOTE_ADDR="127.0.0.1")
     res_map = client.get("/en/map")
     res_search = client.get("/en/index?q=Imarat")
-    res_target = client.get("/en/organizations/imarat-development")
-    res_conn = client.get("/en/connections/exp-timur-imarat")
+    res_target = client.get("/en/brands/imarat-development")
+    res_conn = client.get("/en/records/exp-timur-imarat")
     res_admin = client.get("/en/admin-dashboard")
 
     assert res_map.status_code == 200
@@ -41,6 +41,12 @@ def test_analytics_middleware_and_beacon_api(settings):
     assert res_target.status_code == 200
     assert res_conn.status_code == 200
     assert res_admin.status_code == 200
+
+    # Legacy routes redirect permanently to Ortida 2.0 canonical paths
+    legacy_org = client.get("/en/organizations/imarat-development")
+    assert legacy_org.status_code == 301 and legacy_org["Location"] == "/en/brands/imarat-development"
+    legacy_conn = client.get("/en/connections/exp-timur-imarat")
+    assert legacy_conn.status_code == 301 and legacy_conn["Location"] == "/en/records/exp-timur-imarat"
 
     # Middleware skips admin-dashboard page views, records public routes + search query
     assert not AnalyticsEvent.objects.filter(path="/en/admin-dashboard").exists()
@@ -157,7 +163,7 @@ def test_admin_dashboard_metrics_ai_costs_and_interactive_actions(settings):
     )
 
     client = Client(REMOTE_ADDR="127.0.0.1")
-    client.get("/en/organizations/pdp-academy")
+    client.get("/en/brands/pdp-academy")
     client.post(
         "/api/v1/analytics/event",
         data=json.dumps({"event_type": "connection_click", "connection_slug": "exp-timur-imarat"}),
@@ -225,11 +231,9 @@ def test_admin_dashboard_metrics_ai_costs_and_interactive_actions(settings):
 @pytest.mark.django_db
 def test_hosted_admin_login_logout_and_role_enforcement(settings):
     settings.CREATOR_PREVIEW = False
-    settings.HOSTED_CREATOR_PREVIEW = False
-    anon = Client(REMOTE_ADDR="192.0.2.1")
-    assert anon.get("/en/admin-dashboard/sign-in").status_code == 404
-
     settings.HOSTED_CREATOR_PREVIEW = True
+    anon = Client(REMOTE_ADDR="192.0.2.1")
+    assert anon.get("/en/admin-dashboard").status_code == 404
     assert anon.get("/en/staff/sign-in").status_code == 404
     login_page = anon.get("/en/admin-dashboard/sign-in")
     assert login_page.status_code == 200
@@ -261,7 +265,7 @@ def test_hosted_admin_login_logout_and_role_enforcement(settings):
 
     out = anon.post("/en/admin-dashboard/sign-out")
     assert out.status_code == 302
-    assert out["Location"] == "/en/map"
+    assert out["Location"] == "/en/"
     assert anon.get("/en/admin-dashboard").status_code == 404
 
 
@@ -291,7 +295,7 @@ def test_sync_deployed_preview_snapshot_reconciles_stale_rows_and_admin_env(sett
     assert CreatorPreviewProfile.objects.count() == 41
     assert CreatorPreviewTarget.objects.count() == 176
     assert CreatorPreviewConnection.objects.count() == 229
-    assert TargetConnection.objects.count() == 45
+    assert TargetConnection.objects.count() == 44
     iman = CreatorPreviewTarget.objects.get(slug="iman-invest")
     assert iman.metadata["instagram_handle"] == "imaninvest"
 

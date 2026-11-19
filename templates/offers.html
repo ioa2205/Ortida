@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.offers_title }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <header class="editorial-header">
+    <p class="kicker kicker-ochre">{{ t.offers_nav }}</p>
+    <h1>{{ t.offers_title }}</h1>
+    <p class="editorial-deck">{{ t.offers_intro }}</p>
+  </header>
+
+  <form class="inline-search search-narrow" method="get" role="search">
+    <label class="sr-only" for="offers-search">{{ t.search }}</label>
+    <input id="offers-search" type="search" name="q" value="{{ term }}" maxlength="120" placeholder="{{ t.search_placeholder }}" data-global-search>
+    <button type="submit" class="btn btn-primary">{{ t.search }}</button>
+    {% if term %}<a class="btn btn-outline" href="{% url 'offers' locale=locale %}">{{ t.clear }}</a>{% endif %}
+  </form>
+
+  {% if records %}
+  <table class="offers-table">
+    <thead>
+      <tr>
+        <th>{{ t.source_published }}</th>
+        <th>{{ t.promo_code }}</th>
+        <th>{{ t.organizations }}</th>
+        <th>{{ t.creators }}</th>
+        <th>{{ t.offer }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for rec in records %}
+      <tr>
+        <td class="mono muted nowrap">{{ rec.source_date|date:'Y-m-d'|default:t.undated }}</td>
+        <td>{% if rec.promo_code %}<span class="stamp stamp-code">{{ rec.promo_code }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td><a href="{% url 'brand' locale=locale slug=rec.target_slug %}"><strong>{{ rec.target_name }}</strong></a></td>
+        <td><a href="{% url 'creator' locale=locale slug=rec.source_slug %}">{{ rec.source_name }}</a></td>
+        <td>{{ rec.offer|default:rec.summary }}</td>
+        <td><a href="{% url 'record' locale=locale slug=rec.id %}" class="mono text-sm nowrap">{{ t.open_record }} ↗</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-copy">{{ t.offers_empty }}</p>
+  {% endif %}
+</div>
+{% endblock %}

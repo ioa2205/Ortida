@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.compare_title }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <header class="editorial-header">
+    <p class="kicker kicker-cobalt">{{ t.compare_nav }}</p>
+    <h1>{{ t.compare_title }}</h1>
+    <p class="editorial-deck">{{ t.compare_intro }}</p>
+  </header>
+
+  {% if presets %}
+  <div class="quick-examples my-lead">
+    <span class="mono text-2xs">{{ t.compare_presets }}:</span>
+    {% for a, b, label in presets %}
+    <a href="{% url 'compare' locale=locale %}?a={{ a|urlencode }}&amp;b={{ b|urlencode }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="get" class="editorial-form compare-picker">
+    <label>{{ t.compare_first }}
+      <select name="a">
+        <option value="">—</option>
+        <optgroup label="{{ t.creators }}">
+          {% for c in active_creators %}<option value="creator:{{ c.slug }}"{% if token_a == 'creator:'|add:c.slug %} selected{% endif %}>{{ c.display_name }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="{{ t.organizations }}">
+          {% for b in active_brands %}<option value="brand:{{ b.slug }}"{% if token_a == 'brand:'|add:b.slug %} selected{% endif %}>{{ b.display_name }}</option>{% endfor %}
+        </optgroup>
+      </select>
+    </label>
+    <label>{{ t.compare_second }}
+      <select name="b">
+        <option value="">—</option>
+        <optgroup label="{{ t.creators }}">
+          {% for c in active_creators %}<option value="creator:{{ c.slug }}"{% if token_b == 'creator:'|add:c.slug %} selected{% endif %}>{{ c.display_name }}</option>{% endfor %}
+        </optgroup>
+        <optgroup label="{{ t.organizations }}">
+          {% for b in active_brands %}<option value="brand:{{ b.slug }}"{% if token_b == 'brand:'|add:b.slug %} selected{% endif %}>{{ b.display_name }}</option>{% endfor %}
+        </optgroup>
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary">{{ t.compare_run }}</button>
+  </form>
+
+  {% if comparison %}
+  <div class="compare-columns">
+    <div class="compare-card">
+      <p class="kicker">{{ entity_a.subtitle }}</p>
+      <h2>
+        {% if entity_a.kind == 'creator' %}
+        <a href="{% url 'creator' locale=locale slug=entity_a.slug %}">{{ entity_a.name }}</a>
+        {% else %}
+        <a href="{% url 'brand' locale=locale slug=entity_a.slug %}">{{ entity_a.name }}</a>
+        {% endif %}
+      </h2>
+      <dl class="facts-table">
+        <div><dt>{{ t.observations }}</dt><dd class="mono">{{ entity_a.stats.total }}</dd></div>
+        <div><dt>{{ t.disclosed_count }}</dt><dd class="mono">{{ entity_a.stats.disclosed }}</dd></div>
+        <div><dt>{{ t.own_ventures_count }}</dt><dd class="mono">{{ entity_a.stats.own_ventures }}</dd></div>
+        <div><dt>{{ t.unavailable_count }}</dt><dd class="mono">{{ entity_a.stats.unavailable_or_changed }}</dd></div>
+      </dl>
+    </div>
+
+    <div class="compare-card">
+      <p class="kicker">{{ entity_b.subtitle }}</p>
+      <h2>
+        {% if entity_b.kind == 'creator' %}
+        <a href="{% url 'creator' locale=locale slug=entity_b.slug %}">{{ entity_b.name }}</a>
+        {% else %}
+        <a href="{% url 'brand' locale=locale slug=entity_b.slug %}">{{ entity_b.name }}</a>
+        {% endif %}
+      </h2>
+      <dl class="facts-table">
+        <div><dt>{{ t.observations }}</dt><dd class="mono">{{ entity_b.stats.total }}</dd></div>
+        <div><dt>{{ t.disclosed_count }}</dt><dd class="mono">{{ entity_b.stats.disclosed }}</dd></div>
+        <div><dt>{{ t.own_ventures_count }}</dt><dd class="mono">{{ entity_b.stats.own_ventures }}</dd></div>
+        <div><dt>{{ t.unavailable_count }}</dt><dd class="mono">{{ entity_b.stats.unavailable_or_changed }}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="compare-venn">
+    <section class="compare-bucket is-shared">
+      <h3>{{ t.compare_shared }} ({{ comparison.shared|length }})</h3>
+      <ul class="plain-link-list">
+        {% for item in comparison.shared %}
+        <li>
+          {% if comparison.counterpart_kind == 'brand' %}
+          <a href="{% url 'brand' locale=locale slug=item.slug %}"><strong>{{ item.display_name }}</strong></a>
+          {% else %}
+          <a href="{% url 'creator' locale=locale slug=item.slug %}"><strong>{{ item.display_name }}</strong></a>
+          {% endif %}
+          <span class="mono muted">↗</span>
+        </li>
+        {% empty %}
+        <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="compare-bucket">
+      <h3>{{ t.compare_only_a }}: {{ entity_a.name }} ({{ comparison.only_a|length }})</h3>
+      <ul class="plain-link-list">
+        {% for item in comparison.only_a %}
+        <li>
+          {% if comparison.counterpart_kind == 'brand' %}
+          <a href="{% url 'brand' locale=locale slug=item.slug %}">{{ item.display_name }}</a>
+          {% else %}
+          <a href="{% url 'creator' locale=locale slug=item.slug %}">{{ item.display_name }}</a>
+          {% endif %}
+          <span class="mono muted">↗</span>
+        </li>
+        {% empty %}
+        <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="compare-bucket">
+      <h3>{{ t.compare_only_b }}: {{ entity_b.name }} ({{ comparison.only_b|length }})</h3>
+      <ul class="plain-link-list">
+        {% for item in comparison.only_b %}
+        <li>
+          {% if comparison.counterpart_kind == 'brand' %}
+          <a href="{% url 'brand' locale=locale slug=item.slug %}">{{ item.display_name }}</a>
+          {% else %}
+          <a href="{% url 'creator' locale=locale slug=item.slug %}">{{ item.display_name }}</a>
+          {% endif %}
+          <span class="mono muted">↗</span>
+        </li>
+        {% empty %}
+        <li class="muted">—</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  {% else %}
+  <p class="empty-copy">{{ t.compare_empty }}</p>
+  {% endif %}
+</div>
+{% endblock %}

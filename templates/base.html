@@ -1,9 +1,20 @@
 {% load static ortida_tags %}<!doctype html>
 <html lang="{{ html_lang }}" data-locale="{{ locale }}">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ortida — explore dated, sourced commercial relationships with clear evidence boundaries.">
-  <title>{% block title %}Ortida · {{ t.explore }}{% endblock %}</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ og_description|default:t.home_deck }}">
+  <title>{% block title %}Ortida · {{ t.home_title }}{% endblock %}</title>
+  <meta property="og:site_name" content="Ortida">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ og_title|default:t.home_title }}">
+  <meta property="og:description" content="{{ og_description|default:t.home_deck }}">
+  {% if og_image %}<meta property="og:image" content="{{ og_image }}">{% endif %}
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ og_title|default:t.home_title }}">
+  <meta name="twitter:description" content="{{ og_description|default:t.home_deck }}">
+  {% if og_image %}<meta name="twitter:image" content="{{ og_image }}">{% endif %}
   <link rel="icon" href="{% static 'ortida/favicon.svg' %}" type="image/svg+xml" sizes="any">
   <link rel="stylesheet" href="{% static 'build/styles.css' %}">
   <script type="module" src="{% static 'build/app.js' %}"></script>
@@ -12,35 +23,53 @@
   <link rel="alternate" hreflang="ru" href="{% locale_url 'ru' canonical=True %}">
   <link rel="alternate" hreflang="en" href="{% locale_url 'en' canonical=True %}">
 </head>
-<body class="app-page{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %}">
   <a class="skip-link" href="#main">{{ t.skip }}</a>
-  {% block page_banner %}
-  {% if not creator_page %}<div class="demo-banner"><span class="status-dot"></span>{{ t.synthetic }}</div>{% endif %}
-  {% endblock %}
-  {% block site_header %}
-  <header class="map-header">
-    <a class="map-wordmark" href="{% if creator_preview_available %}{% url 'creator_map' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}">ortida<span>.</span><small>{% if creator_preview_available %}{{ t.local_preview }}{% else %}{{ t.explore }}{% endif %}</small></a>
-    {% block header_search %}<form class="map-search" role="search" method="get" action="{% if creator_preview_available %}{% url 'creator_index' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}">
-      <label class="sr-only" for="global-search">{{ t.map_search }}</label>
-      {% include 'components/search_icon.html' %}
-      <input id="global-search" type="search" name="q" maxlength="120" placeholder="{{ t.map_search }}" aria-keyshortcuts="/" data-global-search>
-      <kbd aria-hidden="true">/</kbd>
-    </form>{% endblock %}
-    <nav class="map-navigation" aria-label="Ortida">
-      {% if creator_preview_available %}
-      <a href="{% url 'creator_map' locale=locale %}"{% if route_name == 'creator_map' %} aria-current="page"{% endif %}>{{ t.map }}</a>
-      <a href="{% url 'creator_index' locale=locale %}"{% if route_name == 'creator_index' or route_name == 'creators' or route_name == 'creator' or route_name == 'creator_organization' %} aria-current="page"{% endif %}>{{ t.index }}</a>
-      <a href="{% url 'creator_connections' locale=locale %}"{% if route_name == 'creator_connections' or route_name == 'creator_connection' %} aria-current="page"{% endif %}>{{ t.map_records }}</a>
-      {% else %}<a href="{% url 'explore' locale=locale %}">{{ t.explore }}</a>{% endif %}
-      <a href="{% url 'coverage' locale=locale %}"{% if route_name == 'coverage' or route_name == 'creator_account_coverage' or route_name == 'creator_content_leads' %} aria-current="page"{% endif %}>{{ t.coverage }}</a>
-      {% if admin_dashboard_authorized %}<a href="{% url 'admin_dashboard' locale=locale %}"{% if route_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{{ t.admin_dashboard }}</a>{% endif %}
-    </nav>
-    <nav class="map-locales" aria-label="{{ t.language }}"><a href="{% locale_url 'uz' %}" lang="uz-Latn" {% if locale == 'uz' %}aria-current="true"{% endif %}>UZ</a><a href="{% locale_url 'ru' %}" lang="ru" {% if locale == 'ru' %}aria-current="true"{% endif %}>RU</a><a href="{% locale_url 'en' %}" lang="en" {% if locale == 'en' %}aria-current="true"{% endif %}>EN</a></nav>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-mark-link" href="{% url 'locale_home' locale=locale %}">
+        <span class="brand-wordmark">ortida<span>.</span></span>
+        <span class="brand-sub">{{ t.brand_tagline }}</span>
+      </a>
+      <nav class="primary-nav" aria-label="Ortida">
+        <a href="{% url 'locale_home' locale=locale %}"{% if route_name == 'locale_home' %} aria-current="page"{% endif %}>{{ t.home }}</a>
+        <a href="{% url 'creator_index' locale=locale %}"{% if route_name == 'creator_index' or route_name == 'creator' or route_name == 'brand' %} aria-current="page"{% endif %}>{{ t.brands_and_creators }}</a>
+        <a href="{% url 'records' locale=locale %}"{% if route_name == 'records' or route_name == 'record' %} aria-current="page"{% endif %}>{{ t.records_nav }}</a>
+        <a href="{% url 'offers' locale=locale %}"{% if route_name == 'offers' %} aria-current="page"{% endif %}>{{ t.offers_nav }}</a>
+        <a href="{% url 'changes' locale=locale %}"{% if route_name == 'changes' %} aria-current="page"{% endif %}>{{ t.changes_nav }}</a>
+        <a href="{% url 'compare' locale=locale %}"{% if route_name == 'compare' %} aria-current="page"{% endif %}>{{ t.compare_nav }}</a>
+        <a href="{% url 'creator_map' locale=locale %}"{% if route_name == 'creator_map' %} aria-current="page"{% endif %}>{{ t.map }}</a>
+        {% if admin_dashboard_authorized %}
+        <a href="{% url 'admin_review' locale=locale %}"{% if route_name == 'admin_review' %} aria-current="page"{% endif %}>{{ t.review_queue }}</a>
+        <a href="{% url 'admin_dashboard' locale=locale %}"{% if route_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{{ t.admin_dashboard }}</a>
+        {% endif %}
+      </nav>
+      <div class="header-right">
+        <a class="header-submit-btn" href="{% url 'submit_tip' locale=locale %}">{{ t.submit_nav }}</a>
+        <nav class="locale-switch" aria-label="{{ t.language }}">
+          <a href="{% locale_url 'uz' %}" lang="uz-Latn"{% if locale == 'uz' %} aria-current="true"{% endif %}>UZ</a>
+          <a href="{% locale_url 'ru' %}" lang="ru"{% if locale == 'ru' %} aria-current="true"{% endif %}>RU</a>
+          <a href="{% locale_url 'en' %}" lang="en"{% if locale == 'en' %} aria-current="true"{% endif %}>EN</a>
+        </nav>
+      </div>
+    </div>
   </header>
-  {% endblock %}
   <main id="main" tabindex="-1">{% block content %}{% endblock %}</main>
   {% block site_footer %}
-  <footer class="site-footer"><a class="footer-brand" href="{% if creator_preview_available %}{% url 'creator_map' locale=locale %}{% else %}{% url 'explore' locale=locale %}{% endif %}">ortida.</a><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a><p>{{ t.footer }}</p></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong class="brand-wordmark footer-wordmark">ortida<span>.</span></strong>
+        <p class="mt-6 m-0">{{ t.footer }}</p>
+      </div>
+      <div class="footer-links">
+        <a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a>
+        <a href="{% url 'coverage' locale=locale %}">{{ t.coverage }}</a>
+        <a href="{% url 'submit_tip' locale=locale %}">{{ t.submit_nav }}</a>
+        <a href="/api/docs">API</a>
+      </div>
+    </div>
+  </footer>
   {% endblock %}
 </body>
 </html>

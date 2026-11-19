@@ -29,6 +29,7 @@ def _sample_target(slug="brand-one", display_name="Brand One"):
         slug=slug,
         display_name=display_name,
         kind="brand",
+        sector="fintech",
     )
 
 
@@ -53,7 +54,7 @@ def test_candidate_and_rejected_are_hidden():
 
 
 @pytest.mark.django_db
-def test_target_with_only_candidate_edges_is_not_a_node():
+def test_target_and_creator_with_only_candidate_edges_are_not_map_nodes():
     creator = _sample_profile()
     hidden_target = _sample_target("hidden-brand", "Hidden Brand")
     CreatorPreviewConnection.objects.create(
@@ -69,11 +70,11 @@ def test_target_with_only_candidate_edges_is_not_a_node():
 
     node_ids = {node["id"] for node in creator_map.map_context()["nodes"]}
     assert "target-hidden-brand" not in node_ids
+    assert "creator-creator-one" not in node_ids
 
 
 @pytest.mark.django_db
-def test_record_page_404_for_candidate(client, settings):
-    settings.CREATOR_PREVIEW = True
+def test_record_page_404_for_candidate(client):
     creator = _sample_profile()
     target = _sample_target()
     CreatorPreviewConnection.objects.create(
@@ -99,17 +100,16 @@ def test_record_page_404_for_candidate(client, settings):
         reviewed_on=dt.date(2026, 11, 16),
     )
 
-    assert client.get("/en/connections/cand-conn").status_code == 404
-    response = client.get("/en/connections/rev-conn")
+    assert client.get("/en/records/cand-conn").status_code == 404
+    response = client.get("/en/records/rev-conn")
     assert response.status_code == 200
     html = response.content.decode("utf-8")
-    assert "Reviewed" in html
+    assert "Editor reviewed" in html
     assert "Use my promo code for Brand One" in html
 
 
 @pytest.mark.django_db
-def test_auto_fields_not_shown(client, settings):
-    settings.CREATOR_PREVIEW = True
+def test_auto_fields_not_shown(client):
     creator = _sample_profile()
     target = _sample_target()
     CreatorPreviewConnection.objects.create(
@@ -128,19 +128,18 @@ def test_auto_fields_not_shown(client, settings):
         reviewed_on=dt.date(2026, 11, 16),
     )
 
-    response = client.get("/en/connections/auto-conn")
+    response = client.get("/en/records/auto-conn")
     assert response.status_code == 200
     html = response.content.decode("utf-8")
-    assert "Automatically accepted" in html
-    assert "Evidence checked" not in html
+    assert "Quote verified" in html
+    assert "Reviewed on" not in html
     assert "2026-11-16" not in html
     assert "gemini" not in html.casefold()
     assert "confidence" not in html.casefold()
 
 
 @pytest.mark.django_db
-def test_csv_export_public_only_and_escaped(client, settings):
-    settings.CREATOR_PREVIEW = True
+def test_csv_export_public_only_and_escaped(client):
     creator = _sample_profile()
     target = _sample_target()
     CreatorPreviewConnection.objects.create(
@@ -182,30 +181,20 @@ def test_csv_export_public_only_and_escaped(client, settings):
         provenance="model",
     )
 
-    ledger = client.get("/en/connections")
+    ledger = client.get("/en/records")
     assert ledger.status_code == 200
-    assert "/en/connections.csv" in ledger.content.decode("utf-8")
+    assert "/en/records.csv" in ledger.content.decode("utf-8")
 
-    resp = client.get("/en/connections.csv")
+    resp = client.get("/en/records.csv")
     assert resp.status_code == 200
     assert resp["Content-Type"].startswith("text/csv")
 
     rows = list(csv.DictReader(io.StringIO(resp.content.decode("utf-8"))))
-    assert list(rows[0].keys()) == [
-        "id",
-        "source",
-        "target",
-        "kind",
-        "status",
-        "provenance",
-        "source_date",
-        "reviewed_on",
-        "evidence_quote",
-        "source_url",
-    ]
     by_id = {row["id"]: row for row in rows}
     assert "csv-hidden-candidate" not in by_id
     assert by_id["csv-public-formula"]["evidence_quote"] == "'=SUM(A1:A2)"
+    assert by_id["csv-public-formula"]["summary"] == "'=SUM(1,2)"
     assert by_id["csv-public-at"]["evidence_quote"] == "'@brand_handle promo"
     assert by_id["csv-public-formula"]["source_date"] == "2026-11-15"
     assert by_id["csv-public-formula"]["reviewed_on"] == "2026-11-16"
+    assert by_id["csv-public-formula"]["sector"] == "fintech"

@@ -1,16 +1,17 @@
 {% extends 'base.html' %}
-{% load i18n %}
-{% block title %}Ortida · {{ t.admin_dashboard }} · {% translate 'Sign in' %}{% endblock %}
-{% block header_search %}{% endblock %}
+{% block title %}Operator sign-in · Ortida{% endblock %}
 {% block content %}
-<section class="detail-container prose">
-  <p class="map-kicker">04 / {{ t.admin_dashboard }}</p>
-  <h1>{% translate 'Operator sign-in' %}</h1>
-  <p class="page-deck">{% translate 'Restricted to authorized superusers and editorial members.' %}</p>
-  <form method="post" class="case-form">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button class="button button-primary" type="submit">{% translate 'Sign in' %}</button>
-  </form>
-</section>
+<div class="page-shell-narrow page-shell-auth">
+  <header class="editorial-header">
+    <p class="kicker">Ortida · Staff</p>
+    <h1>Operator sign-in</h1>
+  </header>
+  <section class="receipt-sheet">
+    <form method="post" class="editorial-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+  </section>
+</div>
 {% endblock %}

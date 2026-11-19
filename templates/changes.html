@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.changes_title }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <header class="editorial-header">
+    <p class="kicker kicker-vermilion">{{ t.changes_nav }}</p>
+    <h1>{{ t.changes_title }}</h1>
+    <p class="editorial-deck">{{ t.changes_intro }}</p>
+  </header>
+
+  {% if records %}
+    {% include 'components/preview_observations.html' %}
+  {% else %}
+    <p class="empty-copy">{{ t.changes_empty }}</p>
+  {% endif %}
+</div>
+{% endblock %}

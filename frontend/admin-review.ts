@@ -74,7 +74,7 @@ export function mountReviewQueue(root: HTMLElement): void {
 
   root.addEventListener('submit', event => {
     const form = event.target as HTMLFormElement;
-    if (form.method.toLowerCase() !== 'post' || form.closest('.admin-toolbar')) return;
+    if (form.method.toLowerCase() !== 'post' || form.closest('.admin-toolbar') || form.hasAttribute('data-native-submit')) return;
     event.preventDefault();
     void send(form, (event as SubmitEvent).submitter as HTMLButtonElement | null);
   });

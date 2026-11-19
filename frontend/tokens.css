@@ -1,0 +1,97 @@
+@charset "UTF-8";
+
+:root {
+  color-scheme: light;
+  --paper: #F6F3EC;
+  --surface: #FFFDF9;
+  --surface-tint: #ECE7DC;
+  --ink: #161614;
+  --ink-muted: #5C584F;
+  --rule: #D7D0C2;
+  --rule-strong: #161614;
+
+  --cobalt: #1B436E;
+  --cobalt-hover: #133152;
+  --cobalt-tint: #E9EFF6;
+
+  --vermilion: #B53D24;
+  --vermilion-tint: #F9EAE6;
+
+  --botanical: #1F5E3B;
+  --botanical-tint: #E8F2EC;
+
+  --ochre: #8F6214;
+  --ochre-tint: #F7F0DF;
+
+  --serif: "IBM Plex Serif", "PT Serif", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+
+  --radius: 2px;
+  --container: 1240px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--cobalt); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a { touch-action: manipulation; }
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, blockquote { margin-top: 0; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 10px 16px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.skip-link:focus { top: 12px; }
+
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}

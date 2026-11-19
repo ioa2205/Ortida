@@ -1,98 +1,17 @@
+"""Core Ortida data models for public creator/brand records, review, and ingestion."""
+
+from __future__ import annotations
+
 import uuid
-from contextlib import contextmanager
-from contextvars import ContextVar
 
 from django.conf import settings
-from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator, URLValidator
-from django.db import models, transaction
+from django.db import models
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from ortida.domain.taxonomy import PREDICATES
-from ortida.domain.temporal import TemporalValue
-
-from .evidence_checks import MAX_EVIDENCE_BYTES
-
-_service_write = ContextVar("ortida_service_write", default=False)
-
-
-@contextmanager
-def service_write():
-    """Trusted domain services only. Not exposed through forms, admin or APIs."""
-    token = _service_write.set(True)
-    try:
-        yield
-    finally:
-        _service_write.reset(token)
-
-
-class SyntheticModel(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    is_synthetic = models.BooleanField(default=True, editable=False)
-    created_at = models.DateTimeField(default=timezone.now, editable=False)
-
-    class Meta:
-        abstract = True
-
-    def save(self, *args, **kwargs):
-        if settings.ORTIDA_MODE == "synthetic" and not self.is_synthetic:
-            raise ValidationError("Real records are not accepted in the synthetic environment.")
-        super().save(*args, **kwargs)
-
-
-class EntityQuerySet(models.QuerySet):
-    def update(self, **kwargs):
-        if {"merged_into", "merged_into_id"}.intersection(kwargs) and not _service_write.get():
-            raise ValidationError("Identity mappings require a reviewed transition.")
-        return super().update(**kwargs)
-
-    def bulk_create(self, objs, *args, **kwargs):
-        objs = list(objs)
-        fields = kwargs.get("update_fields") or ()
-        if not _service_write.get() and (
-            {"merged_into", "merged_into_id"}.intersection(fields) or any(entity.merged_into_id for entity in objs)
-        ):
-            raise ValidationError("Identity mappings require a reviewed transition.")
-        return super().bulk_create(objs, *args, **kwargs)
-
-
-class Entity(SyntheticModel):
-    class Kind(models.TextChoices):
-        PERSON = "person", "Person"
-        BRAND = "brand", "Brand"
-        PRODUCT = "product", "Product"
-        ORGANIZATION = "organization", "Organization"
-
-    kind = models.CharField(max_length=20, choices=Kind.choices)
-    names = models.JSONField(default=dict)
-    original_name = models.CharField(max_length=240)
-    roles = models.JSONField(default=list)
-    description = models.TextField(blank=True, max_length=2000)
-    is_public = models.BooleanField(default=False)
-    restricted = models.BooleanField(default=False)
-    merged_into = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT)
-    objects = EntityQuerySet.as_manager()
-
-    def save(self, *args, **kwargs):
-        old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
-        if old and self.kind != old.kind:
-            raise ValidationError("Entity kind is immutable; use reviewed migration.")
-        if (self.is_public and (old is None or not old.is_public)) and not _service_write.get():
-            raise ValidationError("Profile publication requires the domain service.")
-        fields = kwargs.get("update_fields")
-        if ((fields is None or {"merged_into", "merged_into_id"}.intersection(fields))
-                and self.merged_into_id != (old.merged_into_id if old else None) and not _service_write.get()):
-            raise ValidationError("Identity mappings require a reviewed transition.")
-        super().save(*args, **kwargs)
-
-    def name(self, locale="en"):
-        return self.names.get(locale) or self.original_name
-
-    def __str__(self):
-        return self.original_name
-
+from ortida.domain.sectors import SECTOR_CHOICES
 
 RISK_LEVEL_CHOICES = [
     ("none", "No risk flag"),
@@ -104,9 +23,49 @@ RISK_LEVEL_CHOICES = [
 
 PUBLIC_STATUSES = ("reviewed", "accepted")
 
+CONNECTION_STATUS_CHOICES = [
+    ("candidate", "Candidate"),
+    ("accepted", "Automatically accepted"),
+    ("reviewed", "Reviewed"),
+    ("rejected", "Rejected"),
+]
+
+PROVENANCE_CHOICES = [
+    ("human", "Human research"),
+    ("seed", "Seed data"),
+    ("rules", "Rules"),
+    ("model", "Model"),
+    ("tip", "Public submission"),
+]
+
+SOURCE_CHECK_CHOICES = [
+    ("unchecked", "Not checked"),
+    ("quote_found", "Quote found in source"),
+    ("target_named", "Target named in source"),
+    ("not_found", "Not found in source"),
+    ("unsupported", "Source cannot be fetched"),
+]
+
+EVIDENCE_BASIS_CHOICES = [
+    ("post", "Creator post"),
+    ("publisher", "Publisher listing"),
+    ("document", "Primary document"),
+    ("report", "Reported listing"),
+]
+
+
+class EditorialMembership(models.Model):
+    """Explicit staff/editorial permissions for reviewing records and moderation."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="editorial")
+    can_prepare = models.BooleanField(default=False)
+    can_review = models.BooleanField(default=False)
+    can_senior_review = models.BooleanField(default=False)
+    can_restrict = models.BooleanField(default=False)
+
 
 class CreatorPreviewProfile(models.Model):
-    """A public account reference for the local directory, separate from published assertions."""
+    """A documented creator, educator, or public figure profile."""
 
     class Platform(models.TextChoices):
         INSTAGRAM = "instagram", "Instagram"
@@ -137,7 +96,7 @@ class CreatorPreviewProfile(models.Model):
         constraints = [models.UniqueConstraint(Lower("handle"), "platform", name="preview_platform_handle")]
 
     @property
-    def account_url(self):
+    def account_url(self) -> str:
         prefixes = {
             self.Platform.INSTAGRAM: "https://www.instagram.com/",
             self.Platform.TELEGRAM: "https://t.me/",
@@ -149,8 +108,13 @@ class CreatorPreviewProfile(models.Model):
             return self.source_url
         return f"{prefixes[self.platform]}{self.handle}"
 
+    def __str__(self) -> str:
+        return self.display_name
+
 
 class CreatorPreviewTarget(models.Model):
+    """A brand, company, learning center, course, agency, event, or media target."""
+
     class Kind(models.TextChoices):
         BRAND = "brand", "Brand"
         COMPANY = "company", "Company"
@@ -168,8 +132,12 @@ class CreatorPreviewTarget(models.Model):
     slug = models.SlugField(max_length=80, primary_key=True)
     display_name = models.CharField(max_length=120)
     kind = models.CharField(max_length=24, choices=Kind.choices)
+    sector = models.CharField(max_length=24, choices=SECTOR_CHOICES, default="other", db_index=True)
     parent_target = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="sub_targets",
+    )
+    merged_into = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="merged_aliases",
     )
     risk_level = models.CharField(max_length=16, choices=RISK_LEVEL_CHOICES, default="none")
     risk_category = models.CharField(max_length=40, blank=True)
@@ -177,8 +145,32 @@ class CreatorPreviewTarget(models.Model):
     aliases = models.JSONField(default=list, blank=True)
     metadata = models.JSONField(default=dict, blank=True)
 
+    def __str__(self) -> str:
+        return self.display_name
 
-class CreatorPreviewConnection(models.Model):
+
+class LocalizedSummaryMixin:
+    summary: str
+    summary_uz: str
+    summary_ru: str
+    summary_en: str
+
+    def localized_summary(self, locale: str = "uz") -> tuple[str, str]:
+        """Return (text, lang_code) preferring the active locale and falling back cleanly."""
+        if locale == "uz" and self.summary_uz:
+            return self.summary_uz, "uz-Latn"
+        if locale == "ru" and self.summary_ru:
+            return self.summary_ru, "ru"
+        if locale == "en" and self.summary_en:
+            return self.summary_en, "en"
+        if self.summary_en:
+            return self.summary_en, "en"
+        return self.summary, "en"
+
+
+class CreatorPreviewConnection(LocalizedSummaryMixin, models.Model):
+    """A dated, sourced commercial or public relationship between a creator and an organization."""
+
     class Kind(models.TextChoices):
         PROMOTION = "promotion", "Promotion"
         CAMPAIGN = "campaign", "Campaign"
@@ -199,43 +191,42 @@ class CreatorPreviewConnection(models.Model):
     target = models.ForeignKey(CreatorPreviewTarget, on_delete=models.CASCADE, related_name="connections")
     kind = models.CharField(max_length=24, choices=Kind.choices)
     summary = models.CharField(max_length=1200)
+    summary_uz = models.TextField(max_length=1200, blank=True)
+    summary_ru = models.TextField(max_length=1200, blank=True)
+    summary_en = models.TextField(max_length=1200, blank=True)
     source_title = models.CharField(max_length=150)
     source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
     source_date = models.DateField(null=True, blank=True)
     reviewed_on = models.DateField(null=True, blank=True)
     source_locator = models.CharField(max_length=160, blank=True)
-    evidence_basis = models.CharField(max_length=20, blank=True, choices=[
-        ("post", "Creator post"), ("publisher", "Publisher listing"),
-        ("document", "Primary document"), ("report", "Reported listing"),
-    ])
+    evidence_basis = models.CharField(max_length=20, blank=True, choices=EVIDENCE_BASIS_CHOICES)
     disclosure = models.CharField(max_length=120, blank=True)
     offer = models.CharField(max_length=240, blank=True)
+    promo_code = models.CharField(max_length=64, blank=True, db_index=True)
     is_high_risk = models.BooleanField(default=False)
     risk_flag_reason = models.CharField(max_length=280, blank=True)
     discovered_by_model = models.CharField(max_length=48, blank=True)
     confidence_score = models.FloatField(null=True, blank=True)
-    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=[
-        ("candidate", "Candidate"), ("accepted", "Automatically accepted"),
-        ("reviewed", "Reviewed"), ("rejected", "Rejected")])
-    provenance = models.CharField(max_length=8, default="model", choices=[
-        ("human", "Human research"), ("seed", "Seed data"), ("rules", "Rules"), ("model", "Model")])
+    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=CONNECTION_STATUS_CHOICES)
+    provenance = models.CharField(max_length=8, default="model", choices=PROVENANCE_CHOICES)
     evidence_quote = models.CharField(max_length=1000, blank=True)
     reviewed_by = models.CharField(max_length=120, blank=True)
-    source_check = models.CharField(max_length=16, default="unchecked", choices=[
-        ("unchecked", "Not checked"), ("quote_found", "Quote found in source"),
-        ("target_named", "Target named in source"), ("not_found", "Not found in source"),
-        ("unsupported", "Source cannot be fetched")])
+    source_check = models.CharField(max_length=16, default="unchecked", choices=SOURCE_CHECK_CHOICES)
     source_checked_at = models.DateTimeField(null=True, blank=True)
+    source_status_changed_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
-        constraints = [models.UniqueConstraint(
-            fields=["creator", "target", "kind", "source_url"], name="preview_connection_source_key",
-        )]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["creator", "target", "kind", "source_url"],
+                name="preview_connection_source_key",
+            )
+        ]
 
 
-class TargetConnection(models.Model):
-    """Sourced relationship between two non-creator targets (e.g. educator -> course -> learning center)."""
+class TargetConnection(LocalizedSummaryMixin, models.Model):
+    """Sourced relationship between two non-creator organizations (e.g. parent -> subsidiary, school -> course)."""
 
     slug = models.SlugField(max_length=100, primary_key=True)
     source_target = models.ForeignKey(
@@ -246,45 +237,45 @@ class TargetConnection(models.Model):
     )
     kind = models.CharField(max_length=24, choices=CreatorPreviewConnection.Kind.choices)
     summary = models.CharField(max_length=1200)
+    summary_uz = models.TextField(max_length=1200, blank=True)
+    summary_ru = models.TextField(max_length=1200, blank=True)
+    summary_en = models.TextField(max_length=1200, blank=True)
     source_title = models.CharField(max_length=150)
     source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
     source_date = models.DateField(null=True, blank=True)
     reviewed_on = models.DateField(null=True, blank=True)
     source_locator = models.CharField(max_length=160, blank=True)
-    evidence_basis = models.CharField(max_length=20, blank=True, choices=[
-        ("post", "Creator post"), ("publisher", "Publisher listing"),
-        ("document", "Primary document"), ("report", "Reported listing"),
-    ])
+    evidence_basis = models.CharField(max_length=20, blank=True, choices=EVIDENCE_BASIS_CHOICES)
+    promo_code = models.CharField(max_length=64, blank=True, db_index=True)
     is_high_risk = models.BooleanField(default=False)
     risk_flag_reason = models.CharField(max_length=280, blank=True)
     discovered_by_model = models.CharField(max_length=48, blank=True)
     confidence_score = models.FloatField(null=True, blank=True)
-    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=[
-        ("candidate", "Candidate"), ("accepted", "Automatically accepted"),
-        ("reviewed", "Reviewed"), ("rejected", "Rejected")])
-    provenance = models.CharField(max_length=8, default="model", choices=[
-        ("human", "Human research"), ("seed", "Seed data"), ("rules", "Rules"), ("model", "Model")])
+    status = models.CharField(max_length=12, default="candidate", db_index=True, choices=CONNECTION_STATUS_CHOICES)
+    provenance = models.CharField(max_length=8, default="model", choices=PROVENANCE_CHOICES)
     evidence_quote = models.CharField(max_length=1000, blank=True)
     reviewed_by = models.CharField(max_length=120, blank=True)
-    source_check = models.CharField(max_length=16, default="unchecked", choices=[
-        ("unchecked", "Not checked"), ("quote_found", "Quote found in source"),
-        ("target_named", "Target named in source"), ("not_found", "Not found in source"),
-        ("unsupported", "Source cannot be fetched")])
+    source_check = models.CharField(max_length=16, default="unchecked", choices=SOURCE_CHECK_CHOICES)
     source_checked_at = models.DateTimeField(null=True, blank=True)
+    source_status_changed_at = models.DateTimeField(null=True, blank=True, db_index=True)
 
     class Meta:
         ordering = [models.F("source_date").desc(nulls_last=True), "slug"]
-        constraints = [models.UniqueConstraint(
-            fields=["source_target", "target", "kind", "source_url"], name="preview_target_connection_key",
-        )]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["source_target", "target", "kind", "source_url"],
+                name="preview_target_connection_key",
+            )
+        ]
 
 
 class CreatorPreviewMonitor(models.Model):
-    """An explicitly configured URL, with bounded checks and a persistent review baseline."""
+    """An explicitly configured source URL checked on a bounded schedule."""
 
     url = models.URLField(max_length=500, unique=True, validators=[URLValidator(schemes=["https"])])
-    creator = models.ForeignKey(CreatorPreviewProfile, null=True, blank=True,
-                                on_delete=models.CASCADE, related_name="monitors")
+    creator = models.ForeignKey(
+        CreatorPreviewProfile, null=True, blank=True, on_delete=models.CASCADE, related_name="monitors",
+    )
     platform = models.CharField(max_length=16, default="telegram")
     is_feed = models.BooleanField(default=False)
     enabled = models.BooleanField(default=True)
@@ -303,76 +294,19 @@ class CreatorPreviewMonitor(models.Model):
     class Meta:
         ordering = ["next_check_at", "pk"]
         constraints = [
-            models.CheckConstraint(condition=models.Q(interval_hours__gte=24, interval_hours__lte=168),
-                                   name="preview_monitor_interval"),
-            models.CheckConstraint(condition=models.Q(is_feed=False) | models.Q(creator__isnull=False),
-                                   name="preview_feed_has_creator"),
+            models.CheckConstraint(
+                condition=models.Q(interval_hours__gte=24, interval_hours__lte=168),
+                name="preview_monitor_interval",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_feed=False) | models.Q(creator__isnull=False),
+                name="preview_feed_has_creator",
+            ),
         ]
 
 
-class CreatorPreviewCandidate(models.Model):
-    """A commercial post awaiting attribution review. It never creates a graph edge."""
-
-    monitor = models.ForeignKey(CreatorPreviewMonitor, on_delete=models.CASCADE, related_name="candidates")
-    url = models.URLField(max_length=500, unique=True)
-    source_date = models.DateField()
-    matched_terms = models.JSONField(default=list)
-    fingerprint = models.CharField(max_length=64)
-    first_seen_at = models.DateTimeField(default=timezone.now)
-    last_seen_at = models.DateTimeField(default=timezone.now)
-
-
-class CreatorPreviewCheck(models.Model):
-    monitor = models.ForeignKey(CreatorPreviewMonitor, on_delete=models.CASCADE, related_name="checks")
-    checked_at = models.DateTimeField()
-    status = models.CharField(max_length=24)
-    http_status = models.PositiveSmallIntegerField(null=True, blank=True)
-    fingerprint = models.CharField(max_length=64, blank=True)
-    candidates_added = models.PositiveSmallIntegerField(default=0)
-
-    class Meta:
-        ordering = ["-checked_at", "-pk"]
-
-
-class CreatorPreviewInference(models.Model):
-    """A single reserved model request for a versioned, byte-identical input."""
-
-    key = models.CharField(max_length=64, primary_key=True)
-    model = models.CharField(max_length=64)
-    status = models.CharField(max_length=20, default="attempted")
-    cues = models.JSONField(default=list)
-    attempted_at = models.DateTimeField(default=timezone.now)
-
-
-class CreatorPreviewLead(models.Model):
-    """Private preview research, separate from sourced map observations."""
-
-    class MediaReview(models.TextChoices):
-        UNKNOWN = "unknown", _("Media review not recorded")
-        PENDING = "pending", _("Media not reviewed")
-        PARTIAL = "partial", _("Media partly reviewed")
-        COMPLETE = "complete", _("Media review recorded")
-        NOT_APPLICABLE = "none", _("Text source")
-
-    creator = models.ForeignKey(CreatorPreviewProfile, on_delete=models.CASCADE, related_name="leads")
-    source_url = models.URLField(max_length=500)
-    source_date = models.DateField(null=True, blank=True)
-    input_hash = models.CharField(max_length=64)
-    channels = models.JSONField(default=list)
-    cues = models.JSONField(default=list)
-    priority = models.CharField(max_length=20)
-    inference = models.ForeignKey(CreatorPreviewInference, on_delete=models.SET_NULL, null=True, blank=True)
-    media_review = models.CharField(max_length=12, choices=MediaReview.choices, default=MediaReview.UNKNOWN)
-    media_review_note = models.CharField(max_length=280, blank=True)
-    checked_at = models.DateTimeField(default=timezone.now)
-
-    class Meta:
-        ordering = ["-checked_at", "-pk"]
-        constraints = [models.UniqueConstraint(fields=["creator", "source_url"], name="preview_lead_source")]
-
-
 class CreatorPreviewSourceReview(models.Model):
-    """A dated, scoped content review, distinct from account attribution and availability."""
+    """A dated, scoped content review recording what was actually checked for an account."""
 
     class Surface(models.TextChoices):
         INSTAGRAM = "instagram", _("Instagram profile")
@@ -401,401 +335,82 @@ class CreatorPreviewSourceReview(models.Model):
     class Meta:
         ordering = ["-checked_on", "-through_on", "-pk"]
         constraints = [
-            models.UniqueConstraint(fields=["creator", "surface", "source_url", "from_on", "through_on"],
-                                    name="preview_source_review_key"),
-            models.CheckConstraint(condition=models.Q(from_on__lte=models.F("through_on"),
-                                                      through_on__lte=models.F("checked_on")),
-                                   name="preview_review_date_order"),
-            models.CheckConstraint(condition=(models.Q(status="blocked", items_checked__isnull=True)
-                                              | models.Q(status__in=["checked", "partial"], items_checked__isnull=False)),
-                                   name="preview_review_result_count"),
-        ]
-
-
-class Alias(SyntheticModel):
-    entity = models.ForeignKey(Entity, related_name="aliases", on_delete=models.PROTECT)
-    value = models.CharField(max_length=240)
-    search_key = models.CharField(max_length=240, db_index=True)
-    language = models.CharField(max_length=20)
-    provenance = models.CharField(max_length=300)
-    valid_from = models.DateField(null=True, blank=True)
-    valid_to = models.DateField(null=True, blank=True)
-
-    class Meta:
-        constraints = [
-            models.UniqueConstraint(fields=["entity", "value", "language"], name="alias_entity_value_language"),
-            models.CheckConstraint(
-                condition=models.Q(valid_from__isnull=True) | models.Q(valid_to__isnull=True)
-                | models.Q(valid_to__gte=models.F("valid_from")),
-                name="alias_validity_ordered",
-            ),
-        ]
-
-
-class RegistryIdentifier(SyntheticModel):
-    """A sourced organization identifier, kept separate from public profile IDs."""
-
-    entity = models.ForeignKey(Entity, related_name="registry_identifiers", on_delete=models.PROTECT)
-    scheme = models.SlugField(max_length=60)
-    jurisdiction = models.CharField(max_length=40)
-    value = models.CharField(max_length=200)
-    provenance = models.CharField(max_length=300)
-
-    class Meta:
-        constraints = [models.UniqueConstraint(
-            fields=["scheme", "jurisdiction", "value", "entity"], name="registry_id_entity_key",
-        )]
-
-    @staticmethod
-    def lookup_key(scheme, jurisdiction, value):
-        return scheme.strip().lower(), jurisdiction.strip().upper(), value.strip()
-
-    def clean(self):
-        if self.entity_id and not Entity.objects.filter(pk=self.entity_id, kind=Entity.Kind.ORGANIZATION).exists():
-            raise ValidationError({"entity": "Registry identifiers require an organization."})
-
-    def save(self, *args, **kwargs):
-        self.scheme, self.jurisdiction, self.value = self.lookup_key(self.scheme, self.jurisdiction, self.value)
-        self.provenance = self.provenance.strip()
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-
-class SocialAccount(SyntheticModel):
-    platform = models.CharField(max_length=40)
-    platform_id = models.CharField(max_length=200)
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["platform", "platform_id"], name="account_platform_external_id")]
-
-
-class AccountAttribution(SyntheticModel):
-    account = models.ForeignKey(SocialAccount, related_name="attributions", on_delete=models.PROTECT)
-    entity = models.ForeignKey(Entity, related_name="account_attributions", on_delete=models.PROTECT)
-    handle = models.CharField(max_length=200)
-    valid_from = models.DateField()
-    valid_to = models.DateField(null=True, blank=True)
-    provenance = models.CharField(max_length=300)
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-
-    class Meta:
-        constraints = [models.CheckConstraint(condition=models.Q(valid_to__isnull=True) | models.Q(valid_to__gte=models.F("valid_from")), name="attribution_dates_ordered")]
-
-
-class SourcePolicy(SyntheticModel):
-    name = models.CharField(max_length=200)
-    domain = models.CharField(max_length=200)
-    source_class = models.CharField(max_length=60)
-    owner_ref = models.CharField(max_length=200)
-    terms_ref = models.CharField(max_length=300)
-    legal_basis_ref = models.CharField(max_length=300)
-    scope = models.TextField(max_length=2000)
-    active = models.BooleanField(default=False)
-    review_due = models.DateTimeField()
-    can_fetch = models.BooleanField(default=False)
-    can_store_original = models.BooleanField(default=False)
-    can_publish_excerpt = models.BooleanField(default=False)
-    can_export = models.BooleanField(default=False)
-    can_derive_analytics = models.BooleanField(default=False)
-    can_process_with_ml = models.BooleanField(default=False)
-    refresh_rule = models.CharField(max_length=300)
-    deletion_rule = models.CharField(max_length=300)
-
-    def permits(self, action, at=None):
-        if action not in {"can_fetch", "can_store_original", "can_publish_excerpt", "can_export", "can_derive_analytics", "can_process_with_ml"}:
-            return False
-        return (self.active and self.review_due > (at or timezone.now()) and bool(getattr(self, action))
-                and all(value.strip() for value in (self.owner_ref, self.terms_ref, self.legal_basis_ref,
-                                                   self.scope, self.refresh_rule, self.deletion_rule)))
-
-
-class SourceItem(SyntheticModel):
-    policy = models.ForeignKey(SourcePolicy, related_name="items", on_delete=models.PROTECT)
-    external_id = models.CharField(max_length=200)
-    url = models.URLField(blank=True, max_length=1000)
-    title = models.CharField(max_length=300)
-    publisher = models.CharField(max_length=200)
-    original_language = models.CharField(max_length=20)
-    published_date = models.JSONField(default=dict)
-    captured_at = models.DateTimeField()
-    last_checked_at = models.DateTimeField()
-    availability = models.CharField(max_length=30, default="not_rechecked")
-    original_inspectable = models.BooleanField(default=False)
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["policy", "external_id"], name="source_policy_external_id")]
-
-
-class EvidenceAsset(SyntheticModel):
-    class State(models.TextChoices):
-        QUARANTINED = "quarantined"
-        CLEARED = "cleared"
-        REJECTED = "rejected"
-
-    source = models.ForeignKey(SourceItem, on_delete=models.PROTECT, related_name="assets")
-    policy = models.ForeignKey(SourcePolicy, on_delete=models.PROTECT, related_name="assets")
-    parent = models.ForeignKey("self", on_delete=models.PROTECT, null=True, blank=True, related_name="derivatives")
-    mime_type = models.CharField(max_length=20)
-    byte_size = models.PositiveIntegerField()
-    sha256 = models.CharField(max_length=64, db_index=True)
-    locator = models.CharField(max_length=300)
-    rights_ref = models.CharField(max_length=300)
-    redaction_note = models.CharField(max_length=500, blank=True)
-    retain_until = models.DateTimeField(db_index=True)
-    state = models.CharField(max_length=12, choices=State.choices, default=State.QUARANTINED)
-    checked_at = models.DateTimeField(null=True, blank=True)
-    rejection_code = models.CharField(max_length=16, blank=True)
-
-    class Meta:
-        constraints = [models.CheckConstraint(
-            condition=models.Q(byte_size__gte=1, byte_size__lte=MAX_EVIDENCE_BYTES), name="evidence_asset_size_bounded",
-        )]
-
-    @property
-    def quarantine_key(self):
-        return f"evidence/quarantine/{self.pk.hex}"
-
-    @property
-    def cleared_key(self):
-        prefix = "derivatives" if self.parent_id else "originals"
-        return f"evidence/{prefix}/{self.pk.hex}"
-
-
-class SealedQuerySet(models.QuerySet):
-    def update(self, **kwargs):
-        if not _service_write.get():
-            raise ValidationError("Use the domain service for immutable editorial objects.")
-        return super().update(**kwargs)
-
-    def delete(self):
-        if not _service_write.get():
-            raise ValidationError("Deletion requires the authorized domain service.")
-        return super().delete()
-
-    def bulk_create(self, *args, **kwargs):
-        if not _service_write.get():
-            raise ValidationError("Bulk writes cannot bypass editorial validation.")
-        return super().bulk_create(*args, **kwargs)
-
-
-class IdentityMerge(SyntheticModel):
-    """Private review record and version interval for one reversible mapping."""
-
-    duplicate = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="merge_proposals")
-    survivor = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="incoming_merges")
-    proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
-    proposal_reason = models.CharField(max_length=500)
-    evidence_refs = models.JSONField(default=list)
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
-    approval_reason = models.CharField(max_length=500, blank=True)
-    approved_version = models.PositiveBigIntegerField(null=True, unique=True)
-    undone_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+")
-    undo_reason = models.CharField(max_length=500, blank=True)
-    undone_version = models.PositiveBigIntegerField(null=True, unique=True)
-    objects = SealedQuerySet.as_manager()
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(condition=~models.Q(duplicate=models.F("survivor")), name="merge_distinct_entities"),
             models.UniqueConstraint(
-                fields=["duplicate"],
-                condition=models.Q(approved_version__isnull=False, undone_version__isnull=True),
-                name="one_active_merge_per_duplicate",
+                fields=["creator", "surface", "source_url", "from_on", "through_on"],
+                name="preview_source_review_key",
             ),
             models.CheckConstraint(
-                condition=models.Q(undone_version__isnull=True)
-                | models.Q(approved_version__isnull=False, undone_version__gt=models.F("approved_version")),
-                name="merge_versions_ordered",
+                condition=models.Q(from_on__lte=models.F("through_on"), through_on__lte=models.F("checked_on")),
+                name="preview_review_date_order",
+            ),
+            models.CheckConstraint(
+                condition=(
+                    models.Q(status="blocked", items_checked__isnull=True)
+                    | models.Q(status__in=["checked", "partial"], items_checked__isnull=False)
+                ),
+                name="preview_review_result_count",
             ),
         ]
 
-    def save(self, *args, **kwargs):
-        if not _service_write.get():
-            raise ValidationError("Identity reviews require the domain service.")
-        super().save(*args, **kwargs)
 
-    def delete(self, *args, **kwargs):
-        raise ValidationError("Identity review history must be preserved.")
+class PublicSubmission(models.Model):
+    """A public post URL submitted by a reader for staff verification."""
 
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending review"
+        CONVERTED = "converted", "Added to archive"
+        DISMISSED = "dismissed", "Dismissed"
 
-class Assertion(SyntheticModel):
-    reference = models.CharField(max_length=40, unique=True)
-    restricted = models.BooleanField(default=False)
-    restriction_reason = models.CharField(max_length=300, blank=True)
-    current_revision = models.ForeignKey("AssertionRevision", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
-    objects = SealedQuerySet.as_manager()
-
-    def save(self, *args, **kwargs):
-        old = type(self).objects.filter(pk=self.pk).first() if not self._state.adding else None
-        if not _service_write.get() and (self.current_revision_id or self.restricted or (old and old.restricted)):
-            raise ValidationError("Published pointers and restrictions require domain transitions.")
-        super().save(*args, **kwargs)
-
-
-class AssertionRevision(SyntheticModel):
-    assertion = models.ForeignKey(Assertion, related_name="revisions", on_delete=models.PROTECT)
-    number = models.PositiveIntegerField()
-    subject = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="subject_revisions")
-    object = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="object_revisions")
-    predicate = models.CharField(max_length=40, choices=[(p, p) for p in PREDICATES])
-    scope = models.CharField(max_length=500)
-    narrative = models.TextField(max_length=3000, blank=True)
-    temporal = models.JSONField()
-    details = models.JSONField(default=dict)
-    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="authored_revisions")
-    editorial_state = models.CharField(max_length=30, default="draft")
-    submitted_at = models.DateTimeField(null=True, blank=True)
-    published_at = models.DateTimeField(null=True, blank=True)
-    methodology_version = models.CharField(max_length=20, default="1.0")
-    objects = SealedQuerySet.as_manager()
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["assertion", "number"], name="assertion_revision_number")]
-        indexes = [models.Index(fields=["subject", "predicate", "object"]), models.Index(fields=["object", "predicate", "subject"])]
-
-    @transaction.atomic
-    def save(self, *args, **kwargs):
-        if not _service_write.get():
-            old = type(self).objects.select_for_update().filter(pk=self.pk).first() if not self._state.adding else None
-            if (old and old.submitted_at) or self.published_at or self.submitted_at or self.editorial_state != "draft":
-                raise ValidationError("Submitted revisions are immutable; use the domain service.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        if not _service_write.get():
-            raise ValidationError("Revision deletion requires authorized erasure.")
-        return super().delete(*args, **kwargs)
-
-    @property
-    def time_value(self):
-        return TemporalValue.parse(self.temporal)
-
-
-class Citation(SyntheticModel):
-    revision = models.ForeignKey(AssertionRevision, related_name="citations", on_delete=models.PROTECT)
-    source = models.ForeignKey(SourceItem, related_name="citations", on_delete=models.PROTECT)
-    stance = models.CharField(max_length=20, choices=[(s, s) for s in ("supports", "contradicts", "context")])
-    fields = models.JSONField(default=list)
-    locator = models.CharField(max_length=300)
-    excerpt = models.TextField(max_length=4000, blank=True)
-    public_excerpt = models.BooleanField(default=False)
-    objects = SealedQuerySet.as_manager()
-
-    def _has_submitted_revision(self):
-        # Use the database, including the old parent, and serialize with submission.
-        revisions = AssertionRevision.objects.select_for_update(of=("self",)).filter(
-            models.Q(pk=self.revision_id) | models.Q(citations__pk=self.pk),
-        ).only("submitted_at").order_by("pk")
-        return any(revision.submitted_at for revision in revisions)
-
-    @transaction.atomic
-    def save(self, *args, **kwargs):
-        if not _service_write.get() and self._has_submitted_revision():
-            raise ValidationError("Citations on submitted revisions are immutable.")
-        super().save(*args, **kwargs)
-
-    @transaction.atomic
-    def delete(self, *args, **kwargs):
-        if not _service_write.get() and self._has_submitted_revision():
-            raise ValidationError("Submitted citation deletion requires authorized erasure.")
-        return super().delete(*args, **kwargs)
-
-
-class EditorialMembership(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="editorial")
-    can_prepare = models.BooleanField(default=False)
-    can_review = models.BooleanField(default=False)
-    can_senior_review = models.BooleanField(default=False)
-    can_restrict = models.BooleanField(default=False)
-
-
-class ReviewDecision(SyntheticModel):
-    revision = models.ForeignKey(AssertionRevision, related_name="reviews", on_delete=models.PROTECT)
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    level = models.CharField(max_length=20, choices=[("independent", "Independent"), ("senior", "Senior")])
-    checklist = models.JSONField()
-    reason = models.CharField(max_length=1000)
-    conflict_free = models.BooleanField(default=False)
-    objects = SealedQuerySet.as_manager()
-
-    class Meta:
-        constraints = [models.UniqueConstraint(fields=["revision", "actor", "level"], name="review_revision_actor_level")]
-
-    def save(self, *args, **kwargs):
-        if not _service_write.get() or not self._state.adding:
-            raise ValidationError("Review decisions are append-only through the domain service.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        raise ValidationError("Review decisions are append-only; use authorized erasure procedures.")
-
-
-class PublicationClock(models.Model):
-    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
-    version = models.PositiveBigIntegerField(default=0)
-    restriction_epoch = models.PositiveBigIntegerField(default=0)
-
-    class Meta:
-        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="one_publication_clock")]
-
-
-class DatasetPublication(SyntheticModel):
-    version = models.PositiveBigIntegerField(unique=True)
-    revision = models.OneToOneField(AssertionRevision, on_delete=models.PROTECT, related_name="publication")
-    public_reason = models.CharField(max_length=500)
-    objects = SealedQuerySet.as_manager()
-
-    def save(self, *args, **kwargs):
-        if not _service_write.get() or not self._state.adding:
-            raise ValidationError("Publication records are immutable service outputs.")
-        super().save(*args, **kwargs)
-
-    def delete(self, *args, **kwargs):
-        raise ValidationError("Publication history cannot be deleted through ordinary model operations.")
-
-
-class AuditEvent(SyntheticModel):
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    action = models.CharField(max_length=60)
-    target = models.CharField(max_length=80)
-    metadata = models.JSONField(default=dict)
-
-
-class OutboxEvent(SyntheticModel):
-    event_key = models.CharField(max_length=200, unique=True)
-    event_type = models.CharField(max_length=60)
-    payload = models.JSONField(default=dict)
-    dispatched_at = models.DateTimeField(null=True, blank=True)
-
-
-class CoverageWindow(SyntheticModel):
-    entity = models.ForeignKey(Entity, on_delete=models.PROTECT, related_name="coverage_windows")
-    start = models.DateField()
-    end = models.DateField()
-    state = models.CharField(max_length=40, default="not_monitored")
-    expected_checks = models.PositiveIntegerField(default=0)
-    completed_checks = models.PositiveIntegerField(default=0)
-    failed_checks = models.PositiveIntegerField(default=0)
-    backlog = models.PositiveIntegerField(default=0)
-    note = models.CharField(max_length=500)
-
-    class Meta:
-        constraints = [
-            models.CheckConstraint(condition=models.Q(end__gte=models.F("start")), name="coverage_dates_ordered"),
-            models.CheckConstraint(condition=models.Q(completed_checks__lte=models.F("expected_checks")), name="coverage_checks_bounded"),
-        ]
-
-
-class CorrectionCase(SyntheticModel):
-    assertion = models.ForeignKey(Assertion, on_delete=models.PROTECT, related_name="cases")
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    source_url = models.URLField(max_length=500, validators=[URLValidator(schemes=["https"])])
+    creator_hint = models.CharField(max_length=120, blank=True)
+    brand_hint = models.CharField(max_length=120, blank=True)
+    note = models.TextField(max_length=1000, blank=True)
     session_hash = models.CharField(max_length=64, db_index=True)
-    disputed_field = models.CharField(max_length=100)
-    explanation = models.TextField(max_length=2000)
-    status = models.CharField(max_length=30, default="submitted")
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewed_by = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
+class RecordResponse(models.Model):
+    """A reader correction report or official creator/brand response attached to a public record."""
+
+    class Kind(models.TextChoices):
+        CORRECTION = "correction", "Correction report"
+        OFFICIAL_REPLY = "official_reply", "Official response"
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending review"
+        PUBLISHED = "published", "Published"
+        REJECTED = "rejected", "Rejected"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    creator_connection = models.ForeignKey(
+        CreatorPreviewConnection, null=True, blank=True, on_delete=models.CASCADE, related_name="responses",
+    )
+    target_connection = models.ForeignKey(
+        TargetConnection, null=True, blank=True, on_delete=models.CASCADE, related_name="responses",
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.CORRECTION)
+    author_name = models.CharField(max_length=120, blank=True)
+    author_role = models.CharField(max_length=120, blank=True)
+    body = models.TextField(max_length=2000)
+    evidence_url = models.URLField(max_length=500, blank=True, validators=[URLValidator(schemes=["https"])])
+    session_hash = models.CharField(max_length=64, db_index=True)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING, db_index=True)
+    reviewed_by = models.CharField(max_length=120, blank=True)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
 
 class SocialPostIngest(models.Model):
-    """An ingested post from Telegram, Instagram, YouTube or web sources queued for tiered analysis."""
+    """An ingested post from Telegram, YouTube, or press sources queued for tiered analysis."""
 
     class PipelineStatus(models.TextChoices):
         QUEUED = "queued", "Queued"
@@ -856,9 +471,6 @@ class AIUsageLog(models.Model):
         ESCALATED = "escalated", "Escalated"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    inference = models.ForeignKey(
-        CreatorPreviewInference, null=True, blank=True, on_delete=models.SET_NULL, related_name="usage_logs",
-    )
     ingest_post = models.ForeignKey(
         SocialPostIngest, null=True, blank=True, on_delete=models.SET_NULL, related_name="ai_logs",
     )
@@ -925,7 +537,7 @@ class AnalyticsEvent(models.Model):
     session_hash = models.CharField(max_length=64, db_index=True)
     event_type = models.CharField(max_length=24, choices=EventType.choices, db_index=True)
     path = models.CharField(max_length=240, db_index=True)
-    locale = models.CharField(max_length=8, default="en")
+    locale = models.CharField(max_length=8, default="uz")
     entity_slug = models.CharField(max_length=120, blank=True, db_index=True)
     connection_slug = models.CharField(max_length=120, blank=True, db_index=True)
     search_term = models.CharField(max_length=120, blank=True, db_index=True)

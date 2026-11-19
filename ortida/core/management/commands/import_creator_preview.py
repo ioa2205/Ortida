@@ -2,7 +2,6 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import IntegrityError, transaction
@@ -15,10 +14,11 @@ from ortida.core.relation_rules import TARGET_KINDS
 FIELDS = {"slug", "display_name", "platform", "handle", "source_title", "source_url", "checked_on"}
 OPTIONAL_PROFILE_FIELDS = {"category", "specialty"}
 TARGET_FIELDS = {"slug", "display_name", "kind"}
-OPTIONAL_TARGET_FIELDS = {"risk_level", "risk_category", "risk_summary", "metadata"}
+OPTIONAL_TARGET_FIELDS = {"sector", "risk_level", "risk_category", "risk_summary", "metadata"}
 CONNECTION_FIELDS = {"slug", "creator_id", "target_id", "kind", "summary", "source_title", "source_url", "source_date"}
 DETAIL_FIELDS = {
-    "reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer", "evidence_quote",
+    "reviewed_on", "source_locator", "evidence_basis", "disclosure", "offer",
+    "promo_code", "evidence_quote", "summary_uz", "summary_ru", "summary_en",
 }
 
 
@@ -160,8 +160,6 @@ class Command(BaseCommand):
         parser.add_argument("--connections", type=Path)
 
     def handle(self, *args, **options):
-        if not (settings.CREATOR_PREVIEW or settings.HOSTED_CREATOR_PREVIEW):
-            raise CommandError("Enable ORTIDA_CREATOR_PREVIEW locally or ORTIDA_HOSTED_CREATOR_PREVIEW on Railway.")
         try:
             profiles = load_profiles(options["manifest"])
             targets, connections = {}, {}

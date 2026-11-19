@@ -1,30 +1,36 @@
 {% extends 'base.html' %}
 {% block title %}{{ t.account_coverage }} · Ortida{% endblock %}
 {% block content %}
-<div class="workspace-page coverage-page">
-  <header class="page-heading">
-    <a class="map-kicker" href="{% url 'coverage' locale=locale %}">← {{ t.coverage }}</a>
+<div class="page-shell">
+  <a class="back-link" href="{% url 'coverage' locale=locale %}">← {{ t.coverage }}</a>
+  <header class="editorial-header">
     <h1>{{ t.account_coverage }}</h1>
-    <p class="page-deck">{{ t.account_coverage_intro }}</p>
+    <p class="editorial-deck">{{ t.account_coverage_intro }}</p>
   </header>
+
   <div class="workspace-columns">
-    <aside class="section-rail"><h2 class="map-kicker">{{ t.coverage_scope }}</h2><p class="preview-muted">{{ t.account_coverage_note }}</p></aside>
-    <section aria-label="{{ t.creators }}">
-      <ul class="account-roster">
-        {% for account, primary_review in accounts %}
-        <li>
-          <h2><a href="{% url 'creator' locale=locale slug=account.slug %}">{{ account.display_name }} ↗</a></h2>
-          <p class="map-kicker"><a href="{{ account.account_url }}" target="_blank" rel="noopener noreferrer">{{ account.get_platform_display }} · @{{ account.handle }}</a></p>
-          {% include 'components/preview_account_reviews.html' %}
-        </li>
-        {% empty %}<li>{{ t.creator_empty }}</li>{% endfor %}
-      </ul>
+    <aside class="section-rail">
+      <h2>{{ t.coverage_scope }}</h2>
+      <p class="muted text-body">{{ t.account_coverage_note }}</p>
+    </aside>
+
+    <section>
+      {% for account, primary_review in accounts %}
+      <div class="admin-box mb-16">
+        <div class="row-between mb-8">
+          <h2 class="m-0"><a href="{% url 'creator' locale=locale slug=account.slug %}">{{ account.display_name }}</a></h2>
+          <a class="mono muted text-sm" href="{{ account.account_url }}" target="_blank" rel="noopener noreferrer">{{ account.get_platform_display }} · @{{ account.handle }} ↗</a>
+        </div>
+        {% include 'components/preview_account_reviews.html' %}
+      </div>
+      {% endfor %}
+
       {% if page.has_other_pages %}
-      <nav class="section-caption" aria-label="{{ t.account_coverage }}">
-        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
-        <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
-      </nav>
+      <div class="masthead-actions mt-20">
+        {% if page.has_previous %}<a class="btn btn-outline btn-small" href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
+        <span class="mono muted text-sm2">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a class="btn btn-outline btn-small" href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
+      </div>
       {% endif %}
     </section>
   </div>

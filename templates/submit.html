@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ t.submit_title }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-shell-narrow">
+  <header class="editorial-header">
+    <p class="kicker kicker-cobalt">{{ t.submit_nav }}</p>
+    <h1>{{ t.submit_title }}</h1>
+    <p class="editorial-deck">{{ t.submit_intro }}</p>
+  </header>
+
+  {% if submitted %}
+  <div class="callout-sheet is-ok"><p class="m-0 text-strong">{{ t.submit_success }}</p></div>
+  {% endif %}
+  {% if rate_error %}
+  <div class="callout-sheet is-alert"><p class="m-0">{{ t.submit_rate_limit }}</p></div>
+  {% endif %}
+
+  <section class="receipt-sheet">
+    <form method="post" class="editorial-form">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">{{ t.submit_button }}</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

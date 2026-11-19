@@ -80,7 +80,7 @@ def _oldest_rows(model, limit: int):
 
 
 def run_source_checks(*, limit: int = 50, fetch_fn=None) -> dict[str, int]:
-    """Check oldest connections, update source_check metadata, and demote missing public model rows."""
+    """Check oldest connections, update source_check metadata, and track newly vanished posts."""
     resolved_fetch = fetch_fn or preview_sources.public_fetch
     creator_rows = _oldest_rows(CreatorPreviewConnection, limit)
     target_rows = _oldest_rows(TargetConnection, limit)
@@ -102,11 +102,15 @@ def run_source_checks(*, limit: int = 50, fetch_fn=None) -> dict[str, int]:
     }
     now = timezone.now()
     for row in combined:
+        previous = row.source_check
         result = check_connection(row, fetch_fn=resolved_fetch)
         counts[result] = counts.get(result, 0) + 1
         row.source_check = result
         row.source_checked_at = now
         update_fields = ["source_check", "source_checked_at"]
+        if result == "not_found" and previous != "not_found":
+            row.source_status_changed_at = now
+            update_fields.append("source_status_changed_at")
         if result == "not_found" and row.provenance == "model" and row.status in PUBLIC_STATUSES:
             row.status = "candidate"
             update_fields.append("status")

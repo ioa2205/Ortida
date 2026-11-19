@@ -2,7 +2,6 @@ import json
 from datetime import timedelta
 from pathlib import Path
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db.models import Count, Q
@@ -30,8 +29,6 @@ class Command(BaseCommand):
                             help="Start with accounts that have the fewest sourced promotions and campaign roles.")
 
     def handle(self, *args, **options):
-        if not (settings.CREATOR_PREVIEW or settings.HOSTED_CREATOR_PREVIEW):
-            raise CommandError("Enable ORTIDA_CREATOR_PREVIEW locally or ORTIDA_HOSTED_CREATOR_PREVIEW on Railway.")
         if options["manifest"]:
             try:
                 rows = load_reviews(options["manifest"])

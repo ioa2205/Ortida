@@ -1,5 +1,7 @@
 from . import analytics
 
+_PRIVATE_PREFIXES = ("/api/v1/admin/", "/healthz")
+
 
 class SecurityHeadersMiddleware:
     def __init__(self, get_response):
@@ -7,11 +9,27 @@ class SecurityHeadersMiddleware:
 
     def __call__(self, request):
         response = self.get_response(request)
-        response["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        response["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
+            "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+            "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        )
         response["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
-        response["X-Robots-Tag"] = "noindex, nofollow"
-        response["Cache-Control"] = "no-store"
+
+        path = request.path or "/"
+        is_private = (
+            "/admin-dashboard" in path
+            or any(path.startswith(prefix) for prefix in _PRIVATE_PREFIXES)
+            or response.status_code >= 400
+        )
+        if is_private:
+            response["X-Robots-Tag"] = "noindex, nofollow"
+            response["Cache-Control"] = "no-store"
+        elif path.startswith("/og/"):
+            response.setdefault("Cache-Control", "public, max-age=3600")
+        else:
+            response.setdefault("Cache-Control", "public, max-age=60")
         return response
 
 

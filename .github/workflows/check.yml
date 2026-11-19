@@ -23,7 +23,6 @@ jobs:
     env:
       DATABASE_URL: postgresql://ortida:ci-synthetic-only@127.0.0.1:5432/ortida
       DJANGO_DEBUG: "1"
-      ORTIDA_MODE: synthetic
       CELERY_BROKER_URL: redis://127.0.0.1:6379/0
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +53,7 @@ jobs:
       - run: uv run --frozen ruff check ortida tests tools manage.py
       - run: uv run --frozen mypy ortida/domain
       - run: uv run --frozen pytest -q
-      - run: uv run --frozen python tools/verify_ph0.py
+      - run: uv run --frozen python manage.py audit_preview
       - run: uv run --frozen pip-audit --local
       - run: npm audit --ignore-scripts
       - run: docker build --pull -t ortida:verified .

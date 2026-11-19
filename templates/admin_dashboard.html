@@ -1,348 +1,122 @@
 {% extends 'base.html' %}
 {% block title %}{{ t.admin_dashboard }} · Ortida{% endblock %}
 {% block content %}
-<div class="workspace-page admin-page">
-  <header class="page-heading admin-masthead">
-    <div>
-      <p class="map-kicker">04 / {{ t.admin_dashboard }}</p>
-      <h1>{{ t.admin_dashboard }}</h1>
-      <p class="page-deck">{{ t.ai_metrics }} · {{ t.pipeline_status }} · {{ t.user_analytics }} · {{ t.high_risk_watch }}</p>
-    </div>
-    <div class="admin-toolbar">
-      <nav class="admin-ranges" aria-label="Timeframe">
-        {% for r_key, r_label in ranges %}
-          <a class="admin-range-link" href="?range={{ r_key }}"{% if metrics.range == r_key %} aria-current="true"{% endif %}>{{ r_label }}</a>
+<div class="page-shell">
+  <header class="editorial-header">
+    <div class="masthead-row">
+      <div>
+        <p class="kicker">Ortida · Operations</p>
+        <h1>{{ t.admin_dashboard }}</h1>
+      </div>
+      <div class="masthead-actions">
+        <a class="btn btn-primary btn-small" href="{% url 'admin_review' locale=locale %}">Open review queue ({{ metrics.review_counts.candidate }})</a>
+        {% for key, label in ranges %}
+        <a class="btn {% if metrics.range == key %}btn-primary{% else %}btn-outline{% endif %} btn-small" href="?range={{ key }}">{{ label }}</a>
         {% endfor %}
-      </nav>
-      <a class="admin-range-link admin-range-link-strong" href="{% url 'admin_review' locale=locale %}">Review queue · {{ metrics.review_counts.candidate }}</a>
-      <a class="admin-range-link" href="{% url 'admin_metrics_api' %}?range={{ metrics.range }}">JSON API ↗</a>
-      {% if request.user.is_authenticated %}
-      <form method="post" action="{% url 'admin_logout' locale=locale %}" class="admin-inline-form">
-        {% csrf_token %}
-        <button class="admin-range-link" type="submit">Sign out</button>
-      </form>
-      {% endif %}
+        {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'admin_logout' locale=locale %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline btn-small">Sign out</button>
+        </form>
+        {% endif %}
+      </div>
     </div>
   </header>
 
-  {% if notice %}<p class="admin-notice" role="status">{{ notice }}</p>{% endif %}
+  {% if notice %}
+  <div class="callout-sheet is-ok"><p class="m-0">{{ notice }}</p></div>
+  {% endif %}
 
-  <dl class="profile-stats admin-kpis">
-    <div><dt>{{ t.active_visitors }} (15m / {{ metrics.range }})</dt><dd>{{ metrics.analytics.active_visitors_15m }} / {{ metrics.analytics.active_visitors_window }}</dd></div>
-    <div><dt>{{ t.page_views }}</dt><dd>{{ metrics.analytics.page_views }}</dd></div>
-    <div><dt>{{ t.clicks }}</dt><dd>{{ metrics.analytics.total_clicks }}</dd></div>
-    <div><dt>{{ t.search_queries }}</dt><dd>{{ metrics.analytics.search_queries_count }}</dd></div>
-    <div><dt>{{ t.token_usage }}</dt><dd>{{ metrics.ai.total_tokens }}</dd></div>
-    <div><dt>{{ t.api_cost }}</dt><dd>${{ metrics.ai.total_cost_usd }}</dd></div>
-    <div><dt>{{ t.high_risk_watch }}</dt><dd>{{ metrics.risk.flagged_connections_total }}</dd></div>
+  <dl class="fact-strip">
+    <div><dt>{{ t.observations }}</dt><dd>{{ metrics.pipeline.graph.creator_connections }}</dd></div>
+    <div><dt>Waiting review</dt><dd class="is-ochre">{{ metrics.review_counts.candidate }}</dd></div>
+    <div><dt>{{ t.page_views }} ({{ metrics.range }})</dt><dd>{{ metrics.analytics.page_views }}</dd></div>
+    <div><dt>{{ t.api_cost }}</dt><dd>${{ metrics.ai.total_cost_usd|floatformat:4 }}</dd></div>
   </dl>
 
-  <section class="admin-section">
-    <div class="admin-section-head">
-      <h2>{{ t.pipeline_status }}</h2>
-      <div class="admin-actions">
-        <form method="post" class="admin-inline-form">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="seed_expanded">
-          <button class="button button-outline" type="submit">{{ t.seed_network }}</button>
-        </form>
-        <form method="post" class="admin-pipeline-form">
-          {% csrf_token %}
-          <input type="hidden" name="action" value="run_pipeline">
-          <label class="admin-check"><input type="checkbox" name="platforms" value="telegram" checked> Telegram</label>
-          <label class="admin-check"><input type="checkbox" name="platforms" value="instagram" checked> Instagram</label>
-          <label class="admin-check"><input type="checkbox" name="platforms" value="youtube" checked> YouTube</label>
-          <label class="admin-check"><input type="checkbox" name="platforms" value="tiktok" checked> TikTok</label>
-          <label class="admin-check"><input type="checkbox" name="platforms" value="web" checked> Web</label>
-          <label class="admin-check"><input type="checkbox" name="use_ai" value="1" checked> Gemini 3.5 Flash Lite</label>
-          <button class="button button-primary" type="submit">{{ t.run_pipeline }}</button>
-        </form>
-      </div>
-    </div>
+  <div class="admin-panel-grid">
+    <section class="admin-box">
+      <p class="kicker">{{ t.ai_metrics }}</p>
+      <h2>Gemini 3.5 Flash Lite / Gemini Flash 3.8</h2>
+      <p class="mono muted text-sm mb-10">{{ metrics.ai.primary_model }} · {{ metrics.ai.fallback_model }}</p>
+      <dl class="facts-table">
+        <div><dt>Total calls</dt><dd class="mono">{{ metrics.ai.total_calls }}</dd></div>
+        <div><dt>{{ t.token_usage }}</dt><dd class="mono">{{ metrics.ai.total_tokens }}</dd></div>
+        <div><dt>Gemini Flash Lite (primary)</dt><dd class="mono">{{ metrics.ai.primary_calls }} ({{ metrics.ai.primary_pct }}%)</dd></div>
+        <div><dt>Gemini Flash 3.8 (fallback)</dt><dd class="mono">{{ metrics.ai.fallback_calls }} ({{ metrics.ai.fallback_pct }}%)</dd></div>
+        <div><dt>Estimated savings</dt><dd class="mono">${{ metrics.ai.savings_usd|floatformat:4 }}</dd></div>
+        <div><dt>Cache hit rate</dt><dd class="mono">{{ metrics.ai.cache_hit_rate_pct }}%</dd></div>
+      </dl>
+    </section>
 
-    <div class="admin-grid admin-grid-2">
-      <div class="admin-card">
-        <h3>Network Knowledge Graph & Ingestion</h3>
-        <dl class="admin-mini-stats">
-          <div><dt>{{ t.creators }}</dt><dd>{{ metrics.pipeline.graph.profiles }}</dd></div>
-          <div><dt>{{ t.organizations }}</dt><dd>{{ metrics.pipeline.graph.targets }}</dd></div>
-          <div><dt>{{ t.map_records }}</dt><dd>{{ metrics.pipeline.graph.creator_connections }} + {{ metrics.pipeline.graph.target_connections }}</dd></div>
-          <div><dt>{{ t.course_curriculum }}</dt><dd>{{ metrics.pipeline.graph.educators_and_courses }}</dd></div>
-          <div><dt>Ingested Posts</dt><dd>{{ metrics.pipeline.graph.ingested_posts }}</dd></div>
-          <div><dt>Monitors (OK / Err)</dt><dd>{{ metrics.pipeline.monitors.ok }}/{{ metrics.pipeline.monitors.total }} ({{ metrics.pipeline.monitors.errors }})</dd></div>
-        </dl>
-        <table class="admin-table">
-          <thead><tr><th>Platform</th><th>Ingested</th><th>Mapped</th><th>Escalated</th><th>Queued</th></tr></thead>
-          <tbody>
-            {% for row in metrics.pipeline.platforms %}
-              <tr>
-                <td>{{ row.platform }}</td>
-                <td>{{ row.total }}</td>
-                <td>{{ row.mapped }}</td>
-                <td>{{ row.escalated }}</td>
-                <td>{{ row.queued }}</td>
-              </tr>
-            {% empty %}
-              <tr><td colspan="5" class="preview-muted">No social posts ingested yet.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+    <section class="admin-box">
+      <p class="kicker">{{ t.user_analytics }} ({{ metrics.range }})</p>
+      <h2>Reader engagement</h2>
+      <dl class="facts-table">
+        <div><dt>{{ t.active_visitors }}</dt><dd class="mono">{{ metrics.analytics.active_visitors_window }} (15m: {{ metrics.analytics.active_visitors_15m }})</dd></div>
+        <div><dt>{{ t.page_views }}</dt><dd class="mono">{{ metrics.analytics.page_views }}</dd></div>
+        <div><dt>{{ t.clicks }}</dt><dd class="mono">{{ metrics.analytics.total_clicks }}</dd></div>
+        <div><dt>{{ t.search_queries }}</dt><dd class="mono">{{ metrics.analytics.search_queries_count }}</dd></div>
+      </dl>
+    </section>
+  </div>
 
-      <div class="admin-card">
-        <h3>Recent Pipeline Executions</h3>
-        <table class="admin-table">
-          <thead><tr><th>Started</th><th>Trigger</th><th>Status</th><th>Posts</th><th>Mapped</th><th>Risk</th><th>Cost</th></tr></thead>
-          <tbody>
-            {% for run in metrics.pipeline.recent_runs %}
-              <tr>
-                <td>{{ run.started_at|date:'m-d H:i' }}</td>
-                <td>{{ run.trigger }}</td>
-                <td><span class="status-pill" data-status="{{ run.status }}">{{ run.status }}</span></td>
-                <td>{{ run.posts_ingested }}</td>
-                <td>{{ run.connections_mapped }}</td>
-                <td>{{ run.high_risk_flagged }}</td>
-                <td>${{ run.total_cost_usd }}</td>
-              </tr>
-            {% empty %}
-              <tr><td colspan="7" class="preview-muted">No pipeline runs logged yet.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
+  <section class="admin-box mb-28">
+    <p class="kicker">Coverage timeline</p>
+    <h2>Multi-Year Temporal Coverage (2021–2026)</h2>
+    <div class="admin-year-grid">
+      {% for row in metrics.pipeline.year_breakdown %}
+      <div class="admin-year-cell">
+        <strong>{{ row.connections }}</strong>
+        <span>{{ row.year }} · {{ row.ingested_posts }} posts</span>
       </div>
-    </div>
-
-    <div class="admin-grid admin-grid-2 admin-coverage-grid">
-      <div class="admin-card">
-        <h3>Multi-Year Temporal Coverage (2021–2026)</h3>
-        <p class="preview-muted">Multi-year profiles: <strong>{{ metrics.pipeline.graph.multi_year_profiles }}/{{ metrics.pipeline.graph.profiles }}</strong> · Scoped source reviews: <strong>{{ metrics.pipeline.graph.source_reviews }}</strong></p>
-        <table class="admin-table">
-          <thead><tr><th>Year</th><th>Mapped Connections</th><th>Ingested Posts</th></tr></thead>
-          <tbody>
-            {% for yr in metrics.pipeline.year_breakdown %}
-              <tr>
-                <td><strong>{{ yr.year }}</strong></td>
-                <td>{{ yr.connections }}</td>
-                <td>{{ yr.ingested_posts }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="admin-card">
-        <h3>Profile Depth & Multi-Platform Coverage ({{ metrics.pipeline.profile_coverage|length }} Profiles)</h3>
-        <div class="admin-scroll-table">
-          <table class="admin-table">
-            <thead><tr><th>Profile</th><th>Platform</th><th>Specialty</th><th>Span</th><th>Links</th><th>Posts</th><th>Reviews</th></tr></thead>
-            <tbody>
-              {% for prof in metrics.pipeline.profile_coverage %}
-                <tr>
-                  <td><a href="{% url 'creator' locale=locale slug=prof.slug %}"><strong>{{ prof.display_name }}</strong></a></td>
-                  <td><span class="status-pill">{{ prof.platform }}</span></td>
-                  <td class="preview-muted">{{ prof.specialty }}</td>
-                  <td><code>{{ prof.year_span }}</code></td>
-                  <td><strong>{{ prof.connections }}</strong></td>
-                  <td>{{ prof.ingested_posts }}</td>
-                  <td>{{ prof.source_reviews }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {% endfor %}
     </div>
   </section>
 
-  <section class="admin-section">
-    <div class="admin-section-head">
-      <h2>{{ t.ai_metrics }}</h2>
-      <p class="preview-muted">Primary: {{ metrics.ai.primary_model }} (minimal thinking) · Fallback: {{ metrics.ai.fallback_model }} (Hydrogen · low reasoning) · Est. tiered savings vs all-3.8: <strong>${{ metrics.ai.savings_usd }}</strong></p>
-    </div>
+  <div class="admin-panel-grid">
+    <section class="admin-box">
+      <p class="kicker">{{ t.pipeline_status }}</p>
+      <h2>Pipeline controls</h2>
+      <form method="post" class="masthead-actions mb-14">
+        {% csrf_token %}
+        <button type="submit" name="action" value="run_pipeline" class="btn btn-primary btn-small">{{ t.run_pipeline }}</button>
+        <input type="hidden" name="use_ai" value="1">
+      </form>
+      <ul class="plain-link-list">
+        {% for run in metrics.pipeline.recent_runs %}
+        <li>
+          <span class="mono">{{ run.started_at|date:'Y-m-d H:i' }} · {{ run.trigger }}</span>
+          <span class="stamp">{{ run.status }} · +{{ run.connections_mapped }}</span>
+        </li>
+        {% empty %}
+        <li class="muted">No runs recorded yet.</li>
+        {% endfor %}
+      </ul>
+    </section>
 
-    <div class="admin-grid admin-grid-2">
-      <div class="admin-card">
-        <h3>Tiered Model Breakdown</h3>
-        <div class="tier-row">
-          <div class="tier-meta">
-            <strong>{{ t.model_flash_lite }}</strong>
-            <span>{{ metrics.ai.primary_calls }} calls ({{ metrics.ai.primary_pct }}%) · {{ metrics.ai.primary_tokens }} tokens · {{ metrics.ai.primary_avg_latency_ms }}ms avg · <strong>${{ metrics.ai.primary_cost_usd }}</strong></span>
-          </div>
-          <progress class="metric-bar metric-bar-primary" max="100" value="{{ metrics.ai.primary_pct }}"></progress>
-        </div>
-        <div class="tier-row">
-          <div class="tier-meta">
-            <strong>{{ t.model_flash_38 }}</strong>
-            <span>{{ metrics.ai.fallback_calls }} calls ({{ metrics.ai.fallback_pct }}%) · {{ metrics.ai.fallback_tokens }} tokens · {{ metrics.ai.fallback_avg_latency_ms }}ms avg · <strong>${{ metrics.ai.fallback_cost_usd }}</strong></span>
-          </div>
-          <progress class="metric-bar metric-bar-fallback" max="100" value="{{ metrics.ai.fallback_pct }}"></progress>
-        </div>
-        <p class="preview-muted">Escalation rate: <strong>{{ metrics.ai.escalation_rate_pct }}%</strong> ({{ metrics.ai.escalated_calls }} escalated) · Cache hit rate: <strong>{{ metrics.ai.cache_hit_rate_pct }}%</strong> · Errors: <strong>{{ metrics.ai.failed_calls }}</strong> · Cost/conn: Flash Lite ${{ metrics.ai.primary_cost_per_connection }} / Flash 3.8 ${{ metrics.ai.fallback_cost_per_connection }}</p>
-
-        <table class="admin-table">
-          <thead><tr><th>Routing Reason</th><th>Tier</th><th>Calls</th><th>Tokens</th><th>Cost</th></tr></thead>
-          <tbody>
-            {% for row in metrics.ai.routing_breakdown %}
-              <tr>
-                <td>{{ row.routing_reason }}</td>
-                <td>{{ row.tier }}</td>
-                <td>{{ row.calls }}</td>
-                <td>{{ row.tokens|default:0 }}</td>
-                <td>${{ row.cost|default:'0.000000' }}</td>
-              </tr>
-            {% empty %}
-              <tr><td colspan="5" class="preview-muted">No AI routing events in selected timeframe.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="admin-card">
-        <h3>Recent Model Calls</h3>
-        <table class="admin-table">
-          <thead><tr><th>Time</th><th>Model</th><th>Reason</th><th>Status</th><th>Tokens</th><th>Cost</th><th>Lat.</th></tr></thead>
-          <tbody>
-            {% for log in metrics.ai.recent_logs %}
-              <tr>
-                <td>{{ log.created_at|date:'m-d H:i' }}</td>
-                <td>{{ log.model_name }}</td>
-                <td>{{ log.routing_reason }}</td>
-                <td>{{ log.status }}</td>
-                <td>{{ log.total_tokens }}</td>
-                <td>${{ log.estimated_cost_usd }}</td>
-                <td>{{ log.latency_ms }}ms</td>
-              </tr>
-            {% empty %}
-              <tr><td colspan="7" class="preview-muted">No model telemetry recorded yet.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section class="admin-section">
-    <div class="admin-section-head">
-      <h2>{{ t.high_risk_watch }}</h2>
-      <a class="text-button" href="{% url 'creator_map' locale=locale %}?risk=1">{{ t.high_risk_only }} ↗</a>
-    </div>
-    <div class="admin-grid admin-grid-2">
-      <div class="admin-card">
-        <h3>Watchlisted & Investigated Entities</h3>
-        <ul class="admin-list">
-          {% for target in metrics.risk.watchlist %}
-            <li>
-              <div>
-                <a href="{% url 'creator_organization' locale=locale slug=target.slug %}"><strong>{{ target.display_name }}</strong></a>
-                <span class="risk-pill" data-risk="{{ target.risk_level }}">{{ target.risk_label }}</span>
-                {% if target.risk_summary %}<p class="preview-muted">{{ target.risk_summary }}</p>{% endif %}
-              </div>
-              <small>{{ target.creator_links }} creator / {{ target.target_links }} multi-hop</small>
-            </li>
-          {% empty %}
-            <li class="preview-muted">No high-risk entities flagged yet.</li>
-          {% endfor %}
-        </ul>
-      </div>
-
-      <div class="admin-card">
-        <h3>Flagged Connections (Imarat, Iman Invest, Promo Rings)</h3>
-        <ul class="admin-list">
-          {% for conn in metrics.risk.high_risk_creator_edges %}
-            <li>
-              <a href="{% url 'creator_connection' locale=locale slug=conn.slug %}">{{ conn.creator.display_name }} → {{ conn.target.display_name }}</a>
-              <small>{{ conn.risk_flag_reason|default:conn.get_kind_display }}</small>
-            </li>
-          {% endfor %}
-          {% for tconn in metrics.risk.high_risk_target_edges %}
-            <li>
-              <a href="{% url 'creator_connection' locale=locale slug=tconn.slug %}">{{ tconn.source_target.display_name }} → {{ tconn.target.display_name }}</a>
-              <small>{{ tconn.risk_flag_reason|default:tconn.get_kind_display }}</small>
-            </li>
-          {% endfor %}
-          {% if not metrics.risk.high_risk_creator_edges and not metrics.risk.high_risk_target_edges %}
-            <li class="preview-muted">No high-risk promotional links flagged yet.</li>
-          {% endif %}
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="admin-section" id="review-queue">
-    <div class="admin-section-head">
-      <h2>Review queue</h2>
-      <a class="button button-primary" href="{% url 'admin_review' locale=locale %}">Open review queue</a>
-    </div>
-    <dl class="admin-mini-stats admin-review-summary">
-      <div><dt>Waiting</dt><dd>{{ metrics.review_counts.candidate }}</dd></div>
-      <div><dt>Accepted</dt><dd>{{ metrics.review_counts.reviewed }}</dd></div>
-      <div><dt>Auto-accepted</dt><dd>{{ metrics.review_counts.accepted }}</dd></div>
-      <div><dt>Rejected</dt><dd>{{ metrics.review_counts.rejected }}</dd></div>
-    </dl>
-  </section>
-
-  <section class="admin-section">
-    <div class="admin-section-head">
-      <h2>{{ t.user_analytics }}</h2>
-      <p class="preview-muted">Node clicks: {{ metrics.analytics.node_clicks }} · Connection clicks: {{ metrics.analytics.connection_clicks }} · Source clicks: {{ metrics.analytics.source_clicks }} (CTR {{ metrics.analytics.evidence_ctr_pct }}%) · Filter clicks: {{ metrics.analytics.filter_applies }}</p>
-    </div>
-
-    <div class="admin-grid admin-grid-3">
-      <div class="admin-card">
-        <h3>{{ t.top_connections }}</h3>
-        <ul class="admin-list">
-          {% for item in metrics.analytics.top_connections %}
-            <li><a href="{% url 'creator_connection' locale=locale slug=item.slug %}">{{ item.label }}</a><small>{{ item.views }}{% if item.is_high_risk %} · !{% endif %}</small></li>
-          {% empty %}
-            <li class="preview-muted">No connection views yet.</li>
-          {% endfor %}
-        </ul>
-        {% if metrics.analytics.top_high_risk_connections %}
-          <h4 class="admin-subhead">Most-Inspected Risk Links</h4>
-          <ul class="admin-list">
-            {% for item in metrics.analytics.top_high_risk_connections %}
-              <li><a href="{% url 'creator_connection' locale=locale slug=item.slug %}">{{ item.label }}</a><small>{{ item.views }}</small></li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
-
-      <div class="admin-card">
-        <h3>Top Viewed Entities</h3>
-        <ul class="admin-list">
-          {% for item in metrics.analytics.top_entities %}
-            <li><span>{{ item.label }}</span><small>{{ item.views }}</small></li>
-          {% empty %}
-            <li class="preview-muted">No entity views yet.</li>
-          {% endfor %}
-        </ul>
-        {% if metrics.analytics.top_educators_courses %}
-          <h4 class="admin-subhead">Top IT Courses & Centers</h4>
-          <ul class="admin-list">
-            {% for item in metrics.analytics.top_educators_courses %}
-              <li><span>{{ item.label }}</span><small>{{ item.views }}</small></li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
-
-      <div class="admin-card">
-        <h3>{{ t.search_queries }} & Top Pages</h3>
-        <ul class="admin-list">
-          {% for item in metrics.analytics.top_queries %}
-            <li><code>{{ item.search_term }}</code><small>{{ item.count }}</small></li>
-          {% empty %}
-            <li class="preview-muted">No search queries recorded yet.</li>
-          {% endfor %}
-        </ul>
-        <h4 class="admin-subhead">Top Routes</h4>
-        <ul class="admin-list">
-          {% for item in metrics.analytics.top_pages %}
-            <li><span>{{ item.path }}</span><small>{{ item.count }}</small></li>
-          {% endfor %}
-        </ul>
-      </div>
-    </div>
-  </section>
+    <section class="admin-box">
+      <p class="kicker">Watchlist &amp; top records</p>
+      <h2>{{ t.top_connections }}</h2>
+      <ul class="plain-link-list mb-14">
+        {% for item in metrics.analytics.top_connections %}
+        <li><span>{{ item.label }}</span><span class="mono muted">{{ item.views }}</span></li>
+        {% empty %}
+        <li class="muted">No interaction events recorded in this window.</li>
+        {% endfor %}
+      </ul>
+      {% if metrics.risk.watchlist %}
+      <p class="kicker kicker-vermilion">Reviewed watchlist</p>
+      <ul class="plain-link-list">
+        {% for target in metrics.risk.watchlist %}
+        <li>
+          <a href="{% url 'brand' locale=locale slug=target.slug %}"><strong>{{ target.display_name }}</strong></a>
+          <span class="stamp stamp-vermilion">{{ target.risk_label }} · {{ target.creator_links }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </section>
+  </div>
 </div>
 {% endblock %}

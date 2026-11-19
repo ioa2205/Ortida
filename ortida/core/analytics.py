@@ -13,7 +13,7 @@ from django.utils import timezone
 from .models import AnalyticsEvent
 
 ALLOWED_EVENT_TYPES = set(AnalyticsEvent.EventType.values)
-SKIP_PATH_PREFIXES = ("/static/", "/healthz", "/api/", "/favicon")
+SKIP_PATH_PREFIXES = ("/static/", "/healthz", "/api/", "/favicon", "/og/")
 LOCALES = {"en", "uz", "ru"}
 
 
@@ -36,7 +36,7 @@ def _extract_locale(path: str) -> str:
     parts = [part for part in path.split("/") if part]
     if parts and parts[0] in LOCALES:
         return parts[0]
-    return "en"
+    return "uz"
 
 
 def record_event(
@@ -58,7 +58,7 @@ def record_event(
     resolved_path = (path or request.path or "/")[:240]
     resolved_locale = (locale or getattr(request, "locale", "") or _extract_locale(resolved_path))[:8]
     if resolved_locale not in LOCALES:
-        resolved_locale = "en"
+        resolved_locale = "uz"
     safe_meta = metadata if isinstance(metadata, dict) else {}
     try:
         return AnalyticsEvent.objects.create(
@@ -91,10 +91,10 @@ def record_request_telemetry(request, response) -> None:
 
     entity_slug = ""
     connection_slug = ""
-    if url_name in {"creator", "creator_organization", "entity"}:
-        entity_slug = str(kwargs.get("slug") or kwargs.get("entity_id") or "")
-    elif url_name in {"creator_connection", "record", "revision"}:
-        connection_slug = str(kwargs.get("slug") or kwargs.get("assertion_id") or "")
+    if url_name in {"creator", "brand", "creator_organization"}:
+        entity_slug = str(kwargs.get("slug") or "")
+    elif url_name in {"record", "creator_connection"}:
+        connection_slug = str(kwargs.get("slug") or "")
 
     record_event(
         request,

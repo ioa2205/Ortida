@@ -1,1 +1,18 @@
-{% extends 'base.html' %}{% block content %}<section class="detail-container prose"><h1 data-error-summary tabindex="-1">{{ t.error }}</h1><ul class="error-list">{% for field,messages in errors.items %}<li><strong>{{ field }}</strong>: {{ messages|join:', ' }}</li>{% endfor %}</ul><a class="button button-outline" href="{% if recovery_url %}{{ recovery_url }}{% else %}{% url 'explore' locale=locale %}{% endif %}">{{ t.clear }}</a></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}{{ t.error }} · Ortida{% endblock %}
+{% block content %}
+<div class="page-shell-narrow">
+  <header class="editorial-header">
+    <p class="kicker kicker-vermilion">{{ t.error }}</p>
+    <h1>{{ t.error }}</h1>
+  </header>
+  <div class="callout-sheet is-alert">
+    <ul class="error-list">
+      {% for field, messages in errors.items %}
+        {% for message in messages %}<li><strong>{{ field }}:</strong> {{ message }}</li>{% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+  <a class="btn btn-outline" href="{{ recovery_url|default:'/' }}">← {{ t.home }}</a>
+</div>
+{% endblock %}

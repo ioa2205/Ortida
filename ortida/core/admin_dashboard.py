@@ -474,7 +474,7 @@ def admin_logout(request, locale):
         raise Http404
     set_locale(request, locale)
     logout(request)
-    return redirect("creator_map", locale=locale)
+    return redirect("locale_home", locale=locale)
 
 
 @never_cache

@@ -51,11 +51,11 @@ def test_search_result_does_not_imply_primary_account_coverage(profile, client, 
     assert response.status_code == 200
     assert response.context["accounts"][0][1].status == "blocked"
     assert b"Meta branded content search" in response.content and b"Access limited" in response.content
-    assert b"2025-01-30" in response.content and b"<dd>0</dd>" in response.content
-    assert b'href="/en/coverage" aria-current="page"' in response.content
-    assert "no-store" in response.headers["Cache-Control"]
+    assert b"2025-01-30" in response.content and b"Items reviewed: 0" in response.content
+    assert "public, max-age=60" in response.headers["Cache-Control"]
     assert client.get("/en/creators/example").context["primary_review"].status == "blocked"
-    assert client.get("/en/coverage/accounts", REMOTE_ADDR="192.0.2.1").status_code == 404
+    # Public transparency: coverage roster is accessible to remote readers as well.
+    assert client.get("/en/coverage/accounts", REMOTE_ADDR="192.0.2.1").status_code == 200
 
     profile.handle = "new.example"
     profile.save(update_fields=["handle"])
@@ -88,11 +88,12 @@ def test_newer_review_survives_repeat_and_worklist_retains_unreviewed_primary(pr
     assert account["primary_status"] == "unreviewed" and account["next_due_on"] is None
 
 
-def test_coverage_worklist_and_page_stay_local(client, settings):
+def test_coverage_worklist_and_page_available_without_legacy_flags(profile, client, settings):
     settings.CREATOR_PREVIEW = False
-    with pytest.raises(CommandError, match="ORTIDA_CREATOR_PREVIEW"):
-        call_command("review_creator_sources", stdout=StringIO())
-    assert client.get("/en/coverage/accounts").status_code == 404
+    output = StringIO()
+    call_command("review_creator_sources", stdout=output)
+    assert json.loads(output.getvalue())["accounts"][0]["creator_id"] == "example"
+    assert client.get("/en/coverage/accounts").status_code == 200
 
 
 def test_verified_advertising_account_stays_separate_and_reappears_in_worklist(profile, client, tmp_path):

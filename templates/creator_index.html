@@ -1,20 +1,60 @@
 {% extends 'base.html' %}{% load ortida_tags %}
-{% block title %}{{ t.index }} · Ortida{% endblock %}
+{% block title %}{{ t.entity_index }} · Ortida{% endblock %}
 {% block content %}
-<div class="workspace-page">
-  <header class="page-heading"><p class="map-kicker">01 / {{ t.index }}</p><h1>{{ t.entity_index }}</h1><p class="page-deck">{{ t.index_intro }}</p></header>
+<div class="page-shell">
+  <header class="editorial-header">
+    <p class="kicker">{{ t.brands_and_creators }}</p>
+    <h1>{{ t.entity_index }}</h1>
+    <p class="editorial-deck">{{ t.index_intro }}</p>
+  </header>
+
   <div class="workspace-columns">
-    <aside class="section-rail"><h2 class="map-kicker">{{ t.entity_type }}</h2><nav class="index-types" aria-label="{{ t.entity_type }}">
-      <a href="{% query_url type=None %}"{% if not entity_kind %} aria-current="true"{% endif %}>{{ t.all_entities }}<span>{{ total_count }}</span></a>
-      {% for value, label, count in type_counts %}<a href="{% query_url type=value %}"{% if entity_kind == value %} aria-current="true"{% endif %}><i class="map-dot" data-kind="{{ value }}" aria-hidden="true"></i>{{ label }}<span>{{ count }}</span></a>{% endfor %}
-    </nav></aside>
+    <aside class="section-rail">
+      <h2>{{ t.entity_type }}</h2>
+      <nav class="index-filters" aria-label="{{ t.entity_type }}">
+        <a href="{% query_url type=None sector=None %}"{% if not entity_kind and not selected_sector %} aria-current="true"{% endif %}>{{ t.all_entities }}<span>{{ total_count }}</span></a>
+        {% for value, label, count in type_counts %}
+        <a href="{% query_url type=value %}"{% if entity_kind == value %} aria-current="true"{% endif %}>{{ label }}<span>{{ count }}</span></a>
+        {% endfor %}
+      </nav>
+
+      {% if sector_counts %}
+      <h2>{{ t.sector }}</h2>
+      <nav class="index-filters" aria-label="{{ t.sector }}">
+        {% for value, label, count in sector_counts %}
+        <a href="{% query_url sector=value type=None %}"{% if selected_sector == value %} aria-current="true"{% endif %}>{{ label }}<span>{{ count }}</span></a>
+        {% endfor %}
+      </nav>
+      {% endif %}
+    </aside>
+
     <section>
-      <form class="inline-search" method="get" role="search"><input type="hidden" name="type" value="{{ entity_kind }}"><label class="sr-only" for="index-search">{{ t.search }}</label><input id="index-search" type="search" name="q" value="{{ term }}" maxlength="120" placeholder="{{ t.search_placeholder }}"><button type="submit" class="text-button">{{ t.search }} ↗</button></form>
-      <p class="result-caption"><strong>{{ entities|length }}</strong> {{ t.entities_shown }}</p>
-      <ul class="entity-index" role="list">{% for entity in entities %}<li><a href="{{ entity.url }}">
-        <span class="index-number" aria-hidden="true">{{ forloop.counter|stringformat:'02d' }}</span><span class="entity-index-name"><strong>{{ entity.name }}</strong><small>{{ entity.detail|default:entity.kind_label }}</small></span>
-        <span class="entity-index-type" data-kind="{{ entity.kind }}">{{ entity.kind_label }}{% if entity.risk_level == 'high_risk' or entity.risk_level == 'investigated' %} · !{% endif %}</span><span class="index-connections" aria-label="{{ t.observations }} {{ entity.count }}">{{ entity.count }} ↗</span>
-      </a></li>{% empty %}<li class="empty-copy">{{ t.map_filter_empty }}</li>{% endfor %}</ul>
+      <form class="inline-search" method="get" role="search">
+        {% if entity_kind %}<input type="hidden" name="type" value="{{ entity_kind }}">{% endif %}
+        {% if selected_sector %}<input type="hidden" name="sector" value="{{ selected_sector }}">{% endif %}
+        <label class="sr-only" for="index-search">{{ t.search }}</label>
+        <input id="index-search" type="search" name="q" value="{{ term }}" maxlength="120" placeholder="{{ t.search_placeholder }}" data-global-search>
+        <button type="submit" class="btn btn-primary">{{ t.search }}</button>
+      </form>
+      <p class="mono muted text-sm2 mb-14"><strong>{{ entities|length }}</strong> {{ t.entities_shown }}</p>
+
+      <ul class="entity-index" role="list">
+        {% for entity in entities %}
+        <li>
+          <a href="{{ entity.url }}">
+            <span class="entity-idx-num">{{ forloop.counter|stringformat:'02d' }}</span>
+            <span class="entity-idx-name">
+              <strong>{{ entity.name }}</strong>
+              <small>{{ entity.detail|default:entity.kind_label }}</small>
+            </span>
+            <span class="stamp">{{ entity.kind_label }}</span>
+            <span class="entity-idx-count">{{ entity.count }} ↗</span>
+          </a>
+        </li>
+        {% empty %}
+        <li class="empty-copy">{{ t.map_filter_empty }}</li>
+        {% endfor %}
+      </ul>
     </section>
   </div>
 </div>

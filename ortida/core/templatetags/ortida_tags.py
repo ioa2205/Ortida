@@ -26,7 +26,7 @@ def label(value):
 def locale_url(context, locale, canonical=False):
     request = context["request"]
     parts = request.path.split("/", 2)
-    path = f"/{locale}/{parts[2]}" if len(parts) == 3 and parts[1] in {"uz", "ru", "en"} else f"/{locale}/explore"
+    path = f"/{locale}/{parts[2]}" if len(parts) == 3 and parts[1] in {"uz", "ru", "en"} else f"/{locale}/"
     query = request.GET.copy()
     if "locale" in query:
         query["locale"] = locale

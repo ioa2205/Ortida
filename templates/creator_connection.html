@@ -1,13 +1,61 @@
 {% extends 'base.html' %}
-{% block title %}{{ record.creator.display_name }} · {{ record.target.display_name }} · Ortida{% endblock %}
-{% block page_banner %}{% endblock %}
+{% block title %}{{ record.source_name }} → {{ record.target_name }} · Ortida{% endblock %}
 {% block content %}
-<article class="workspace-page evidence-page">
-  <a class="back-link" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">← {{ t.map_open }}</a>
-  {% include 'components/preview_record_body.html' with standalone=True %}
-  <div class="evidence-endpoints">
-    {% if record.source_is_target %}<a href="{% url 'creator_organization' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a>{% else %}<a href="{% url 'creator' locale=locale slug=record.creator.slug %}">{{ record.creator.display_name }} ↗</a>{% endif %}
-    <a href="{% url 'creator_organization' locale=locale slug=record.target.slug %}">{{ record.target.display_name }} ↗</a>
-  </div>
+<article class="page-shell-narrow">
+  <a class="back-link" href="{% url 'records' locale=locale %}">← {{ t.evidence_ledger }}</a>
+
+  <section class="receipt-sheet">
+    {% include 'components/preview_record_body.html' with standalone=True %}
+    <div class="endpoints-bar">
+      {% if record.source_is_target %}
+      <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
+      {% else %}
+      <a class="btn btn-outline btn-small" href="{% url 'creator' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
+      {% endif %}
+      <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.target_slug %}">{{ record.target_name }} →</a>
+      <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">{{ t.map_open }}</a>
+    </div>
+  </section>
+
+  <section id="responses" class="mb-32">
+    {% if submitted_notice %}
+    <div class="callout-sheet is-ok"><p class="m-0 text-strong">{{ t.response_received }}</p></div>
+    {% endif %}
+    {% if rate_error %}
+    <div class="callout-sheet is-alert"><p class="m-0">{{ t.submit_rate_limit }}</p></div>
+    {% endif %}
+
+    {% if responses %}
+    <div class="section-head">
+      <h2>{{ t.official_responses }}</h2>
+    </div>
+    {% for resp in responses %}
+    <div class="response-card">
+      <p class="response-meta">
+        <strong>{{ resp.get_kind_display }}</strong>
+        {% if resp.author_name %} · {{ resp.author_name }}{% endif %}
+        {% if resp.author_role %} ({{ resp.author_role }}){% endif %}
+        {% if resp.published_at %} · {{ resp.published_at|date:'Y-m-d' }}{% endif %}
+      </p>
+      <p class="mb-6">{{ resp.body }}</p>
+      {% if resp.evidence_url %}
+      <a href="{{ resp.evidence_url }}" target="_blank" rel="noopener noreferrer" class="mono text-sm">{{ resp.evidence_url }} ↗</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <details class="ego-map-disclosure"{% if response_form.errors %} open{% endif %}>
+      <summary>{{ t.report_or_reply }}</summary>
+      <div class="panel-pad">
+        <p class="muted text-body mb-16">{{ t.report_intro }}</p>
+        <form method="post" class="editorial-form">
+          {% csrf_token %}
+          {{ response_form.as_p }}
+          <button type="submit" class="btn btn-primary">{{ t.submit_button }}</button>
+        </form>
+      </div>
+    </details>
+  </section>
 </article>
 {% endblock %}

@@ -63,7 +63,9 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "slug": t.slug,
             "display_name": t.display_name,
             "kind": t.kind,
+            "sector": t.sector,
             "parent_target_id": t.parent_target_id,
+            "merged_into_id": t.merged_into_id,
             "risk_level": t.risk_level,
             "risk_category": t.risk_category,
             "risk_summary": t.risk_summary,
@@ -79,6 +81,9 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "target_id": c.target_id,
             "kind": c.kind,
             "summary": c.summary,
+            "summary_uz": c.summary_uz,
+            "summary_ru": c.summary_ru,
+            "summary_en": c.summary_en,
             "source_title": c.source_title,
             "source_url": c.source_url,
             "source_date": _iso(c.source_date),
@@ -87,6 +92,7 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "evidence_basis": c.evidence_basis,
             "disclosure": c.disclosure,
             "offer": c.offer,
+            "promo_code": c.promo_code,
             "is_high_risk": c.is_high_risk,
             "risk_flag_reason": c.risk_flag_reason,
             "discovered_by_model": c.discovered_by_model,
@@ -97,6 +103,7 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "reviewed_by": c.reviewed_by,
             "source_check": c.source_check,
             "source_checked_at": _iso(c.source_checked_at),
+            "source_status_changed_at": _iso(c.source_status_changed_at),
         }
         for c in CreatorPreviewConnection.objects.order_by("slug")
     ]
@@ -107,12 +114,16 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "target_id": tc.target_id,
             "kind": tc.kind,
             "summary": tc.summary,
+            "summary_uz": tc.summary_uz,
+            "summary_ru": tc.summary_ru,
+            "summary_en": tc.summary_en,
             "source_title": tc.source_title,
             "source_url": tc.source_url,
             "source_date": _iso(tc.source_date),
             "reviewed_on": _iso(tc.reviewed_on),
             "source_locator": tc.source_locator,
             "evidence_basis": tc.evidence_basis,
+            "promo_code": tc.promo_code,
             "is_high_risk": tc.is_high_risk,
             "risk_flag_reason": tc.risk_flag_reason,
             "discovered_by_model": tc.discovered_by_model,
@@ -123,6 +134,7 @@ def export_preview_snapshot(output_path: Path = SNAPSHOT_PATH) -> dict[str, int]
             "reviewed_by": tc.reviewed_by,
             "source_check": tc.source_check,
             "source_checked_at": _iso(tc.source_checked_at),
+            "source_status_changed_at": _iso(tc.source_status_changed_at),
         }
         for tc in TargetConnection.objects.order_by("slug")
     ]
@@ -329,7 +341,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
     """Reconcile the database with the committed creator network snapshot idempotently."""
     data = json.loads(snapshot_path.read_text(encoding="utf-8"))
     schema_version = data.get("schema_version")
-    if schema_version not in (1, 2):
+    if schema_version not in (1, 2, 3):
         raise CommandError("Unsupported preview snapshot schema version.")
 
     pipeline._cleanup_and_merge_seed_data()
@@ -377,7 +389,9 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             defaults={
                 "display_name": item["display_name"],
                 "kind": item["kind"],
+                "sector": item.get("sector") or "other",
                 "parent_target": None,
+                "merged_into": None,
                 "risk_level": item.get("risk_level") or "none",
                 "risk_category": item.get("risk_category") or "",
                 "risk_summary": item.get("risk_summary") or "",
@@ -386,9 +400,15 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             },
         )
     for item in targets_data:
+        updates = {}
         parent_id = item.get("parent_target_id")
         if parent_id and parent_id != item["slug"] and parent_id in target_slugs:
-            CreatorPreviewTarget.objects.filter(slug=item["slug"]).update(parent_target_id=parent_id)
+            updates["parent_target_id"] = parent_id
+        merged_id = item.get("merged_into_id")
+        if merged_id and merged_id != item["slug"] and merged_id in target_slugs:
+            updates["merged_into_id"] = merged_id
+        if updates:
+            CreatorPreviewTarget.objects.filter(slug=item["slug"]).update(**updates)
 
     missing_status = False
     for item in connections_data:
@@ -420,6 +440,9 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             "target_id": item["target_id"],
             "kind": item["kind"],
             "summary": item["summary"],
+            "summary_uz": item.get("summary_uz") or "",
+            "summary_ru": item.get("summary_ru") or "",
+            "summary_en": item.get("summary_en") or "",
             "source_title": item["source_title"],
             "source_url": item["source_url"],
             "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
@@ -428,6 +451,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             "evidence_basis": item.get("evidence_basis") or "",
             "disclosure": item.get("disclosure") or "",
             "offer": item.get("offer") or "",
+            "promo_code": item.get("promo_code") or "",
             "is_high_risk": bool(item.get("is_high_risk")),
             "risk_flag_reason": item.get("risk_flag_reason") or "",
             "discovered_by_model": discovered_by_model,
@@ -439,6 +463,9 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             "source_check": item.get("source_check") or "unchecked",
             "source_checked_at": (
                 parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+            ),
+            "source_status_changed_at": (
+                parse_datetime(item["source_status_changed_at"]) if item.get("source_status_changed_at") else None
             ),
         }
         if decision:
@@ -474,12 +501,16 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             "target_id": item["target_id"],
             "kind": item["kind"],
             "summary": item["summary"],
+            "summary_uz": item.get("summary_uz") or "",
+            "summary_ru": item.get("summary_ru") or "",
+            "summary_en": item.get("summary_en") or "",
             "source_title": item["source_title"],
             "source_url": item["source_url"],
             "source_date": parse_date(item["source_date"]) if item.get("source_date") else None,
             "reviewed_on": parse_date(item["reviewed_on"]) if item.get("reviewed_on") else None,
             "source_locator": item.get("source_locator") or "",
             "evidence_basis": item.get("evidence_basis") or "",
+            "promo_code": item.get("promo_code") or "",
             "is_high_risk": bool(item.get("is_high_risk")),
             "risk_flag_reason": item.get("risk_flag_reason") or "",
             "discovered_by_model": discovered_by_model,
@@ -491,6 +522,9 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
             "source_check": item.get("source_check") or "unchecked",
             "source_checked_at": (
                 parse_datetime(item["source_checked_at"]) if item.get("source_checked_at") else None
+            ),
+            "source_status_changed_at": (
+                parse_datetime(item["source_status_changed_at"]) if item.get("source_status_changed_at") else None
             ),
         }
         if decision:

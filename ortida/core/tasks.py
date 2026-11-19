@@ -1,4 +1,4 @@
-"""Celery background tasks for automated multi-platform scraping and source refreshes."""
+"""Celery background tasks for automated social ingestion and source availability checks."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def run_scheduled_social_pipeline(
     max_primary: int = 30,
     max_fallback: int = 12,
 ) -> dict[str, object]:
-    """Scheduled task to ingest social posts, route through tiered Gemini, and map connections."""
+    """Scheduled task to ingest social posts, route through tiered Gemini, and stage candidates."""
     run_log = pipeline.run_pipeline(
         platforms=platforms,
         auto_map=auto_map,
@@ -38,8 +38,8 @@ def run_scheduled_social_pipeline(
     }
 
 
-@shared_task(name="ortida.core.refresh_sources_task")
-def refresh_sources_task(limit: int = 20) -> str:
-    """Celery wrapper around the existing bounded source refresh command."""
-    call_command("refresh_creator_sources", limit=limit)
-    return "refreshed"
+@shared_task(name="ortida.core.check_sources_task")
+def check_sources_task(limit: int = 60) -> str:
+    """Re-verify oldest public Telegram/source URLs and flag vanished/changed posts."""
+    call_command("check_connection_sources", limit=limit)
+    return "checked"

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% block title %}Ortida — {{ t.home_title }}{% endblock %}
+{% block content %}
+<div class="page-shell">
+  <section class="front-hero">
+    <div class="front-top-meta">
+      <p class="kicker kicker-cobalt">{{ t.home_kicker }}</p>
+      <p class="front-ledger-counts">
+        <strong>{{ records_total }}</strong> {{ t.observations }} ·
+        <strong>{{ creators_total }}</strong> {{ t.creators }} ·
+        <strong>{{ brands_total }}</strong> {{ t.organizations }} ·
+        <strong>{{ disclosed_total }}</strong> {{ t.disclosed_count }}
+      </p>
+    </div>
+    <h1>{{ t.home_title }}</h1>
+    <p class="editorial-deck">{{ t.home_deck }}</p>
+
+    <div class="lookup-box" data-lookup-box>
+      <form class="lookup-form" method="get" action="{% url 'creator_index' locale=locale %}" role="search">
+        <label class="sr-only" for="home-search-input">{{ t.home_search_placeholder }}</label>
+        <input id="home-search-input" name="q" type="search" maxlength="120" autocomplete="off"
+               placeholder="{{ t.home_search_placeholder }}"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="home-lookup-results"
+               data-lookup-input>
+        <button type="submit">{{ t.home_search_button }}</button>
+      </form>
+      <ul id="home-lookup-results" class="lookup-results" role="listbox" data-lookup-results hidden>
+        {% for item in search_items %}
+        <li data-lookup="{{ item.lookup }}" hidden>
+          <a href="{{ item.url }}" role="option" aria-selected="false">
+            <span class="lr-name">{{ item.name }}</span>
+            {% if item.meta %}<span class="lr-meta">{{ item.meta }}</span>{% endif %}
+            <span class="lr-kind">{{ item.kind_label }}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="quick-examples">
+      <a href="{% url 'brand' locale=locale slug='nrg-bi' %}">NRG-BI</a>
+      <a href="{% url 'brand' locale=locale slug='uzum-tezkor' %}">Uzum Tezkor</a>
+      <a href="{% url 'brand' locale=locale slug='elmakon' %}">Elmakon</a>
+      <a href="{% url 'creator' locale=locale slug='texnoplov' %}">Texnoplov</a>
+      <a href="{% url 'creator' locale=locale slug='xushnudbek' %}">Xushnudbek.uz</a>
+      <a href="{% url 'offers' locale=locale %}?q=AXROR">AXROR</a>
+    </div>
+  </section>
+
+  {% if waves %}
+  <section class="section-block">
+    <div class="section-head">
+      <h2>{{ t.home_campaigns_title }}</h2>
+      <a class="section-link" href="{% url 'creator_index' locale=locale %}?type=brand">{{ t.brands_and_creators }} →</a>
+      <p>{{ t.home_campaigns_intro }}</p>
+    </div>
+    <div class="waves-grid">
+      {% for wave in waves %}
+      <a class="wave-card" href="{% url 'brand' locale=locale slug=wave.slug %}">
+        <div>
+          <p class="kicker">{{ wave.sector_label }}</p>
+          <h3>{{ wave.name }}</h3>
+          <p class="wave-metric">{{ wave.creator_count }} {{ t.creators }} · {{ wave.record_count }} {{ t.observations }}</p>
+          <p class="wave-creators">{% for c in wave.creators %}{{ c.display_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        </div>
+        <div class="wave-footer">
+          <span>{% if wave.disclosed_count %}{{ wave.disclosed_count }}/{{ wave.record_count }} {{ t.ad_disclosure }}{% else %}{{ t.no_disclosure }}{% endif %}</span>
+          <span>{% if wave.latest_date %}{{ wave.latest_date|date:'Y-m' }}{% else %}{{ t.undated }}{% endif %}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if sectors %}
+  <section class="section-block">
+    <div class="section-head">
+      <h2>{{ t.home_sectors_title }}</h2>
+      <a class="section-link" href="{% url 'records' locale=locale %}">{{ t.home_all_records }} →</a>
+      <p>{{ t.home_sectors_intro }}</p>
+    </div>
+    <div class="sector-grid">
+      {% for sec in sectors %}
+      <a class="sector-cell" href="{% url 'creator_index' locale=locale %}?sector={{ sec.slug }}">
+        <strong>{{ sec.label }}</strong>
+        <span>{{ sec.brand_count }} {{ t.organizations }} · {{ sec.record_count }} {{ t.observations }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section-block broadsheet-split">
+    <div>
+      <div class="section-head">
+        <h2>{{ t.home_recent_title }}</h2>
+        <a class="section-link" href="{% url 'records' locale=locale %}">{{ t.home_all_records }} →</a>
+      </div>
+      {% include 'components/preview_observations.html' with records=recent_records %}
+    </div>
+
+    <aside>
+      <div class="section-head">
+        <h2>{{ t.offers_title }}</h2>
+        <a class="section-link" href="{% url 'offers' locale=locale %}">{{ t.home_all_offers }} →</a>
+      </div>
+      <ul class="plain-link-list boxed-list mb-28">
+        {% for rec in offer_samples %}
+        <li>
+          <a href="{% url 'record' locale=locale slug=rec.id %}" class="no-underline">
+            {% if rec.promo_code %}<span class="stamp stamp-code">{{ rec.promo_code }}</span> {% endif %}
+            <strong>{{ rec.target_name }}</strong>
+            <span class="muted"> · {{ rec.source_name }}</span>
+          </a>
+          <span class="mono muted text-sm">{{ rec.source_date|date:'Y-m-d'|default:'—' }}</span>
+        </li>
+        {% empty %}
+        <li class="muted">{{ t.offers_empty }}</li>
+        {% endfor %}
+      </ul>
+
+      <div class="section-head">
+        <h2>{{ t.home_vanished_title }}</h2>
+        <a class="section-link" href="{% url 'changes' locale=locale %}">{{ t.home_all_changes }} →</a>
+        <p>{{ t.home_vanished_intro }}</p>
+      </div>
+      {% if vanished_records %}
+      <ul class="plain-link-list boxed-list is-alert mb-28">
+        {% for rec in vanished_records %}
+        <li>
+          <a href="{% url 'record' locale=locale slug=rec.id %}"><strong>{{ rec.source_name }} → {{ rec.target_name }}</strong></a>
+          <span class="stamp stamp-vermilion">{{ rec.source_status }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-copy mb-28">{{ t.home_vanished_empty }}</p>
+      {% endif %}
+
+      <div class="callout-sheet is-cobalt">
+        <h2>{{ t.map_title }} &amp; {{ t.compare_nav }}</h2>
+        <p>{{ t.map_intro }}</p>
+        <div class="masthead-actions">
+          <a class="btn btn-primary btn-small" href="{% url 'creator_map' locale=locale %}">{{ t.home_open_map }} →</a>
+          <a class="btn btn-outline btn-small" href="{% url 'compare' locale=locale %}">{{ t.compare_nav }}</a>
+          <a class="btn btn-outline btn-small" href="{% url 'submit_tip' locale=locale %}">{{ t.home_submit_cta }}</a>
+        </div>
+      </div>
+    </aside>
+  </section>
+</div>
+{% endblock %}

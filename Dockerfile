@@ -9,9 +9,10 @@ RUN npm run build
 FROM ghcr.io/astral-sh/uv:0.11.6 AS uv
 FROM python:3.13.18-slim AS runtime
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH" \
-    DJANGO_DEBUG=0 ORTIDA_MODE=synthetic PYTHONUNBUFFERED=1
+    DJANGO_DEBUG=0 PYTHONUNBUFFERED=1
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY manage.py ./

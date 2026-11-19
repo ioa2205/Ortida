@@ -1,19 +1,19 @@
-<p class="preview-muted">{% if primary_review %}{{ t.account_checked }}{% else %}{{ t.account_unreviewed }}{% endif %}</p>
-{% if account.source_reviews.all %}
-<ul class="account-review-list">
-  {% for review in account.source_reviews.all|slice:':6' %}
-  <li>
-    <div class="monitor-heading">
-      <a href="{{ review.source_url }}" target="_blank" rel="noopener noreferrer">{{ review.get_surface_display }} ↗</a>
-      <span class="source-state" data-status="{% if review.status == 'checked' %}available{% elif review.status == 'partial' %}changed{% else %}blocked{% endif %}">{{ review.get_status_display }}</span>
-    </div>
-    <dl class="monitor-meta">
-      <div><dt>{{ t.review_query_dates }}</dt><dd>{{ review.from_on|date:'Y-m-d' }} – {{ review.through_on|date:'Y-m-d' }}</dd></div>
-      <div><dt>{{ t.evidence_checked }}</dt><dd><time datetime="{{ review.checked_on|date:'Y-m-d' }}">{{ review.checked_on|date:'Y-m-d' }}</time></dd></div>
-      {% if review.items_checked != None %}<div><dt>{{ t.review_items }}</dt><dd>{{ review.items_checked }}</dd></div>{% endif %}
-    </dl>
-    {% if local_creator_preview_available and review.note %}<p class="preview-muted" dir="auto">{{ review.note }}</p>{% endif %}
-  </li>
-  {% endfor %}
-</ul>
+{% if primary_review %}
+<p class="kicker text-botanical">{{ t.account_checked }}</p>
+{% else %}
+<p class="kicker">{{ t.account_unreviewed }}</p>
 {% endif %}
+<ul class="plain-link-list">
+{% for review in account.source_reviews.all %}
+  <li class="stack-item">
+    <div class="row-between">
+      <a href="{{ review.source_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ review.get_surface_display }}</strong> ↗</a>
+      <span class="stamp">{{ review.get_status_display }}</span>
+    </div>
+    <span class="mono muted text-xs">{{ t.review_query_dates }}: {{ review.from_on|date:'Y-m-d' }} – {{ review.through_on|date:'Y-m-d' }} · {{ t.evidence_checked }}: {{ review.checked_on|date:'Y-m-d' }}{% if review.items_checked is not None %} · {{ t.review_items }}: {{ review.items_checked }}{% endif %}</span>
+    {% if review.note %}<span class="muted text-meta">{{ review.note }}</span>{% endif %}
+  </li>
+{% empty %}
+  <li class="muted">{{ t.account_unreviewed }}</li>
+{% endfor %}
+</ul>
