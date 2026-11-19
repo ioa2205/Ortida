@@ -1451,6 +1451,9 @@ msgstr "Ikkinchi tomon"
 msgid "Sector"
 msgstr "Soha"
 
+msgid "Sectors"
+msgstr "Sohalar"
+
 msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
 msgstr "Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring."
 
@@ -1558,6 +1561,9 @@ msgstr "Xodimlar uchun kirish"
 
 msgid "Status"
 msgstr "Holat"
+
+msgid "Stop tour"
+msgstr "To‘xtatish"
 
 msgid "Sub-brands & courses"
 msgstr "Sho‘ba brendlar va kurslar"
@@ -1671,7 +1677,7 @@ msgid "This selection is outside the current filters."
 msgstr "Tanlangan qayd joriy filtrlardan tashqarida."
 
 msgid "Timeline"
-msgstr "Vaqt chizig‘i"
+msgstr "Vaqt"
 
 msgid "To"
 msgstr "Tugash"
@@ -1681,6 +1687,9 @@ msgstr "Token sarfi"
 
 msgid "Too many submissions this hour. Please try again later."
 msgstr "Bu soatda juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring."
+
+msgid "Tour"
+msgstr "Sayohat"
 
 msgid "Translation not yet available"
 msgstr "Tarjima hali mavjud emas"

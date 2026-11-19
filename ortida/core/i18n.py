@@ -105,6 +105,13 @@ LABELS = {
     "map_path_none": _("No documented link between these two."),
     "map_path_steps": _("steps"),
     "map_hover_hint": _("Drag any node · Hover to spotlight · Click to inspect"),
+    "map_mode_constellation": _("Network"),
+    "map_mode_sectors": _("Sectors"),
+    "map_mode_orbit": _("Orbit"),
+    "map_tour_btn": _("Tour"),
+    "map_tour_stop": _("Stop tour"),
+    "map_timeline_btn": _("Timeline"),
+    "map_sector_btn": _("Sector"),
 
     # Search, directory & ledger
     "search": _("Search"),

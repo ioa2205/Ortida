@@ -10,10 +10,14 @@
     <canvas id="creator-network"></canvas>
     <p class="map-empty-notice" hidden>{{ t.map_filter_empty }}</p>
 
-    <!-- Floating Borderless Top HUD (Zero Overlap!) -->
-    <div class="map-hud-top">
+    <!-- Top-Left: Quiet Search + Path Finder (No competing top tab bar!) -->
+    <div class="map-corner-tl">
       <div class="map-search-wrap">
         <div class="map-search-box">
+          <svg class="map-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20L16.65 16.65"/>
+          </svg>
           <label for="map-search-input" class="sr-only">{{ t.map_search }}</label>
           <input id="map-search-input" type="search" placeholder="{{ t.map_search }}" autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-results">
         </div>
@@ -28,30 +32,21 @@
           {% endfor %}
         </ul>
       </div>
+      <button type="button" class="map-glass-btn" data-map-path-toggle aria-pressed="false">{{ t.map_path_btn }}</button>
+    </div>
 
-      <div class="map-lens-dock" role="group" aria-label="{{ t.map_filter }}">
-        <button type="button" data-map-lens="all" aria-pressed="true">{{ t.lens_all }}</button>
-        <button type="button" data-map-lens="waves" aria-pressed="false">{{ t.lens_waves }}</button>
-        <button type="button" data-map-lens="own" aria-pressed="false">{{ t.lens_own }}</button>
-        <button type="button" data-map-lens="promos" aria-pressed="false">{{ t.lens_promos }}</button>
-        <button type="button" data-map-lens="disclosed" aria-pressed="false">{{ t.lens_disclosed }}</button>
-        {% if sector_counts %}
-        <select class="map-sector-select" data-map-sector aria-label="{{ t.sector }}">
-          <option value="">{{ t.all_sectors }}</option>
-          {% for sec in sector_counts %}
-          <option value="{{ sec.slug }}">{{ sec.label }} ({{ sec.record_count }})</option>
-          {% endfor %}
-        </select>
-        {% endif %}
+    <!-- Top-Right: Studio Layout Morph Modes + Auto-Tour + Zoom Controls -->
+    <div class="map-corner-tr">
+      <div class="map-mode-group" role="group" aria-label="{{ t.map_title }}">
+        <button type="button" data-map-mode="constellation" aria-pressed="true">{{ t.map_mode_constellation }}</button>
+        <button type="button" data-map-mode="sectors" aria-pressed="false">{{ t.map_mode_sectors }}</button>
+        <button type="button" data-map-mode="orbit" aria-pressed="false">{{ t.map_mode_orbit }}</button>
       </div>
-
-      <div class="map-actions-right">
-        <button type="button" class="map-tool-btn" data-map-path-toggle aria-pressed="false">{{ t.map_path_btn }}</button>
-        <div class="map-zoom-pill" aria-label="{{ t.map }}">
-          <button type="button" data-map-zoom="in" aria-label="{{ t.zoom_in }}">+</button>
-          <button type="button" data-map-zoom="out" aria-label="{{ t.zoom_out }}">−</button>
-          <button type="button" data-map-zoom="fit" aria-label="{{ t.fit }}">◎</button>
-        </div>
+      <button type="button" class="map-glass-btn is-tour" data-map-tour aria-pressed="false" data-start-label="✦ {{ t.map_tour_btn }}" data-stop-label="■ {{ t.map_tour_stop }}">✦ {{ t.map_tour_btn }}</button>
+      <div class="map-zoom-pill" aria-label="{{ t.map }}">
+        <button type="button" data-map-zoom="in" aria-label="{{ t.zoom_in }}">+</button>
+        <button type="button" data-map-zoom="out" aria-label="{{ t.zoom_out }}">−</button>
+        <button type="button" data-map-zoom="fit" aria-label="{{ t.fit }}">◎</button>
       </div>
     </div>
 
@@ -65,10 +60,31 @@
       <button type="button" data-map-path-clear>{{ t.map_path_clear }}</button>
     </div>
 
-    <!-- Bottom Floating Time-Lapse Wave Replay Dock -->
-    <div class="map-hud-bottom">
+    <!-- Bottom-Center Floating Dock Stack: Story Toast + Popover + Timeline + Unified Lens Dock -->
+    <div class="map-dock-stack">
+      <!-- Live Story Toast (shown during Auto-Tour or Time-Lapse playback) -->
+      <div class="map-story-toast" data-map-story-toast hidden>
+        <span class="map-toast-dot" aria-hidden="true"></span>
+        <span class="map-toast-text" data-map-story-text></span>
+        <button type="button" class="map-toast-action" data-map-story-open hidden>{{ t.open_profile }} →</button>
+      </div>
+
+      <!-- Custom Borderless Sector Filter Popover -->
+      {% if sector_counts %}
+      <div class="map-sector-popover" data-map-sector-popover hidden>
+        <button type="button" data-map-sector-val="" aria-pressed="true">{{ t.all_sectors }}</button>
+        {% for sec in sector_counts %}
+        <button type="button" data-map-sector-val="{{ sec.slug }}" aria-pressed="false">
+          <span>{{ sec.label }}</span>
+          <small>{{ sec.record_count }}</small>
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Expandable Time-Lapse Wave Replay Tray -->
       {% if graph.months %}
-      <div class="map-timeline-dock">
+      <div class="map-timeline-tray" data-map-timeline-tray hidden>
         <button type="button" class="map-play-btn" data-map-play aria-pressed="false" aria-label="{{ t.map_play }}">▶</button>
         <input type="range" class="map-scrubber" data-map-scrubber min="0" max="{{ graph.months|length|add:'-1' }}" value="{{ graph.months|length|add:'-1' }}" aria-label="{{ t.map_date_filter }}">
         <span class="map-time-readout" data-map-time-readout data-all-label="{{ t.map_all_time }}">{{ t.map_all_time }}</span>
@@ -76,10 +92,33 @@
       </div>
       {% endif %}
 
-      <div class="map-status-pill" role="status">
-        <span><strong data-visible-nodes>{{ nodes|length }}</strong> · <strong data-visible-records>{{ records|length }}</strong> {{ t.count_record }}</span>
-        <span>{{ t.map_hover_hint }}</span>
+      <!-- Unified Bottom Control Dock (Story Lenses + Sector Popover + Timeline Trigger) -->
+      <div class="map-bottom-dock" role="toolbar" aria-label="{{ t.map_filter }}">
+        <div class="map-lens-row" role="group" aria-label="{{ t.map_filter }}">
+          <button type="button" data-map-lens="all" aria-pressed="true">{{ t.lens_all }}</button>
+          <button type="button" data-map-lens="waves" aria-pressed="false">{{ t.lens_waves }}</button>
+          <button type="button" data-map-lens="own" aria-pressed="false">{{ t.lens_own }}</button>
+          <button type="button" data-map-lens="promos" aria-pressed="false">{{ t.lens_promos }}</button>
+          <button type="button" data-map-lens="disclosed" aria-pressed="false">{{ t.lens_disclosed }}</button>
+        </div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        {% if sector_counts %}
+        <button type="button" class="dock-util-btn" data-map-sector-toggle aria-expanded="false" data-default-label="{{ t.map_sector_btn }}">
+          <span data-map-sector-label>{{ t.map_sector_btn }}</span> ▴
+        </button>
+        {% endif %}
+
+        {% if graph.months %}
+        <button type="button" class="dock-util-btn is-time" data-map-timeline-toggle aria-pressed="false">▶ {{ t.map_timeline_btn }}</button>
+        {% endif %}
       </div>
+    </div>
+
+    <!-- Subtle Bottom-Right Live Counter -->
+    <div class="map-corner-br" role="status">
+      <strong data-visible-nodes>{{ nodes|length }}</strong> · <strong data-visible-records>{{ records|length }}</strong> {{ t.count_record }}
     </div>
   </section>
 

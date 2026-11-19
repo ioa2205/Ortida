@@ -1451,6 +1451,9 @@ msgstr "Второй объект"
 msgid "Sector"
 msgstr "Отрасль"
 
+msgid "Sectors"
+msgstr "Отрасли"
+
 msgid "See which sources were checked for each creator, their query dates and the gaps that remain."
 msgstr "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."
 
@@ -1558,6 +1561,9 @@ msgstr "Вход для сотрудников"
 
 msgid "Status"
 msgstr "Статус"
+
+msgid "Stop tour"
+msgstr "Стоп"
 
 msgid "Sub-brands & courses"
 msgstr "Дочерние бренды и курсы"
@@ -1671,7 +1677,7 @@ msgid "This selection is outside the current filters."
 msgstr "Выбранная запись находится вне текущих фильтров."
 
 msgid "Timeline"
-msgstr "Хронология"
+msgstr "Время"
 
 msgid "To"
 msgstr "По"
@@ -1681,6 +1687,9 @@ msgstr "Расход токенов"
 
 msgid "Too many submissions this hour. Please try again later."
 msgstr "Слишком много отправок за этот час. Попробуйте позже."
+
+msgid "Tour"
+msgstr "Тур"
 
 msgid "Translation not yet available"
 msgstr "Перевод пока недоступен"
