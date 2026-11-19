@@ -35,7 +35,7 @@ class PublicPost:
 
 
 class TelegramParser(HTMLParser):
-    """Read message text and attribution, excluding views, reactions and channel bios."""
+    """Read message text, embedded link previews, and attribution (excluding views and channel bios)."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -43,6 +43,7 @@ class TelegramParser(HTMLParser):
         self.depth = 0
         self.post_depth = 0
         self.text_depth = 0
+        self.preview_depth = 0
         self.current = None
         self.in_reply = False
 
@@ -59,6 +60,15 @@ class TelegramParser(HTMLParser):
                 self.post_depth = self.depth
             if self.current and not self.in_reply and "tgme_widget_message_text" in classes:
                 self.text_depth = self.depth
+            if self.current and not self.in_reply and (
+                "tgme_widget_message_link_preview" in classes
+                or "link_preview_title" in classes
+                or "link_preview_description" in classes
+            ):
+                if not self.preview_depth:
+                    self.preview_depth = self.depth
+                    if self.current.text:
+                        self.current.text += "\n"
         if not self.current or self.in_reply:
             return
         if "tgme_widget_message_forwarded_from" in classes:
@@ -68,14 +78,17 @@ class TelegramParser(HTMLParser):
                 self.current.published_on = date.fromisoformat(attrs["datetime"][:10])
             except ValueError:
                 pass
-        if self.text_depth:
+        if tag == "a" and "tgme_widget_message_link_preview" in classes:
+            if attrs.get("href", "").startswith("https://"):
+                self.current.links.append(attrs["href"])
+        if self.text_depth or self.preview_depth:
             if tag == "br":
                 self.current.text += "\n"
             if tag == "a" and attrs.get("href", "").startswith("https://"):
                 self.current.links.append(attrs["href"])
 
     def handle_data(self, data):
-        if self.current and self.text_depth and not self.in_reply:
+        if self.current and (self.text_depth or self.preview_depth) and not self.in_reply:
             self.current.text += data
 
     def handle_endtag(self, tag):
@@ -85,6 +98,10 @@ class TelegramParser(HTMLParser):
             return
         if self.text_depth == self.depth:
             self.text_depth = 0
+        if self.preview_depth == self.depth:
+            self.preview_depth = 0
+            if self.current:
+                self.current.text += "\n"
         if self.current and self.post_depth == self.depth:
             self.current.text = re.sub(r"[ \t]+", " ", self.current.text).strip()
             self.posts.append(self.current)

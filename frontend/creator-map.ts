@@ -442,11 +442,11 @@ export async function mountCreatorMap(root: HTMLElement) {
   const timeReadout = root.querySelector<HTMLElement>('[data-map-time-readout]');
   const allTimeBtn = root.querySelector<HTMLButtonElement>('[data-map-all-time]');
 
-  // Story toast & auto-tour
+  // Timeline month readout toast & localized hover nouns
   const storyToast = root.querySelector<HTMLElement>('[data-map-story-toast]');
   const storyText = root.querySelector<HTMLElement>('[data-map-story-text]');
-  const storyOpenBtn = root.querySelector<HTMLButtonElement>('[data-map-story-open]');
-  const tourBtn = root.querySelector<HTMLButtonElement>('[data-map-tour]');
+  const recordNoun = root.dataset.labelRecord ?? '';
+  const partnerNoun = root.dataset.labelPartner ?? '';
 
   // Path finder
   const pathBtn = root.querySelector<HTMLButtonElement>('[data-map-path-toggle]');
@@ -484,17 +484,6 @@ export async function mountCreatorMap(root: HTMLElement) {
   let isPlaying = false;
   let playTimer = 0;
 
-  // Guided Tour state
-  let tourActive = false;
-  let tourIndex = 0;
-  let tourTimer = 0;
-  let tourFocusNode: SimNode | null = null;
-  const tourStops: SimNode[] = [
-    ...nodes.filter(n => n.is_wave_brand).sort((a, b) => b.counterpart_count - a.counterpart_count).slice(0, 4),
-    ...nodes.filter(n => n.own_count > 0 && n.kind !== 'creator').slice(0, 1),
-    ...nodes.filter(n => n.kind === 'creator').sort((a, b) => b.record_count - a.record_count).slice(0, 2),
-  ].filter((n, idx, arr) => arr.findIndex(x => x.id === n.id) === idx);
-
   // Path finder state
   let pathMode = false;
   let pathStartId = '';
@@ -514,30 +503,13 @@ export async function mountCreatorMap(root: HTMLElement) {
     shockwaves.push({ x, y, r: 10, maxR, alpha: 0.72, color });
   };
 
-  const showToast = (message: string, nodeForButton: SimNode | null = null) => {
+  const showToast = (message: string) => {
     if (!storyToast || !storyText) return;
     storyText.textContent = message;
-    if (storyOpenBtn) {
-      storyOpenBtn.hidden = !nodeForButton;
-      storyOpenBtn.dataset.tourNodeId = nodeForButton?.id ?? '';
-    }
     storyToast.hidden = false;
   };
   const hideToast = () => {
     if (storyToast) storyToast.hidden = true;
-  };
-
-  const stopTour = () => {
-    if (!tourActive) return;
-    tourActive = false;
-    tourFocusNode = null;
-    if (tourTimer) window.clearInterval(tourTimer);
-    tourTimer = 0;
-    if (tourBtn) {
-      tourBtn.setAttribute('aria-pressed', 'false');
-      tourBtn.textContent = tourBtn.dataset.startLabel ?? '✦ Tour';
-    }
-    if (!isPlaying) hideToast();
   };
 
   const fitNodes = (subset: SimNode[], immediate = false, maxZ = 1.4, useTargets = true) => {
@@ -655,53 +627,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     });
   };
 
-  // Guided Auto-Pilot Spotlight Tour
-  const visitTourStop = (idx: number) => {
-    if (!tourStops.length) return;
-    const stop = tourStops[idx % tourStops.length];
-    if (!stop.visible) return;
-    tourFocusNode = stop;
-    spawnShockwave(stop.x, stop.y, brandCoreColor(stop), stop.r * 4.2);
-    const cluster = [stop, ...(adj.get(stop.id) ?? []).filter(x => x.edge.visible).map(x => nodeById.get(x.neighbor)!)].filter(Boolean);
-    fitNodes(cluster, false, 1.28, false);
-    const detail = `${stop.label} · ${stop.counterpart_count} ↔ ${stop.record_count}${stop.sector_label ? ' · ' + stop.sector_label : ''}`;
-    showToast(detail, stop);
-  };
-
-  const startTour = () => {
-    if (!tourStops.length) return;
-    stopPlayback();
-    clearPath(true);
-    select('', false);
-    lens = 'all';
-    sector = '';
-    focusNodeId = '';
-    applyFilters();
-    tourActive = true;
-    tourIndex = 0;
-    if (tourBtn) {
-      tourBtn.setAttribute('aria-pressed', 'true');
-      tourBtn.textContent = tourBtn.dataset.stopLabel ?? '■ Stop';
-    }
-    visitTourStop(0);
-    tourTimer = window.setInterval(() => {
-      tourIndex = (tourIndex + 1) % tourStops.length;
-      visitTourStop(tourIndex);
-    }, 4400);
-  };
-
-  tourBtn?.addEventListener('click', () => {
-    if (tourActive) stopTour();
-    else startTour();
-  });
-
-  storyOpenBtn?.addEventListener('click', () => {
-    const nid = storyOpenBtn.dataset.tourNodeId;
-    if (!nid) return;
-    stopTour();
-    select(`node=${nid}`);
-  });
-
   // BFS Shortest Path Finder
   const computeShortestPath = (startId: string, endId: string) => {
     pathNodeIds = new Set();
@@ -818,12 +743,11 @@ export async function mountCreatorMap(root: HTMLElement) {
       playBtn.setAttribute('aria-pressed', 'false');
       playBtn.textContent = '▶';
     }
-    if (!tourActive) hideToast();
+    hideToast();
   };
 
   const startPlayback = () => {
     if (!months.length) return;
-    stopTour();
     if (timelineTray) timelineTray.hidden = false;
     if (timelineToggleBtn) timelineToggleBtn.setAttribute('aria-pressed', 'true');
     isPlaying = true;
@@ -884,7 +808,6 @@ export async function mountCreatorMap(root: HTMLElement) {
 
   sectorPopover?.querySelectorAll<HTMLButtonElement>('[data-map-sector-val]').forEach(btn => {
     btn.addEventListener('click', () => {
-      stopTour();
       sector = btn.dataset.mapSectorVal ?? '';
       sectorPopover.querySelectorAll<HTMLButtonElement>('[data-map-sector-val]').forEach(b =>
         b.setAttribute('aria-pressed', String(b.dataset.mapSectorVal === sector)),
@@ -906,7 +829,6 @@ export async function mountCreatorMap(root: HTMLElement) {
   // Layout Morph Switcher (Tarmoq / Sohalar / Markaz)
   root.querySelectorAll<HTMLButtonElement>('[data-map-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
-      stopTour();
       const mode = (btn.dataset.mapMode as LayoutMode) || 'constellation';
       applyLayoutTargets(mode, false);
       focusCoreHubs(false);
@@ -915,7 +837,6 @@ export async function mountCreatorMap(root: HTMLElement) {
 
   // Path finder toggle
   pathBtn?.addEventListener('click', () => {
-    stopTour();
     pathMode = !pathMode;
     clearPath(false);
     pathBtn.setAttribute('aria-pressed', String(pathMode));
@@ -927,7 +848,6 @@ export async function mountCreatorMap(root: HTMLElement) {
   // Story Lenses
   root.querySelectorAll<HTMLButtonElement>('[data-map-lens]').forEach(btn => {
     btn.addEventListener('click', () => {
-      stopTour();
       lens = btn.dataset.mapLens ?? 'all';
       focusNodeId = '';
       clearPath(true);
@@ -942,7 +862,6 @@ export async function mountCreatorMap(root: HTMLElement) {
   // Zoom controls
   root.querySelectorAll<HTMLButtonElement>('[data-map-zoom]').forEach(btn => {
     btn.addEventListener('click', () => {
-      stopTour();
       const action = btn.dataset.mapZoom;
       if (action === 'fit') {
         focusNodeId = '';
@@ -1001,7 +920,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     }
     const focusBtn = event.target.closest<HTMLButtonElement>('[data-map-focus]');
     if (focusBtn) {
-      stopTour();
       const nid = focusBtn.dataset.mapFocus ?? '';
       focusNodeId = focusNodeId === nid ? '' : nid;
       applyFilters();
@@ -1010,7 +928,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     }
     const pathFromBtn = event.target.closest<HTMLButtonElement>('[data-map-path-from]');
     if (pathFromBtn) {
-      stopTour();
       const nid = pathFromBtn.dataset.mapPathFrom ?? '';
       pathMode = true;
       pathStartId = nid;
@@ -1027,7 +944,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     const selEl = event.target.closest<HTMLElement>('[data-map-select]');
     if (!selEl) return;
     event.preventDefault();
-    stopTour();
     const key = selEl.dataset.mapSelect ?? '';
     if (suggestions.contains(selEl)) {
       search.value = '';
@@ -1096,7 +1012,6 @@ export async function mountCreatorMap(root: HTMLElement) {
 
   // Pointer & wheel interaction
   canvas.addEventListener('pointerdown', event => {
-    stopTour();
     const rect = canvas.getBoundingClientRect();
     const sx = event.clientX - rect.left;
     const sy = event.clientY - rect.top;
@@ -1218,7 +1133,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     'wheel',
     event => {
       event.preventDefault();
-      stopTour();
       const rect = canvas.getBoundingClientRect();
       const sx = event.clientX - rect.left;
       const sy = event.clientY - rect.top;
@@ -1242,7 +1156,6 @@ export async function mountCreatorMap(root: HTMLElement) {
     }
     const focalNode =
       hoveredNode ??
-      tourFocusNode ??
       (selectedKey.startsWith('node=') ? nodeById.get(selectedKey.slice('node='.length)) ?? null : null);
     if (focalNode) {
       const nSet = new Set<string>([focalNode.id]);
@@ -1452,7 +1365,6 @@ export async function mountCreatorMap(root: HTMLElement) {
       const isLit = !spot.active || spot.nodes.has(n.id);
       const isFocused =
         hoveredNode === n ||
-        tourFocusNode === n ||
         selectedKey === `node=${n.id}` ||
         pathStartId === n.id ||
         pathEndId === n.id;
@@ -1626,8 +1538,10 @@ export async function mountCreatorMap(root: HTMLElement) {
 
       ctx.font = '500 12px "Onest Variable", sans-serif';
       ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
-      const line = `${hoveredNode.record_count} · ${hoveredNode.counterpart_count}${hoveredNode.year_span ? ' · ' + hoveredNode.year_span : ''}`;
-      ctx.fillText(line, cx + 15, cy + 56);
+      const recPart = recordNoun ? `${hoveredNode.record_count} ${recordNoun}` : String(hoveredNode.record_count);
+      const partPart = partnerNoun ? `${hoveredNode.counterpart_count} ${partnerNoun}` : String(hoveredNode.counterpart_count);
+      const line = `${recPart} · ${partPart}${hoveredNode.year_span ? ' · ' + hoveredNode.year_span : ''}`;
+      ctx.fillText(line.slice(0, 34), cx + 15, cy + 56);
       ctx.restore();
     }
 

@@ -158,7 +158,11 @@ class LocalizedSummaryMixin:
     @staticmethod
     def _is_generic_bot_summary(text: str) -> bool:
         low = (text or "").strip().lower()
-        return "published " in low and " content connecting to " in low
+        return (
+            ("published " in low and " content connecting to " in low)
+            or ("published " in low and " evidence linking to " in low)
+            or (" mentioned @" in low and " on telegram" in low)
+        )
 
     def _synthesized_summary(self, locale: str) -> str:
         """Build a clean, factual localized summary when a pipeline row only has a raw English stub."""
@@ -187,6 +191,10 @@ class LocalizedSummaryMixin:
                 return f"{src_name} {dst_name} mukofoti yoki ro‘yxatida qayd etilgan."
             if kind == "credit":
                 return f"{src_name} {dst_name} loyihasida ishtirokchi sifatida ko‘rsatilgan."
+            if kind == "teaches_at":
+                return f"{src_name} ochiq manbada {dst_name} o‘qituvchisi sifatida ko‘rsatilgan."
+            if kind == "contact":
+                return f"{src_name} reklama aloqasi sifatida {dst_name}ni ko‘rsatgan."
             extra = f" Promokod: {promo}." if promo else (" Reklama belgisi qayd etilgan." if disclosure else "")
             return f"{src_name} {p_uz.lower()} {dst_name} haqida targ‘ibot materialini joylagan.{extra}"
 
@@ -199,6 +207,10 @@ class LocalizedSummaryMixin:
                 return f"{src_name} упоминается в списке или номинации {dst_name}."
             if kind == "credit":
                 return f"{src_name} указан(а) как участник проекта {dst_name}."
+            if kind == "teaches_at":
+                return f"{src_name} указан(а) в открытом источнике как преподаватель {dst_name}."
+            if kind == "contact":
+                return f"{src_name} указал(а) {dst_name} в качестве рекламного контакта."
             extra = f" Промокод: {promo}." if promo else (" Есть пометка рекламы." if disclosure else "")
             return f"{src_name} опубликовал(а) рекламный материал о {dst_name} {p_ru}.{extra}"
 
@@ -206,6 +218,8 @@ class LocalizedSummaryMixin:
             return f"{src_name} is credited in a public source as founder or operator of {dst_name}."
         if kind == "collaboration":
             return f"Joint publication between {src_name} and {dst_name} recorded {p_en}."
+        if kind == "teaches_at":
+            return f"{src_name} is credited as an instructor at {dst_name}."
         extra = f" Promo code: {promo}." if promo else (" Ad disclosure recorded." if disclosure else "")
         return f"{src_name} published promotional content referencing {dst_name} {p_en}.{extra}"
 

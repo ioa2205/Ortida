@@ -196,3 +196,30 @@ def test_check_connection_sources_oldest_first_and_limit(monkeypatch):
     assert c_old.source_check == "quote_found"
     assert c_new.source_check == "unchecked"
 
+
+@pytest.mark.django_db
+def test_check_connection_reads_link_preview_and_normalizes_short_tme_url():
+    conn = _make_connection(
+        slug="sc-preview-short",
+        source_url="https://t.me/testchan/77",
+        evidence_quote="",
+        status="reviewed",
+        provenance="human",
+    )
+    seen: list[str] = []
+
+    def fake_fetch(url: str):
+        seen.append(url)
+        html = (
+            b'<div class="tgme_widget_message" data-post="testchan/77">'
+            b'<div class="tgme_widget_message_text">https://youtu.be/abc123</div>'
+            b'<a class="tgme_widget_message_link_preview" href="https://youtu.be/abc123">'
+            b'<div class="link_preview_title">Episode with Acme Corp</div>'
+            b'<div class="link_preview_description">Sponsored segment</div>'
+            b"</a></div>"
+        )
+        return 200, html, "text/html"
+
+    assert source_check.check_connection(conn, fetch_fn=fake_fetch) == "target_named"
+    assert seen == ["https://t.me/s/testchan/77"]
+

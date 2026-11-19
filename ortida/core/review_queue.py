@@ -111,13 +111,19 @@ def _names(target) -> list[str]:
     return [n.casefold() for n in [target.display_name, *(target.aliases or [])] if n and len(n) >= 3]
 
 
-def _checks(row) -> list[dict[str, str]]:
+def _checks(row, table: str = "creator") -> list[dict[str, str]]:
+    from . import relation_rules
+
     checks = []
     quote = (row.evidence_quote or "").casefold()
     if not quote:
         checks.append({"level": "bad", "text": "No quote saved"})
     elif not any(name in quote for name in _names(row.target)):
         checks.append({"level": "bad", "text": f"Quote doesn't name {row.target.display_name}"})
+    if table == "creator" and not relation_rules.kind_allowed(row.kind, row.target.kind):
+        checks.append({"level": "bad", "text": f"Incompatible kind ({row.kind} -> {row.target.kind})"})
+    if not (row.summary_uz or "").strip() or not (row.summary_ru or "").strip():
+        checks.append({"level": "info", "text": "Needs UZ/RU summary"})
     source_check = row.source_check or "unchecked"
     if source_check == "quote_found":
         checks.append({"level": "good", "text": "Quote found on source"})
@@ -158,7 +164,7 @@ def _serialize(table: str, row, locale: str) -> dict[str, object]:
         "source_host": urlsplit(row.source_url).netloc.removeprefix("www."),
         "evidence_quote": row.evidence_quote,
         "summary": row.summary,
-        "checks": _checks(row),
+        "checks": _checks(row, table=table),
     }
 
 

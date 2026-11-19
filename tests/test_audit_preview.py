@@ -170,10 +170,67 @@ def test_audit_a7_fabricated_multi_year_source_review():
         through_on=dt.date(2026, 11, 16),
         status=CreatorPreviewSourceReview.Status.CHECKED,
         checked_on=dt.date(2026, 11, 16),
-        items_checked=64,
-        note="Multi-year historical scan completed",
+        items_checked=48,
+        note="Multi-year 2022–2026 telegram archive & bio check completed.",
     )
     _run_audit_expecting_code("A7", str(creator.pk))
+
+
+@pytest.mark.django_db
+def test_audit_a10_public_missing_localized_summary():
+    creator, target = _make_endpoints("a10")
+    CreatorPreviewConnection.objects.create(
+        slug="viol-a10",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="Only English summary",
+        summary_uz="",
+        summary_ru="",
+        source_title="Post",
+        source_url="https://t.me/s/auditcreatora10/10",
+        status="reviewed",
+        provenance="human",
+    )
+    _run_audit_expecting_code("A10", "viol-a10")
+
+
+@pytest.mark.django_db
+def test_audit_a11_incompatible_kind_for_target():
+    creator, target = _make_endpoints("a11")
+    CreatorPreviewConnection.objects.create(
+        slug="viol-a11",
+        creator=creator,
+        target=target,
+        kind="award",
+        summary="Award to company",
+        summary_uz="Mukofot qaydi.",
+        summary_ru="Запись премии.",
+        source_title="Post",
+        source_url="https://t.me/s/auditcreatora11/11",
+        status="reviewed",
+        provenance="human",
+    )
+    _run_audit_expecting_code("A11", "viol-a11")
+
+
+@pytest.mark.django_db
+def test_audit_a12_dead_mirror_url():
+    creator, target = _make_endpoints("a12")
+    CreatorPreviewConnection.objects.create(
+        slug="viol-a12",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="Mirror link",
+        summary_uz="O‘zbekcha izoh.",
+        summary_ru="Русское описание.",
+        source_title="Post",
+        source_url="https://salda.ws/video.php?id=abc123",
+        status="reviewed",
+        provenance="human",
+    )
+    _run_audit_expecting_code("A12", "viol-a12")
 
 
 @pytest.mark.django_db

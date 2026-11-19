@@ -294,15 +294,17 @@ def test_sync_deployed_preview_snapshot_reconciles_stale_rows_and_admin_env(sett
     assert not CreatorPreviewTarget.objects.filter(slug="stale-target").exists()
     assert CreatorPreviewProfile.objects.count() == 41
     assert CreatorPreviewTarget.objects.count() == 176
-    assert CreatorPreviewConnection.objects.count() == 229
-    assert TargetConnection.objects.count() == 44
+    assert CreatorPreviewConnection.objects.count() == 185
+    assert TargetConnection.objects.count() == 36
+    assert CreatorPreviewConnection.objects.filter(status__in=("reviewed", "accepted")).count() == 160
+    assert TargetConnection.objects.filter(status__in=("reviewed", "accepted")).count() == 3
     iman = CreatorPreviewTarget.objects.get(slug="iman-invest")
     assert iman.metadata["instagram_handle"] == "imaninvest"
 
     # Running a second time is idempotent
     call_command("sync_deployed_preview")
     assert CreatorPreviewProfile.objects.count() == 41
-    assert CreatorPreviewConnection.objects.count() == 229
+    assert CreatorPreviewConnection.objects.count() == 185
 
     User = get_user_model()
     admin_user = User.objects.get(username="deploy_operator")

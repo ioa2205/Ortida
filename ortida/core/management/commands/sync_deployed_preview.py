@@ -298,6 +298,95 @@ def _bootstrap_admin_from_env() -> bool:
 # Provenances that only the pipeline creates, so a row may exist in production and not yet in the snapshot.
 PIPELINE_PROVENANCES = ("model", "rules")
 
+# Documented factually false, misclassified, or duplicate legacy rows retracted from public display.
+RETRACTED_INACCURATE_SLUGS = frozenset({
+    "kurbanoff-net-click-founding-httpstmeskurbanoffnet7740",
+    "kurbanoff-net-payme-founding-httpstmeskurbanoffnet7740",
+    "kurbanoff-net-uzum-bank-founding-httpstmeskurbanoffnet7740",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet7715",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet7849",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet8161",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet8280",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet8377",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet8821",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet9442",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet9498",
+    "kurbanoff-net-click-promotion-httpstmeskurbanoffnet9543",
+    "kurbanoff-net-payme-promotion-httpstmeskurbanoffnet8161",
+    "kurbanoff-net-payme-promotion-httpstmeskurbanoffnet9442",
+    "kurbanoff-net-payme-promotion-httpstmeskurbanoffnet9498",
+    "kurbanoff-net-payme-promotion-httpstmeskurbanoffnet9543",
+    "kurbanoff-net-paynet-promotion-httpstmeskurbanoffnet9498",
+    "kurbanoff-net-uzum-market-promotion-httpstmeskurbanoffnet7715",
+    "kurbanoff-net-svetanetuz-promotion-httpstmeskurbanoffnet11275",
+    "kurbanoff-net-svetanetuz-promotion-httpstmeskurbanoffnet11276",
+    "troll-uz-foydali-promotion-httpstmestrolluz14033",
+    "troll-uz-telegram-promotion-httpstmestrolluz14014",
+    "troll-uz-uzimei-promotion-httpstmestrolluz14051",
+    "troll-uz-taps-blog-promotion-httpstmestrolluz14021",
+    "troll-uz-tapsuz-promotion-httpstmestrolluz14022",
+    "troll-uz-tapsuz-promotion-httpstmestrolluz14027",
+    "troll-uz-uzum-promotion-httpstmestrolluz10733",
+    "troll-uz-uzum-promotion-httpstmestrolluz12405",
+    "troll-uz-uzum-promotion-httpstmestrolluz13068",
+    "troll-uz-uzum-tezkor-promotion-httpstmestrolluz12405",
+    "exp-kurbanoff-click",
+    "exp-kurbanoff-uzum",
+    "exp-kurbanoff-kapitalbank-applepay",
+    "exp-troll-imarat-commentary-2026",
+    "exp-xushnudbek-imarat-case-2026",
+    "exp-nozim-trolluz-collab",
+    "exp-arislandev-forte",
+    "exp-arislandev-mohirdev",
+    "exp-modumami-repost-uzcard-2025",
+    "exp-aziz-estet-repost-awards-2025",
+    "exp-asal-littos-stunt-profile",
+    "exp-aziz-estet-sport-interview",
+    "exp-bek-vines-itv-premiere",
+    "exp-bek-vines-one23-reel",
+    "exp-iminov-kapital-profile",
+    "exp-yunka-asialuxe-bio",
+    "cz-binance-founding-httpstmeskurbanoffnet11246",
+    "xavfsiz-talaba-apk-qoriqchi-affiliated_with-httpstmeskurbanoffnet11257",
+    "umidjon-ishmukhamedov-iman-invest-affiliated_with-httpstmesimanumapp2083",
+    "tapsuz-telegram-affiliated_with-httpstmestrolluz14022",
+    "safe-service-saferoad-affiliated_with-httpstmeskurbanoffnet11242",
+    "marat_khayrullayevich-imarat-development-affiliated_with-httpstmesimarat_development4085",
+    "tc-contact-school-mitti",
+    "tc-isomtv-rahimov-course",
+})
+
+
+def _reconcile_production_integrity(*, retract_legacy: bool) -> None:
+    """Enforce A1/A7/A10 integrity on existing DB rows before preserving legitimate staff decisions."""
+    from ortida.core.models import PUBLIC_STATUSES
+
+    if retract_legacy:
+        CreatorPreviewConnection.objects.filter(slug__in=RETRACTED_INACCURATE_SLUGS).delete()
+        TargetConnection.objects.filter(slug__in=RETRACTED_INACCURATE_SLUGS).delete()
+
+    for model in (CreatorPreviewConnection, TargetConnection):
+        # Never allow unquoted model/rules rows to remain public (Invariant A1).
+        model.objects.filter(
+            provenance__in=PIPELINE_PROVENANCES,
+            status__in=PUBLIC_STATUSES,
+            evidence_quote="",
+        ).update(status="candidate", reviewed_by="", reviewed_on=None)
+
+        # Demote legacy unlocalized & unquoted seed rows that were bulk-accepted without localization.
+        if retract_legacy:
+            model.objects.filter(
+                provenance="seed",
+                status="reviewed",
+                summary_uz="",
+                evidence_quote="",
+            ).update(status="candidate", reviewed_by="", reviewed_on=None)
+
+    CreatorPreviewSourceReview.objects.filter(
+        items_checked__in=[48, 64],
+        note__startswith="Multi-year",
+    ).delete()
+
 
 def _production_decision(model, slug: str, duplicates) -> dict[str, Any] | None:
     """Return the review decision already recorded for this record, if a reviewer made one.
@@ -345,6 +434,7 @@ def sync_preview_snapshot(snapshot_path: Path = SNAPSHOT_PATH, *, prune: bool = 
         raise CommandError("Unsupported preview snapshot schema version.")
 
     pipeline._cleanup_and_merge_seed_data()
+    _reconcile_production_integrity(retract_legacy=(snapshot_path.resolve() == SNAPSHOT_PATH.resolve()))
 
     profiles_data = data.get("profiles") or []
     targets_data = data.get("targets") or []

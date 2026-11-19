@@ -102,7 +102,7 @@ def backfill_review_state() -> dict[str, int]:
     )
 
     deleted, _ = CreatorPreviewSourceReview.objects.filter(
-        items_checked=64,
+        items_checked__in=[48, 64],
         note__startswith="Multi-year",
     ).delete()
     counts["source_reviews_deleted"] = deleted
@@ -153,17 +153,34 @@ def decide_many(items: list[tuple[str, str]], decision: str, user) -> list:
 
 def decide(table: str, slug: str, decision: str, user):
     """Apply a staff accept, reject or reopen decision to a creator or target connection."""
+    from . import relation_rules
+
     model = _connection_model(table)
     if decision not in DECISIONS:
         raise ValueError(f"Unsupported review decision: {decision!r}")
 
-    row = model.objects.filter(slug=slug).first()
+    row = model.objects.select_related("target").filter(slug=slug).first()
     if row is None:
         raise ValueError(f"Connection {table}:{slug!r} not found")
 
     username = user.get_username() if user is not None and hasattr(user, "get_username") else ""
     if not username:
         raise ValueError("A signed-in reviewer is required to record a decision.")
+
+    if decision == "accept":
+        if row.provenance in ("model", "rules") and not (row.evidence_quote or "").strip():
+            raise ValueError(
+                f"Cannot accept {table}:{slug!r}: model/rule connections require a verbatim evidence quote.",
+            )
+        if row.source_check == "not_found":
+            raise ValueError(
+                f"Cannot accept {table}:{slug!r}: source check reported not_found.",
+            )
+        if table == "creator" and not relation_rules.kind_allowed(row.kind, row.target.kind):
+            raise ValueError(
+                f"Cannot accept {table}:{slug!r}: relationship '{row.kind}' is incompatible with target kind '{row.target.kind}'.",
+            )
+
     row.status = DECISIONS[decision]
     row.reviewed_by = username
     row.reviewed_on = timezone.localdate() if decision == "accept" else None

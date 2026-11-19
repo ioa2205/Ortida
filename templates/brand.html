@@ -11,7 +11,7 @@
         <div>
           <span class="eyebrow eyebrow-cobalt">{{ sector_label }} · {{ kind_label }}</span>
           <h1>{{ target.display_name }}</h1>
-          {% if target.risk_summary %}<p class="editorial-deck text-vermilion">{{ target.risk_summary }}</p>{% endif %}
+          {% if risk_summary %}<p class="editorial-deck text-vermilion">{{ risk_summary }}</p>{% endif %}
         </div>
       </div>
       <div class="masthead-actions">
@@ -26,11 +26,15 @@
       <div class="verdict-metrics">
         <div class="verdict-nums">
           <span><strong>{{ stats.total }}</strong> {{ t.count_record }}</span>
-          <span><strong>{{ counterpart_count }}</strong> {{ t.count_creator }}</span>
+          {% if creator_partners_count %}
+          <span><strong>{{ creator_partners_count }}</strong> {{ t.count_creator }}</span>
+          {% else %}
+          <span><strong>{{ counterpart_count }}</strong> {{ t.count_partner }}</span>
+          {% endif %}
           {% if stats.disclosed %}<span><strong class="text-botanical">{{ stats.disclosed }}</strong> {{ t.ad_disclosure }}</span>{% endif %}
           {% if stats.unavailable_or_changed %}<span><strong class="text-vermilion">{{ stats.unavailable_or_changed }}</strong> {{ t.unavailable_count }}</span>{% endif %}
         </div>
-        {% if stats.total %}
+        {% if stats.ads_total or stats.disclosed %}
         <svg class="ratio-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
           <rect class="r-bg" x="0" y="0" width="100" height="6"/>
           {% if disclosed_pct %}<rect class="r-fill" x="0" y="0" width="{{ disclosed_pct }}" height="6"/>{% endif %}
@@ -73,7 +77,7 @@
 
   {% if ego_graph.edges %}
   <details class="ego-map-disclosure" data-ego-disclosure open>
-    <summary><span>{{ t.show_ego_map }} ({{ counterpart_count }} {{ t.count_creator }})</span><span>▾</span></summary>
+    <summary><span>{{ t.show_ego_map }} ({{ counterpart_count }} {% if creator_partners_count and creator_partners_count == counterpart_count %}{{ t.count_creator }}{% else %}{{ t.count_partner }}{% endif %})</span><span>▾</span></summary>
     <div class="ego-map-canvas" data-ego-map="brand-ego-data"></div>
   </details>
   {{ ego_graph|json_script:'brand-ego-data' }}

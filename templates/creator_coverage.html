@@ -20,7 +20,7 @@
       <h2>{{ t.coverage_scope }}</h2>
       <p class="muted text-body">{{ t.coverage_scope_text }}</p>
       <p><a href="{% url 'methodology' locale=locale %}">{{ t.methodology }} →</a></p>
-      <p><a href="{% url 'creator_account_coverage' locale=locale %}">{{ t.account_coverage }} ({{ creator_count }}) →</a></p>
+      <p><a href="{% url 'creator_account_coverage' locale=locale %}">{{ t.account_coverage }} ({{ total_profiles_count|default:creator_count }}) →</a></p>
       {% if admin_dashboard_authorized %}
       <p><a href="{% url 'admin_dashboard' locale=locale %}">{{ t.admin_dashboard }} →</a></p>
       {% endif %}

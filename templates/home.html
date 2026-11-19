@@ -50,7 +50,7 @@
         <a class="lens-btn" href="{% url 'creator_map' locale=locale %}?lens=waves">{{ t.lens_waves }} ↗</a>
         <a class="lens-btn" href="{% url 'creator_map' locale=locale %}?lens=own">{{ t.lens_own }} ({{ own_ventures_total }}) ↗</a>
         <a class="lens-btn" href="{% url 'offers' locale=locale %}">{{ t.offers_nav }} ({{ promo_total }}) ↗</a>
-        <a class="lens-btn" href="{% url 'records' locale=locale %}?disclosure=no">{{ t.no_disclosure }} ({{ undisclosed_total }}) ↗</a>
+        <a class="lens-btn" href="{% url 'records' locale=locale %}?disclosure=no&amp;commercial=1">{{ t.no_disclosure }} ({{ undisclosed_total }}) ↗</a>
       </div>
       <a class="lens-btn is-play" href="{% url 'creator_map' locale=locale %}?play=1">▶ {{ t.home_play_map_cta }}</a>
     </div>

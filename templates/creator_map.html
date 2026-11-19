@@ -3,7 +3,7 @@
 {% block body_class %}map-body{% endblock %}
 {% block site_footer %}{% endblock %}
 {% block content %}
-<div class="map-workspace" data-creator-map>
+<div class="map-workspace" data-creator-map data-label-record="{{ t.count_record }}" data-label-partner="{{ t.count_partner }}">
   <h1 class="sr-only">{{ t.map_heading }}</h1>
 
   <section class="map-stage" aria-label="{{ t.map_title }}">
@@ -35,14 +35,13 @@
       <button type="button" class="map-glass-btn" data-map-path-toggle aria-pressed="false">{{ t.map_path_btn }}</button>
     </div>
 
-    <!-- Top-Right: Studio Layout Morph Modes + Auto-Tour + Zoom Controls -->
+    <!-- Top-Right: Studio Layout Morph Modes + Zoom Controls -->
     <div class="map-corner-tr">
       <div class="map-mode-group" role="group" aria-label="{{ t.map_title }}">
         <button type="button" data-map-mode="constellation" aria-pressed="true">{{ t.map_mode_constellation }}</button>
         <button type="button" data-map-mode="sectors" aria-pressed="false">{{ t.map_mode_sectors }}</button>
         <button type="button" data-map-mode="orbit" aria-pressed="false">{{ t.map_mode_orbit }}</button>
       </div>
-      <button type="button" class="map-glass-btn is-tour" data-map-tour aria-pressed="false" data-start-label="✦ {{ t.map_tour_btn }}" data-stop-label="■ {{ t.map_tour_stop }}">✦ {{ t.map_tour_btn }}</button>
       <div class="map-zoom-pill" aria-label="{{ t.map }}">
         <button type="button" data-map-zoom="in" aria-label="{{ t.zoom_in }}">+</button>
         <button type="button" data-map-zoom="out" aria-label="{{ t.zoom_out }}">−</button>
@@ -60,13 +59,12 @@
       <button type="button" data-map-path-clear>{{ t.map_path_clear }}</button>
     </div>
 
-    <!-- Bottom-Center Floating Dock Stack: Story Toast + Popover + Timeline + Unified Lens Dock -->
+    <!-- Bottom-Center Floating Dock Stack: Timeline Readout + Popover + Timeline + Unified Lens Dock -->
     <div class="map-dock-stack">
-      <!-- Live Story Toast (shown during Auto-Tour or Time-Lapse playback) -->
+      <!-- Live Timeline Month Readout (shown during Time-Lapse playback) -->
       <div class="map-story-toast" data-map-story-toast hidden>
         <span class="map-toast-dot" aria-hidden="true"></span>
         <span class="map-toast-text" data-map-story-text></span>
-        <button type="button" class="map-toast-action" data-map-story-open hidden>{{ t.open_profile }} →</button>
       </div>
 
       <!-- Custom Borderless Sector Filter Popover -->

@@ -6,17 +6,20 @@ import sys
 
 from django.core.management.base import BaseCommand
 
-from ortida.core import preview_triage
+from ortida.core import preview_triage, relation_rules
 from ortida.core.models import (
     PUBLIC_STATUSES,
     CreatorPreviewConnection,
     CreatorPreviewMonitor,
     CreatorPreviewProfile,
     CreatorPreviewSourceReview,
+    LocalizedSummaryMixin,
     SocialPostIngest,
     TargetConnection,
 )
 from ortida.core.relation_rules import AUTO_ACCEPT_KINDS
+
+_DEAD_MIRROR_HOSTS = ("salda.ws",)
 
 
 def _load_normalized_posts_by_url(urls: set[str]) -> dict[str, list[str]]:
@@ -61,13 +64,33 @@ def _audit_connection_queryset(rows, posts_by_url: dict[str, list[str]]) -> list
         if row.status == "accepted" and row.kind not in AUTO_ACCEPT_KINDS:
             violations.append(f"A9 {row.slug} status=accepted with non-auto-accept kind={row.kind}")
 
+        if is_public:
+            if not (row.summary_uz or "").strip() or not (row.summary_ru or "").strip():
+                violations.append(f"A10 {row.slug} public row missing localized summary_uz or summary_ru")
+            elif LocalizedSummaryMixin._is_generic_bot_summary(row.summary_uz) or LocalizedSummaryMixin._is_generic_bot_summary(row.summary_ru):
+                violations.append(f"A10 {row.slug} public row contains generic bot summary stub")
+
+            target = getattr(row, "target", None)
+            if target is not None:
+                if isinstance(row, CreatorPreviewConnection) and not relation_rules.kind_allowed(row.kind, target.kind):
+                    violations.append(f"A11 {row.slug} incompatible public kind={row.kind} for target.kind={target.kind}")
+                if target.merged_into_id is not None:
+                    violations.append(f"A12 {row.slug} public row points to merged target {target.slug}")
+
+            if isinstance(row, TargetConnection) and row.source_target_id == row.target_id:
+                violations.append(f"A12 {row.slug} self-loop target connection")
+
+            url_low = (row.source_url or "").lower()
+            if any(host in url_low for host in _DEAD_MIRROR_HOSTS):
+                violations.append(f"A12 {row.slug} public row uses dead mirror URL {row.source_url}")
+
     return violations
 
 
 def collect_audit_violations() -> list[str]:
-    """Return formatted `CODE slug detail` violation lines for all failed invariants A1-A9."""
-    creator_rows = list(CreatorPreviewConnection.objects.all())
-    target_rows = list(TargetConnection.objects.all())
+    """Return formatted `CODE slug detail` violation lines for all failed invariants A1-A12."""
+    creator_rows = list(CreatorPreviewConnection.objects.select_related("target").all())
+    target_rows = list(TargetConnection.objects.select_related("source_target", "target").all())
     all_conn_rows = creator_rows + target_rows
 
     model_public_urls = {
@@ -82,7 +105,10 @@ def collect_audit_violations() -> list[str]:
     for profile in CreatorPreviewProfile.objects.exclude(risk_level="none"):
         violations.append(f"A5 {profile.slug} profile has risk_level={profile.risk_level}")
 
-    for review_row in CreatorPreviewSourceReview.objects.filter(items_checked=64, note__startswith="Multi-year"):
+    for review_row in CreatorPreviewSourceReview.objects.filter(
+        items_checked__in=[48, 64],
+        note__startswith="Multi-year",
+    ):
         violations.append(
             f"A7 {review_row.creator_id}:{review_row.surface}:{review_row.pk} fabricated Multi-year source review"
         )
@@ -94,7 +120,7 @@ def collect_audit_violations() -> list[str]:
 
 
 class Command(BaseCommand):
-    help = "Verify data integrity invariants A1-A9 across preview connections, profiles, and monitors."
+    help = "Verify data integrity invariants A1-A12 across preview connections, profiles, and monitors."
 
     def handle(self, *args, **options) -> None:
         violations = collect_audit_violations()

@@ -1562,9 +1562,6 @@ msgstr "Вход для сотрудников"
 msgid "Status"
 msgstr "Статус"
 
-msgid "Stop tour"
-msgstr "Стоп"
-
 msgid "Sub-brands & courses"
 msgstr "Дочерние бренды и курсы"
 
@@ -1687,9 +1684,6 @@ msgstr "Расход токенов"
 
 msgid "Too many submissions this hour. Please try again later."
 msgstr "Слишком много отправок за этот час. Попробуйте позже."
-
-msgid "Tour"
-msgstr "Тур"
 
 msgid "Translation not yet available"
 msgstr "Перевод пока недоступен"
