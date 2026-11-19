@@ -28,7 +28,7 @@
           <button type="button" class="btn btn-soft btn-small" data-copy-code="{{ rec.promo_code }}" data-copied-label="{{ t.copied_code }}">{{ t.copy_code }}</button>
         </div>
         <h3 class="promo-vault-brand"><a href="{% url 'brand' locale=locale slug=rec.target_slug %}">{{ rec.target_name }}</a></h3>
-        <p class="promo-vault-note" lang="{{ rec.summary_lang }}">{% if locale == 'en' and rec.offer %}{{ rec.offer }}{% else %}{{ rec.summary }}{% endif %}</p>
+        <p class="promo-vault-note" lang="{{ rec.summary_lang }}">{{ rec.offer|default:rec.summary }}</p>
       </div>
       <div class="promo-vault-foot">
         <a href="{% url 'creator' locale=locale slug=rec.source_slug %}">{{ rec.source_name }}{% if rec.post_count > 1 %} · {{ rec.post_count }} {{ t.count_post }}{% endif %}</a>

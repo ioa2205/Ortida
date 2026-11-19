@@ -19,6 +19,13 @@ from .i18n import (
     SECTOR_LABELS,
 )
 from .identity import search_key
+from .localization import (
+    localized_disclosure,
+    localized_locator,
+    localized_offer,
+    localized_source_title,
+    localized_specialty,
+)
 from .models import (
     PUBLIC_STATUSES,
     CreatorPreviewConnection,
@@ -30,7 +37,9 @@ from .models import (
 )
 
 AD_KINDS = frozenset({"promotion", "campaign", "high_risk_promo"})
-OWN_VENTURE_KINDS = frozenset({"founding", "affiliated_with"})
+OWN_VENTURE_KINDS = frozenset({"founding"})
+WAVE_KINDS = frozenset({"promotion", "campaign", "collaboration", "high_risk_promo"})
+WAVE_EXCLUDED_TARGET_KINDS = frozenset({"event", "media", "agency", "promo_network"})
 
 
 def initials_for(name: str) -> str:
@@ -45,11 +54,16 @@ def initials_for(name: str) -> str:
 
 
 def entity_verdict(name: str, stats: dict[str, int], *, is_creator: bool, locale: str = "uz") -> str:
-    """Return a single neutral, strictly factual plain-language summary for a creator or brand."""
+    """Return a single neutral, strictly factual plain-language summary for a creator or organization."""
     total = stats.get("total", 0)
     partners = stats.get("counterparts", 0)
+    creators = stats.get("creator_counterparts", partners)
+    ads_total = stats.get("ads_total", 0)
+    collab_total = stats.get("collab_total", 0)
     disclosed = stats.get("disclosed", 0)
+    ad_disclosed = stats.get("ad_disclosed", disclosed)
     own = stats.get("own_ventures", 0)
+
     if total == 0:
         if locale == "ru":
             return f"По профилю {name} пока нет опубликованных записей."
@@ -61,52 +75,82 @@ def entity_verdict(name: str, stats: dict[str, int], *, is_creator: bool, locale
         if is_creator:
             parts = [f"Зафиксировано {total} записей с участием {partners} брендов и организаций."]
             if own:
-                parts.append(f"Из них {own} — собственные проекты или основательские связи.")
-            if disclosed:
+                parts.append(f"Из них {own} — собственные проекты или основательские роли.")
+            if ads_total:
+                if ad_disclosed:
+                    parts.append(f"Пометка рекламы указана в {ad_disclosed} из {ads_total} рекламных публикаций.")
+                else:
+                    parts.append(f"В {ads_total} рекламных публикациях явная пометка «реклама» не зафиксирована.")
+            elif disclosed:
                 parts.append(f"Пометка рекламы указана в {disclosed} публикациях.")
-            else:
-                parts.append("Явная пометка «реклама» в этих публикациях не зафиксирована.")
             return " ".join(parts)
-        parts = [f"{name} упоминается в {total} записях у {partners} авторов."]
-        if disclosed:
-            parts.append(f"Пометка рекламы есть в {disclosed} из {total} записей.")
-        else:
-            parts.append("Ни в одной записи не зафиксирована явная пометка рекламы.")
-        return " ".join(parts)
+
+        if ads_total:
+            parts = [f"Зафиксировано {ads_total} рекламных записей о {name} у {creators} авторов."]
+            if ad_disclosed:
+                parts.append(f"Пометка рекламы есть в {ad_disclosed} из {ads_total} рекламных записей.")
+            else:
+                parts.append("Явная пометка рекламы в этих записях не зафиксирована.")
+            return " ".join(parts)
+        if collab_total:
+            return f"{name} фигурирует в {collab_total} записях о коллаборациях ({creators} авторов)."
+        if own:
+            return f"По {name} зафиксировано {total} публичных записей, включая {own} основательских связей."
+        return f"По {name} зафиксировано {total} публичных записей ({partners} связанных профилей)."
 
     if locale == "en":
         if is_creator:
             parts = [f"{total} documented records across {partners} brands and organizations."]
             if own:
                 parts.append(f"{own} linked as own ventures or founder roles.")
-            if disclosed:
+            if ads_total:
+                if ad_disclosed:
+                    parts.append(f"Explicit ad label recorded in {ad_disclosed} of {ads_total} promotional entries.")
+                else:
+                    parts.append(f"No explicit ad label recorded across {ads_total} promotional entries.")
+            elif disclosed:
                 parts.append(f"Explicit ad label recorded in {disclosed} entries.")
-            else:
-                parts.append("No explicit ad disclosure label recorded in these entries.")
             return " ".join(parts)
-        parts = [f"{name} appears in {total} documented records across {partners} creators."]
-        if disclosed:
-            parts.append(f"Explicit ad disclosure appears in {disclosed} of {total} entries.")
-        else:
-            parts.append("No explicit ad disclosure label was recorded in these entries.")
-        return " ".join(parts)
 
+        if ads_total:
+            parts = [f"{name} appears in {ads_total} promotional or campaign records across {creators} creators."]
+            if ad_disclosed:
+                parts.append(f"Explicit ad disclosure appears in {ad_disclosed} of {ads_total} entries.")
+            else:
+                parts.append("No explicit ad disclosure label was recorded in these entries.")
+            return " ".join(parts)
+        if collab_total:
+            return f"{name} appears in {collab_total} documented collaborations across {creators} creators."
+        if own:
+            return f"{name} has {total} public records, including {own} documented founder ties."
+        return f"{name} appears in {total} documented public records across {partners} linked profiles."
+
+    # Uzbek (Latin)
     if is_creator:
         parts = [f"{partners} ta brend va tashkilot bo‘yicha {total} ta ochiq dalil qayd etilgan."]
         if own:
             parts.append(f"Shundan {own} tasi — o‘z biznesi yoki asoschilik bog‘liqligi.")
-        if disclosed:
+        if ads_total:
+            if ad_disclosed:
+                parts.append(f"{ads_total} ta targ‘ibot postidan {ad_disclosed} tasida rasmiy reklama belgisi bor.")
+            else:
+                parts.append(f"{ads_total} ta targ‘ibot postida rasmiy reklama belgisi qayd etilmagan.")
+        elif disclosed:
             parts.append(f"{disclosed} ta postda rasmiy reklama belgisi bor.")
-        else:
-            parts.append("Ushbu postlarda rasmiy reklama belgisi qayd etilmagan.")
         return " ".join(parts)
 
-    parts = [f"{partners} nafar bloger tomonidan {total} ta postda targ‘ib qilingan."]
-    if disclosed:
-        parts.append(f"Shundan {disclosed} tasida rasmiy reklama belgisi ko‘rsatilgan.")
-    else:
-        parts.append("Birortasida rasmiy reklama belgisi qayd etilmagan.")
-    return " ".join(parts)
+    if ads_total:
+        parts = [f"{creators} nafar bloger tomonidan {ads_total} ta targ‘ibot yoki kampaniya qaydi mavjud."]
+        if ad_disclosed:
+            parts.append(f"Shundan {ad_disclosed} tasida rasmiy reklama belgisi ko‘rsatilgan.")
+        else:
+            parts.append("Ushbu targ‘ibot yozuvlarida rasmiy reklama belgisi qayd etilmagan.")
+        return " ".join(parts)
+    if collab_total:
+        return f"{name} bo‘yicha {creators} nafar bloger bilan {collab_total} ta hamkorlik qaydi mavjud."
+    if own:
+        return f"{name} bo‘yicha {total} ta ochiq dalil, jumladan {own} ta asoschilik qaydi mavjud."
+    return f"{name} bo‘yicha {partners} ta bog‘langan profil ishtirokida {total} ta ochiq qayd mavjud."
 
 
 def source_url(url: str) -> str:
@@ -176,14 +220,14 @@ def record_view(connection, monitors=None, locale: str = "uz"):
         "summary": summary_text,
         "summary_lang": summary_lang,
         "source_url": connection.source_url,
-        "source_title": connection.source_title,
+        "source_title": localized_source_title(connection.source_title, locale),
         "source_date": connection.source_date,
         "reviewed_on": connection.reviewed_on if connection.status == "reviewed" else None,
-        "source_locator": connection.source_locator,
+        "source_locator": localized_locator(connection.source_locator, locale),
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
-        "disclosure": connection.disclosure,
+        "disclosure": localized_disclosure(connection.disclosure, locale),
         "has_disclosure": bool((connection.disclosure or "").strip()),
-        "offer": connection.offer,
+        "offer": localized_offer(connection.offer, locale),
         "promo_code": connection.promo_code,
         "monitor": monitor,
         "source_check": connection.source_check,
@@ -243,10 +287,10 @@ def target_record_view(connection, monitors=None, locale: str = "uz"):
         "summary": summary_text,
         "summary_lang": summary_lang,
         "source_url": connection.source_url,
-        "source_title": connection.source_title,
+        "source_title": localized_source_title(connection.source_title, locale),
         "source_date": connection.source_date,
         "reviewed_on": connection.reviewed_on if connection.status == "reviewed" else None,
-        "source_locator": connection.source_locator,
+        "source_locator": localized_locator(connection.source_locator, locale),
         "evidence_basis": PREVIEW_BASES.get(connection.evidence_basis),
         "disclosure": "",
         "has_disclosure": False,
@@ -293,6 +337,7 @@ def preview_query(params):
         "kind": params.get("kind", ""),
         "sector": params.get("sector", ""),
         "disclosure": params.get("disclosure", ""),
+        "commercial": params.get("commercial", "") in {"1", "true"},
         "from": params.get("from", ""),
         "to": params.get("to", ""),
         "undated": params.get("undated", "1") != "0",
@@ -333,6 +378,8 @@ def filter_preview_records(records, query):
             continue
         if query.get("disclosure") == "no" and record.get("has_disclosure"):
             continue
+        if query.get("commercial") and record["kind"] not in AD_KINDS:
+            continue
         if term:
             haystack = search_key(
                 f"{record['source_name']} {record['target_name']} {record['summary']} "
@@ -354,8 +401,9 @@ def filter_preview_records(records, query):
 
 
 def entity_fact_strip(records: list[dict], *, self_node_id: str | None = None) -> dict[str, int]:
-    """Compute neutral, verifiable 4-number fact strip for any creator or brand dossier."""
+    """Compute neutral, verifiable fact strip separating commercial ads from founder/non-ad records."""
     ad_records = [r for r in records if r["kind"] in AD_KINDS]
+    collab_records = [r for r in records if r["kind"] == "collaboration"]
     if self_node_id:
         counterpart_ids = {
             r["destination"] if r["source"] == self_node_id else r["source"]
@@ -366,25 +414,29 @@ def entity_fact_strip(records: list[dict], *, self_node_id: str | None = None) -
             r["destination"] if not r["source_is_target"] else r["source"]
             for r in records
         }
+    creator_ids = {r["source_slug"] for r in records if not r["source_is_target"]}
     return {
         "total": len(records),
         "ads_total": len(ad_records),
+        "collab_total": len(collab_records),
         "disclosed": sum(1 for r in records if r["has_disclosure"]),
+        "ad_disclosed": sum(1 for r in ad_records if r["has_disclosure"]),
         "own_ventures": sum(1 for r in records if r["kind"] in OWN_VENTURE_KINDS),
         "unavailable_or_changed": sum(1 for r in records if r["source_unavailable"] or r["source_changed"]),
         "counterparts": len(counterpart_ids),
+        "creator_counterparts": len(creator_ids),
     }
 
 
 def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8, locale: str = "uz") -> list[dict]:
-    """Return commercial brands promoted across multiple distinct creators (filtering out awards/shows)."""
+    """Return commercial brands promoted across multiple distinct creators (excluding awards, shows, agencies, founder ties)."""
     by_target: dict[str, list[dict]] = defaultdict(list)
     for rec in records:
         if rec["source_is_target"]:
             continue
-        if rec["kind"] in {"award", "credit"}:
+        if rec["kind"] not in WAVE_KINDS:
             continue
-        if rec["target"].kind in {"event"}:
+        if rec["target"].kind in WAVE_EXCLUDED_TARGET_KINDS:
             continue
         by_target[rec["target_slug"]].append(rec)
 
@@ -397,9 +449,13 @@ def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8
             continue
         target = items[0]["target"]
         dates = [item["source_date"] for item in items if item["source_date"]]
+        ad_items = [item for item in items if item["kind"] in AD_KINDS]
+        collab_items = [item for item in items if item["kind"] == "collaboration"]
         disclosed_count = sum(1 for item in items if item["has_disclosure"])
+        ad_disclosed = sum(1 for item in ad_items if item["has_disclosure"])
         rec_count = len(items)
-        disclosed_pct = round((disclosed_count / rec_count) * 100) if rec_count else 0
+        denom = len(ad_items) if ad_items else rec_count
+        disclosed_pct = round(((ad_disclosed if ad_items else disclosed_count) / denom) * 100) if denom else 0
         creator_list = list(creators.values())
         chips = [
             {
@@ -410,8 +466,6 @@ def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8
             }
             for idx, c in enumerate(creator_list[:4])
         ]
-        # Prefer commercial brands over media shows when sorting
-        is_media_show = target.kind == "media"
         waves.append({
             "target": target,
             "slug": slug,
@@ -428,16 +482,24 @@ def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8
             "disclosed_svg_w": max(0, round((disclosed_pct / 100) * 100)),
             "verdict": entity_verdict(
                 target.display_name,
-                {"total": rec_count, "counterparts": len(creators), "disclosed": disclosed_count, "own_ventures": 0},
+                {
+                    "total": rec_count,
+                    "ads_total": len(ad_items),
+                    "collab_total": len(collab_items),
+                    "counterparts": len(creators),
+                    "creator_counterparts": len(creators),
+                    "disclosed": disclosed_count,
+                    "ad_disclosed": ad_disclosed,
+                    "own_ventures": 0,
+                },
                 is_creator=False,
                 locale=locale,
             ),
             "latest_date": max(dates) if dates else None,
             "earliest_date": min(dates) if dates else None,
-            "is_media_show": is_media_show,
         })
     waves.sort(
-        key=lambda w: (not w["is_media_show"], w["creator_count"], w["record_count"], w["latest_date"] or date.min),
+        key=lambda w: (w["creator_count"], w["record_count"], w["latest_date"] or date.min),
         reverse=True,
     )
     return waves[:limit]
@@ -686,13 +748,15 @@ def map_context(locale: str = "uz"):
             "risk_level": profile.risk_level,
             "platform": profile.platform,
             "handle": profile.handle,
-            "specialty": profile.specialty,
+            "specialty": localized_specialty(profile, locale),
             "telegram_url": f"https://t.me/s/{profile.handle}" if profile.platform == "telegram" else "",
             "telegram_handle": profile.handle if profile.platform == "telegram" else "",
             "instagram_url": profile.account_url if profile.platform == "instagram" else "",
             "instagram_handle": profile.handle if profile.platform == "instagram" else "",
             "high_risk": profile.risk_level in {"high_risk", "investigated"},
-            "lookup": search_key(f"{profile.display_name} {profile.handle} {profile.specialty}"),
+            "lookup": search_key(
+                f"{profile.display_name} {profile.handle} {profile.specialty} {localized_specialty(profile, locale)}"
+            ),
         }
         for profile in profiles
     ]
@@ -731,7 +795,16 @@ def map_context(locale: str = "uz"):
         node["disclosed_count"] = sum(1 for r in node["records"] if r["has_disclosure"])
         node["own_count"] = sum(1 for r in node["records"] if r["kind"] in OWN_VENTURE_KINDS)
         node["promo_count"] = sum(1 for r in node["records"] if r.get("promo_code"))
-        node["is_wave_brand"] = node["kind"] != "creator" and node["counterpart_count"] >= 2
+        wave_creators = {
+            r["source_slug"]
+            for r in node["records"]
+            if not r["source_is_target"] and r["kind"] in WAVE_KINDS
+        }
+        node["is_wave_brand"] = (
+            node["kind"] != "creator"
+            and node["kind"] not in WAVE_EXCLUDED_TARGET_KINDS
+            and len(wave_creators) >= 2
+        )
         node["url"] = (
             f"/{locale}/creators/{node['profile'].slug}"
             if node.get("profile")

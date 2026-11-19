@@ -11,7 +11,7 @@
         <div>
           <span class="eyebrow eyebrow-cobalt">{{ creator.get_platform_display }} · @{{ creator.handle }}</span>
           <h1>{{ creator.display_name }}</h1>
-          {% if creator.specialty %}<p class="editorial-deck">{{ creator.specialty }}</p>{% endif %}
+          {% if creator_specialty %}<p class="editorial-deck">{{ creator_specialty }}</p>{% endif %}
         </div>
       </div>
       <div class="masthead-actions">
@@ -32,7 +32,7 @@
           {% if stats.own_ventures %}<span><strong class="text-vermilion">{{ stats.own_ventures }}</strong> {{ t.own_ventures_count }}</span>{% endif %}
           {% if stats.unavailable_or_changed %}<span><strong class="text-vermilion">{{ stats.unavailable_or_changed }}</strong> {{ t.unavailable_count }}</span>{% endif %}
         </div>
-        {% if stats.total %}
+        {% if stats.ads_total or stats.disclosed %}
         <svg class="ratio-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
           <rect class="r-bg" x="0" y="0" width="100" height="6"/>
           {% if disclosed_pct %}<rect class="r-fill" x="0" y="0" width="{{ disclosed_pct }}" height="6"/>{% endif %}
@@ -81,11 +81,11 @@
   <div class="workspace-columns">
     <aside class="section-rail">
       <h2>{{ t.creator_source }}</h2>
-      <p class="text-body"><a href="{{ creator.source_url }}" target="_blank" rel="noopener noreferrer">{{ creator.source_title }} ↗</a></p>
+      <p class="text-body"><a href="{{ creator.source_url }}" target="_blank" rel="noopener noreferrer">{{ creator_source_title }} ↗</a></p>
       <p class="mono muted text-sm">{{ t.creator_checked }} · {{ creator.checked_on|date:'Y-m-d' }}</p>
 
       <h2>{{ t.account_coverage }}</h2>
-      {% include 'components/preview_account_reviews.html' with account=creator %}
+      {% include 'components/preview_account_reviews.html' with account=creator reviews=account_reviews %}
     </aside>
 
     <section>

@@ -1562,9 +1562,6 @@ msgstr "Xodimlar uchun kirish"
 msgid "Status"
 msgstr "Holat"
 
-msgid "Stop tour"
-msgstr "To‘xtatish"
-
 msgid "Sub-brands & courses"
 msgstr "Sho‘ba brendlar va kurslar"
 
@@ -1687,9 +1684,6 @@ msgstr "Token sarfi"
 
 msgid "Too many submissions this hour. Please try again later."
 msgstr "Bu soatda juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring."
-
-msgid "Tour"
-msgstr "Sayohat"
 
 msgid "Translation not yet available"
 msgstr "Tarjima hali mavjud emas"

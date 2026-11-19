@@ -119,9 +119,8 @@
 }
 .map-glass-btn:hover { background: rgba(34, 44, 68, 0.9); color: #FFFFFF; }
 .map-glass-btn[aria-pressed="true"] { background: var(--cobalt); color: #FFFFFF; }
-.map-glass-btn.is-tour[aria-pressed="true"] { background: var(--crimson); color: #FFFFFF; }
 
-/* === Top-Right Studio Mode Switcher + Tour + Zoom === */
+/* === Top-Right Studio Mode Switcher + Zoom === */
 .map-corner-tr {
   position: absolute;
   top: 80px;
@@ -224,7 +223,7 @@
   left: calc(50% - 205px);
 }
 
-/* Live Story Toast (Tour & Time-Lapse Narration) */
+/* Live Timeline Month Readout */
 .map-story-toast {
   display: inline-flex;
   align-items: center;
@@ -245,16 +244,6 @@
   background: #60A5FA;
   flex: none;
 }
-.map-toast-action {
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--cobalt);
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.map-toast-action:hover { background: var(--cobalt-hover); }
 
 /* Custom Borderless Sector Filter Popover */
 .map-sector-popover {

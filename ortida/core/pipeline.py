@@ -67,7 +67,7 @@ PROFILE_METADATA_CATALOG: dict[str, tuple[str, str, str]] = {
     "prettyman-bro": ("educator", "Street interviews, restaurant reviews & mobilografiya courses", "none"),
     "saidazim-saidikromov": ("creator", "Real estate ambassador, lifestyle & automotive reels", "none"),
     "shahzoda-abdusalom": ("creator", "Fashion, real estate campaigns & lifestyle reels", "none"),
-    "shahzoda-muhammedova": ("creator", "Actress, fashion designer & Imarat Development campaigns", "high_risk"),
+    "shahzoda-muhammedova": ("creator", "Actress, fashion designer & media projects", "none"),
     "shoxrux-ac": ("public_figure", "Automotive executive, AC Inomarka & Axwrap CEO", "none"),
     "yunka-a": ("creator", "International travel reels & hospitality partnerships", "none"),
     "isomtv": ("educator", "Large-scale challenges, video production & Prodakshn course", "none"),
@@ -85,7 +85,7 @@ PROFILE_METADATA_CATALOG: dict[str, tuple[str, str, str]] = {
     "xushnudbek": ("public_figure", "Legal analysis, higher education & public policy", "none"),
     "axror-alixonov": ("creator", "Tech reviews, automotive & commercial integrations", "none"),
     "texnoplov": ("creator", "Consumer technology, hardware tests & IT ecosystem coverage", "none"),
-    "troll-uz": ("public_figure", "Civic commentary & digital culture", "none"),
+    "troll-uz": ("public_figure", "Civic commentary, digital culture & taps.uz founder", "none"),
     "kurbanoff-net": ("public_figure", "Fintech, banking & telecom analyst", "none"),
 }
 
@@ -586,13 +586,13 @@ def seed_expanded_network() -> dict[str, int]:
     created_counts["connections"] += artifact_sync["connections"]
 
     profiles_spec = [
-        ("troll-uz", "Troll.uz", "telegram", "trolluz", "public_figure", "Civic commentary & digital culture", "none", "https://t.me/s/trolluz"),
+        ("troll-uz", "Troll.uz", "telegram", "trolluz", "public_figure", "Civic commentary, digital culture & taps.uz founder", "none", "https://t.me/s/trolluz"),
         ("subyektiv", "Subyektiv", "youtube", "subyektiv", "creator", "Documentary interviews & investigative stories", "none", "https://www.youtube.com/@subyektiv"),
         ("kurbanoff-net", "Kurbanoff.net", "telegram", "kurbanoffnet", "public_figure", "Fintech, banking & telecom analyst", "none", "https://t.me/s/kurbanoffnet"),
         ("muhammadjavohir-suratov", "Muhammadjavohir Suratov", "youtube", "MuhammadjavohirSuratov", "educator", "Frontend & software engineering educator", "none", "https://www.youtube.com/@MuhammadjavohirSuratov"),
         ("saidbek-arislandev", "Saidbek Arislonov", "youtube", "SaidbekArislonov", "educator", "Full-stack web & IT career mentoring", "none", "https://www.youtube.com/@SaidbekArislonov"),
         ("ulugbek-rahimov", "Ulugbek Rahimov", "instagram", "rahimovschool", "educator", "IELTS & academic English instruction", "none", "https://www.instagram.com/rahimovschool/"),
-        ("shahzoda-muhammedova", "Shahzoda Muhammedova", "instagram", "shahzoda__muhammedova", "creator", "Actress, fashion designer & Imarat Development campaigns", "high_risk", "https://repost.uz/life/goroy-za-supruga"),
+        ("shahzoda-muhammedova", "Shahzoda Muhammedova", "instagram", "shahzoda__muhammedova", "creator", "Actress, fashion designer & media projects", "none", "https://repost.uz/life/goroy-za-supruga"),
         ("nozim-safari", "Nozim Safari", "telegram", "nozimsafari", "public_figure", "Media commentary, urban policy & Kulgilektual co-host", "watch", "https://www.youtube.com/watch?v=DmrElVUWl3Y"),
         ("teacher-azam", "Teacher A'zam", "youtube", "teacherazam", "educator", "English & IELTS methodology · Englify founder", "none", "https://www.youtube.com/@teacherazam"),
         ("isomtv", "ISOMTV", "youtube", "isomtv", "educator", "Large-scale challenges, video production & Prodakshn course", "none", "https://www.youtube.com/@isomtv"),

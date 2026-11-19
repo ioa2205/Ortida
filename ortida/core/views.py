@@ -25,6 +25,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from . import og_cards
 from .creator_map import (
+    AD_KINDS,
     OWN_VENTURE_KINDS,
     campaign_waves,
     changed_or_vanished_records,
@@ -54,6 +55,12 @@ from .i18n import (
     set_locale,
 )
 from .identity import search_key
+from .localization import (
+    localized_review_note,
+    localized_risk_summary,
+    localized_source_title,
+    localized_specialty,
+)
 from .models import (
     PUBLIC_STATUSES,
     CreatorPreviewConnection,
@@ -154,7 +161,7 @@ def health(request):
         ready = False
     if not ready:
         return JsonResponse({"status": "unavailable"}, status=503)
-    return JsonResponse({"service": "ortida", "version": "2.0", "status": "ok"})
+    return JsonResponse({"service": "ortida", "version": "3.0", "status": "ok"})
 
 
 @require_GET
@@ -187,12 +194,13 @@ def locale_home(request, locale):
             promo_unique.append(r)
     promo_codes = promo_unique or promo_codes_all
     recent = records[:8]
-    active_creators = CreatorPreviewProfile.objects.filter(
-        connections__status__in=PUBLIC_STATUSES,
-    ).distinct().count()
-    active_brands = len({r["target_slug"] for r in records})
+    active_creators = len({r["source_slug"] for r in records if not r["source_is_target"]})
+    active_brands = len(
+        {r["target_slug"] for r in records}
+        | {r["source_slug"] for r in records if r["source_is_target"]}
+    )
     disclosed_total = sum(1 for r in records if r["has_disclosure"])
-    undisclosed_total = max(0, len(records) - disclosed_total)
+    undisclosed_total = sum(1 for r in records if r["kind"] in AD_KINDS and not r["has_disclosure"])
     own_ventures_total = sum(1 for r in records if r["kind"] in OWN_VENTURE_KINDS)
     timeline = monthly_timeline(records)[-12:]
     signal_data = homepage_signal_cards(records, waves)
@@ -247,7 +255,12 @@ def creator_detail(request, locale, slug):
     own_ventures = [r for r in records if r["kind"] in OWN_VENTURE_KINDS]
     third_party_records = [r for r in records if r["kind"] not in OWN_VENTURE_KINDS]
     stats = entity_fact_strip(records, self_node_id=f"creator-{creator.slug}")
-    disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100) if stats["total"] else 0
+    if stats["ads_total"]:
+        disclosed_pct = round((stats["ad_disclosed"] / stats["ads_total"]) * 100)
+    elif stats["total"] and stats["disclosed"]:
+        disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100)
+    else:
+        disclosed_pct = 0
     ego_graph = ego_graph_for_entity(f"creator-{creator.slug}", all_records, locale=locale)
     partners_seen: dict[str, dict] = {}
     for r in records:
@@ -261,11 +274,17 @@ def creator_detail(request, locale, slug):
         partners_seen[r["target_slug"]]["count"] += 1
     partners = sorted(partners_seen.values(), key=lambda x: (-x["count"], x["name"].casefold()))[:12]
     verdict = entity_verdict(creator.display_name, stats, is_creator=True, locale=locale)
+    account_reviews = list(creator.source_reviews.all())
+    for rev in account_reviews:
+        rev.localized_note = localized_review_note(rev.note, locale)
     return render(
         request,
         "creator.html",
         {
             "creator": creator,
+            "creator_specialty": localized_specialty(creator, locale),
+            "creator_source_title": localized_source_title(creator.source_title, locale),
+            "account_reviews": account_reviews,
             "initials": initials_for(creator.display_name),
             "records": records,
             "own_ventures": own_ventures,
@@ -304,7 +323,12 @@ def brand_detail(request, locale, slug):
         if r["target_slug"] == target.pk or (r["source_is_target"] and r["source_slug"] == target.pk)
     ]
     stats = entity_fact_strip(records, self_node_id=f"target-{target.slug}")
-    disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100) if stats["total"] else 0
+    if stats["ads_total"]:
+        disclosed_pct = round((stats["ad_disclosed"] / stats["ads_total"]) * 100)
+    elif stats["total"] and stats["disclosed"]:
+        disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100)
+    else:
+        disclosed_pct = 0
     timeline = monthly_timeline(records)
     shared = shared_brands_for_target(target.slug, all_records, limit=6)
     ego_graph = ego_graph_for_entity(f"target-{target.slug}", all_records, locale=locale)
@@ -328,6 +352,7 @@ def brand_detail(request, locale, slug):
         "brand.html",
         {
             "target": target,
+            "risk_summary": localized_risk_summary(target, locale),
             "initials": initials_for(target.display_name),
             "kind_label": PREVIEW_KINDS.get(target.kind, target.kind),
             "sector_label": SECTOR_LABELS.get(target.sector, target.sector),
@@ -345,6 +370,7 @@ def brand_detail(request, locale, slug):
                 r["source"] if r["target_slug"] == target.pk else r["destination"]
                 for r in records
             }),
+            "creator_partners_count": stats["creator_counterparts"],
             "dated_records": [r for r in records if r["source_date"]],
             "telegram_share_url": _telegram_share_url(request, f"{target.display_name} — Ortida"),
             "og_title": f"{target.display_name} — Ortida",
@@ -420,9 +446,12 @@ def record_detail(request, locale, slug):
 
     responses = published_responses_for(record["id"], is_target_edge=record["is_target_edge"])
     date_part = record["source_date"].isoformat() if record["source_date"] else str(LABELS["undated"])
+    src_lbl, rec_lbl = (
+        ("Manba", "Yozuv") if locale == "uz" else (("Источник", "Запись") if locale == "ru" else ("Source", "Record"))
+    )
     citation_text = (
         f"Ortida: {record['source_name']} → {record['target_name']} ({record['kind_label']}, {date_part}). "
-        f"Source: {record['source_url']} · Record: {request.build_absolute_uri(reverse('record', kwargs={'locale': locale, 'slug': slug}))}"
+        f"{src_lbl}: {record['source_url']} · {rec_lbl}: {request.build_absolute_uri(reverse('record', kwargs={'locale': locale, 'slug': slug}))}"
     )
     return render(
         request,
@@ -460,21 +489,21 @@ def creator_index(request, locale):
         + Count("incoming_connections", filter=Q(incoming_connections__status__in=PUBLIC_STATUSES), distinct=True),
     )
 
-    entities = [
-        {
+    entities = []
+    for p in profiles:
+        spec = localized_specialty(p, locale)
+        entities.append({
             "name": p.display_name,
             "kind": "creator",
             "kind_label": PREVIEW_KINDS["creator"],
             "sector": "",
             "sector_label": "",
-            "detail": f"@{p.handle}" + (f" · {p.specialty}" if p.specialty else ""),
+            "detail": f"@{p.handle}" + (f" · {spec}" if spec else ""),
             "risk_level": p.risk_level,
             "count": p.connection_count,
             "url": reverse("creator", kwargs={"locale": locale, "slug": p.slug}),
-            "search_blob": f"{p.display_name} {p.handle} {p.specialty}",
-        }
-        for p in profiles
-    ]
+            "search_blob": f"{p.display_name} {p.handle} {p.specialty} {spec}",
+        })
     for t in targets:
         if t.connection_count == 0 and not term:
             continue
@@ -791,13 +820,19 @@ def coverage(request, locale):
     monitors = list(CreatorPreviewMonitor.objects.filter(enabled=True).select_related("creator"))
     for monitor in monitors:
         monitor.status_label = PREVIEW_SOURCE_STATES.get(monitor.status, PREVIEW_SOURCE_STATES["unchecked"])
+    active_creators = len({r["source_slug"] for r in records if not r["source_is_target"]})
+    active_targets = len(
+        {r["target_slug"] for r in records}
+        | {r["source_slug"] for r in records if r["source_is_target"]}
+    )
     return render(
         request,
         "creator_coverage.html",
         {
             "records": records,
-            "creator_count": CreatorPreviewProfile.objects.count(),
-            "target_count": CreatorPreviewTarget.objects.filter(merged_into__isnull=True).count(),
+            "creator_count": active_creators or CreatorPreviewProfile.objects.count(),
+            "total_profiles_count": CreatorPreviewProfile.objects.count(),
+            "target_count": active_targets or CreatorPreviewTarget.objects.filter(merged_into__isnull=True).count(),
             "source_count": len(known),
             "monitors": monitors,
             "manual_records": [record for record in records if not record["monitor"]],
@@ -810,7 +845,12 @@ def creator_account_coverage(request, locale):
     set_locale(request, locale)
     profiles = CreatorPreviewProfile.objects.prefetch_related("source_reviews")
     page = Paginator(profiles, 20).get_page(request.GET.get("page"))
-    accounts = [(profile, primary_review(profile)) for profile in page]
+    accounts = []
+    for profile in page:
+        revs = list(profile.source_reviews.all())
+        for rev in revs:
+            rev.localized_note = localized_review_note(rev.note, locale)
+        accounts.append((profile, primary_review(profile), revs))
     return render(request, "creator_account_coverage.html", {"page": page, "accounts": accounts})
 
 
@@ -826,6 +866,11 @@ def methodology(request, locale):
 def og_home_image(request, locale):
     set_locale(request, locale)
     records = preview_records(locale=locale)
+    active_creators = len({r["source_slug"] for r in records if not r["source_is_target"]})
+    active_brands = len(
+        {r["target_slug"] for r in records}
+        | {r["source_slug"] for r in records if r["source_is_target"]}
+    )
     png = og_cards.render_og_card(
         kicker=str(LABELS["home_kicker"]),
         title=str(LABELS["home_title"]),
@@ -833,8 +878,8 @@ def og_home_image(request, locale):
         stamp_text=f"{len(records)} {LABELS['count_record']}",
         stamp_tone="cobalt",
         meta_items=[
-            f"{CreatorPreviewProfile.objects.count()} {LABELS['count_creator']}",
-            f"{len({r['target_slug'] for r in records})} {LABELS['count_brand']}",
+            f"{active_creators} {LABELS['count_creator']}",
+            f"{active_brands} {LABELS['count_brand']}",
         ],
     )
     return HttpResponse(png, content_type="image/png")
@@ -883,8 +928,8 @@ def og_creator_image(request, locale, slug):
     png = og_cards.render_og_card(
         kicker=f"{creator.get_platform_display()} · @{creator.handle}",
         title=creator.display_name,
-        body=creator.specialty or str(LABELS["index_intro"]),
-        stamp_text=f"{stats['total']} {LABELS['observations']}",
+        body=localized_specialty(creator, locale) or str(LABELS["index_intro"]),
+        stamp_text=f"{stats['total']} {LABELS['count_record']}",
         stamp_tone="cobalt",
         meta_items=[
             f"{LABELS['disclosed_count']}: {stats['disclosed']}",
@@ -906,20 +951,16 @@ def og_brand_image(request, locale, slug):
         if r["target_slug"] == target.slug or (r["source_is_target"] and r["source_slug"] == target.slug)
     ]
     stats = entity_fact_strip(records, self_node_id=f"target-{target.slug}")
-    creator_names = list(dict.fromkeys(r["source_name"] for r in records if not r["source_is_target"]))
-    if target.risk_summary:
-        body = target.risk_summary
-    elif creator_names:
-        suffix = f" +{len(creator_names) - 5}" if len(creator_names) > 5 else ""
-        body = f"{LABELS['creators']}: {', '.join(creator_names[:5])}{suffix}."
-    else:
-        body = str(LABELS["index_intro"])
+    risk_text = localized_risk_summary(target, locale)
+    body = risk_text or entity_verdict(target.display_name, stats, is_creator=False, locale=locale)
+    stamp_count = stats["creator_counterparts"] or stats["counterparts"]
+    stamp_noun = LABELS["count_creator"] if stats["creator_counterparts"] else LABELS["count_partner"]
     png = og_cards.render_og_card(
         kicker=str(SECTOR_LABELS.get(target.sector, target.sector)),
         title=target.display_name,
         body=body,
-        stamp_text=f"{stats['counterparts']} {LABELS['count_creator']}",
-        stamp_tone="ochre" if stats["counterparts"] >= 3 else "cobalt",
+        stamp_text=f"{stamp_count} {stamp_noun}",
+        stamp_tone="ochre" if stats["creator_counterparts"] >= 3 else "cobalt",
         meta_items=[
             f"{stats['total']} {LABELS['count_record']}",
             f"{LABELS['ad_disclosure']}: {stats['disclosed']}",

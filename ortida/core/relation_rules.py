@@ -7,7 +7,7 @@ TARGET_KINDS = {
         "brand", "company", "agency", "event", "organization",
         "it_course", "learning_center", "promo_network", "investigated",
     },
-    "campaign": {"brand", "company", "organization", "learning_center", "promo_network", "investigated"},
+    "campaign": {"brand", "company", "organization", "learning_center", "promo_network", "investigated", "media"},
     "collaboration": {
         "brand", "company", "organization", "public_figure", "educator",
         "learning_center", "promo_network", "investigated",

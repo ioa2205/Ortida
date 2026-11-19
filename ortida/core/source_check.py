@@ -7,10 +7,10 @@ import re
 from django.db.models import F
 from django.utils import timezone
 
-from . import preview_sources, preview_triage
+from . import ai_router, preview_sources, preview_triage
 from .models import PUBLIC_STATUSES, CreatorPreviewConnection, TargetConnection
 
-_TELEGRAM_POST_RE = re.compile(r"^https://t\.me/s/([A-Za-z0-9_]+)/(\d+)/?(?:\?.*)?$")
+_TELEGRAM_POST_RE = re.compile(r"^https://t\.me/(?:s/)?([A-Za-z0-9_]+)/(\d+)/?(?:\?.*)?$")
 
 
 def _normalize_tokens(value: str) -> str:
@@ -21,7 +21,19 @@ def _target_named_in_post(target, post) -> bool:
     haystack = preview_triage.normalize(" ".join([post.text, *post.links]))
     token_haystack = _normalize_tokens(" ".join([post.text, *post.links]))
     compact_links = re.sub(r"[^a-z0-9]+", "", preview_triage.normalize(" ".join(post.links)))
-    candidates = [target.display_name, target.slug, *(target.aliases or [])]
+    meta = getattr(target, "metadata", None) or {}
+    alias_handles = [
+        k for k, v in ai_router.KNOWN_TARGET_ALIASES.items()
+        if v[0] == target.slug
+    ]
+    candidates = [
+        target.display_name,
+        target.slug,
+        *(target.aliases or []),
+        *alias_handles,
+        meta.get("telegram_handle", ""),
+        meta.get("instagram_handle", ""),
+    ]
     for cand in candidates:
         raw_cand = str(cand or "").strip()
         if not raw_cand:
@@ -45,8 +57,9 @@ def check_connection(connection, *, fetch_fn=preview_sources.public_fetch) -> st
         return "unsupported"
 
     channel, post_id = match.groups()
+    fetch_url = f"https://t.me/s/{channel}/{post_id}"
     try:
-        fetched = fetch_fn(connection.source_url)
+        fetched = fetch_fn(fetch_url)
     except preview_sources.SourceCheckError:
         return "not_found"
 

@@ -32,7 +32,7 @@
     {% for resp in responses %}
     <div class="response-card">
       <p class="response-meta">
-        <strong>{{ resp.get_kind_display }}</strong>
+        <strong>{% if resp.kind == 'official_reply' %}{{ t.response_kind_reply }}{% else %}{{ t.response_kind_correction }}{% endif %}</strong>
         {% if resp.author_name %} · {{ resp.author_name }}{% endif %}
         {% if resp.author_role %} ({{ resp.author_role }}){% endif %}
         {% if resp.published_at %} · {{ resp.published_at|date:'Y-m-d' }}{% endif %}

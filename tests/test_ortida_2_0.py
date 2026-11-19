@@ -189,6 +189,94 @@ def test_bot_summary_localization_and_submit_url_prefill(client):
         assert resp.status_code == 200
         assert "style=" not in resp.content.decode("utf-8")
 
+    # Map must not have the removed Sayohat/Tour feature and must pass localized hover labels.
+    map_uz = client.get("/uz/map").content.decode("utf-8")
+    assert "data-map-tour" not in map_uz
+    assert "Sayohat" not in map_uz
+    assert 'data-label-record="dalil"' in map_uz
+    assert 'data-label-partner="hamkor"' in map_uz
+
+
+@pytest.mark.django_db
+def test_localization_and_accurate_verdicts_across_uz_and_ru(client):
+    from ortida.core.creator_map import entity_verdict
+    from ortida.core.models import CreatorPreviewSourceReview
+
+    creator = CreatorPreviewProfile.objects.create(
+        slug="bek-vines",
+        display_name="Ozodbek Manapov",
+        platform="instagram",
+        handle="bek_vines",
+        specialty="Comedy sketches, Reels & ONE23 founder",
+        source_title="Hafi · Uzbekistan Instagram audience list",
+        source_url="https://hafi.pro/top/most-followed-instagram/uzbekistan",
+        checked_on=dt.date(2026, 11, 5),
+    )
+    CreatorPreviewSourceReview.objects.create(
+        creator=creator,
+        surface=CreatorPreviewSourceReview.Surface.INSTAGRAM,
+        source_url="https://www.instagram.com/bek_vines/",
+        from_on=dt.date(2026, 10, 1),
+        through_on=dt.date(2026, 11, 5),
+        checked_on=dt.date(2026, 11, 5),
+        status=CreatorPreviewSourceReview.Status.PARTIAL,
+        items_checked=2,
+        note="Read the founder bio and the October 27 caption and co-author header. Older posts and video content await review.",
+    )
+    brand = CreatorPreviewTarget.objects.create(
+        slug="imarat-development",
+        display_name="Imarat Development",
+        kind="investigated",
+        sector="real_estate",
+        risk_level="investigated",
+        risk_summary="Tracked for widespread influencer installment-housing promotions, buyer complaints, and Tashkent IIBB criminal fraud investigation.",
+    )
+    CreatorPreviewConnection.objects.create(
+        slug="bek-promo-loc-test",
+        creator=creator,
+        target=brand,
+        kind="promotion",
+        summary="English summary.",
+        summary_uz="O‘zbekcha qisqacha izoh.",
+        summary_ru="Краткое описание на русском.",
+        summary_en="English summary.",
+        offer="Code AXROR. The post does not state a discount amount.",
+        promo_code="AXROR",
+        source_locator="Public channel post 657 · message text",
+        disclosure="Reklama huquqi asosida (publisher article)",
+        source_title="Axror Alixonov · Telegram post 657",
+        source_url="https://t.me/s/axror_alixonov/657",
+        source_date=dt.date(2026, 1, 15),
+        reviewed_on=dt.date(2026, 11, 5),
+        status="reviewed",
+        provenance="human",
+    )
+
+    c_uz = client.get("/uz/creators/bek-vines").content.decode("utf-8")
+    assert "Komediya skechlari, Reels va ONE23 asoschisi" in c_uz
+    assert "Comedy sketches" not in c_uz
+    assert "Older posts and video content await review" not in c_uz
+
+    b_uz = client.get("/uz/brands/imarat-development").content.decode("utf-8")
+    assert "Ko‘chmas mulk bo‘lib to‘lash" in b_uz
+    assert "Tracked for widespread influencer" not in b_uz
+
+    r_uz = client.get("/uz/records/bek-promo-loc-test").content.decode("utf-8")
+    assert "AXROR promokodi. Postda chegirma miqdori ko‘rsatilmagan." in r_uz
+    assert "Ochiq kanal posti #657 · post matni" in r_uz
+    assert "(nashr maqolasi)" in r_uz
+    assert "The post does not state" not in r_uz
+
+    # Award/show/founder verdicts must NOT falsely claim "bloger tomonidan targ'ib qilingan"
+    award_verdict_uz = entity_verdict(
+        "TEHNIKUM Awards",
+        {"total": 10, "ads_total": 0, "collab_total": 0, "disclosed": 0, "ad_disclosed": 0, "own_ventures": 0, "counterparts": 10, "creator_counterparts": 10},
+        is_creator=False,
+        locale="uz",
+    )
+    assert "targ‘ib" not in award_verdict_uz
+    assert "reklama belgisi" not in award_verdict_uz
+
 
 @pytest.mark.django_db
 def test_creator_and_brand_dossiers_overlaps_and_legacy_redirects(client):

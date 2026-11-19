@@ -215,3 +215,115 @@ def test_seed_creates_no_public_or_fabricated_rows():
     assert not CreatorPreviewProfile.objects.exclude(risk_level="none").exists()
 
 
+@pytest.mark.django_db
+def test_review_decide_enforces_quote_source_and_kind_guards(django_user_model):
+    reviewer = django_user_model.objects.create_user(username="strict_editor", password="x-long-test-pass-2026")
+    creator = CreatorPreviewProfile.objects.create(
+        slug="guard-creator",
+        display_name="Guard Creator",
+        platform="telegram",
+        handle="guardcreator",
+        source_title="Channel",
+        source_url="https://t.me/s/guardcreator",
+        checked_on=dt.date(2026, 11, 19),
+    )
+    target = CreatorPreviewTarget.objects.create(slug="guard-company", display_name="Guard Co", kind="company")
+
+    no_quote = CreatorPreviewConnection.objects.create(
+        slug="guard-no-quote",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="Unquoted model guess",
+        evidence_quote="",
+        source_title="Post",
+        source_url="https://t.me/s/guardcreator/1",
+        provenance="model",
+        status="candidate",
+    )
+    with pytest.raises(ValueError, match="evidence quote"):
+        review.decide("creator", no_quote.slug, "accept", reviewer)
+
+    gone = CreatorPreviewConnection.objects.create(
+        slug="guard-not-found",
+        creator=creator,
+        target=target,
+        kind="promotion",
+        summary="Vanished post",
+        evidence_quote="Some quote",
+        source_check="not_found",
+        source_title="Post",
+        source_url="https://t.me/s/guardcreator/2",
+        provenance="model",
+        status="candidate",
+    )
+    with pytest.raises(ValueError, match="not_found"):
+        review.decide("creator", gone.slug, "accept", reviewer)
+
+    bad_kind = CreatorPreviewConnection.objects.create(
+        slug="guard-bad-kind",
+        creator=creator,
+        target=target,
+        kind="award",
+        summary="Award to company",
+        evidence_quote="Won award",
+        source_title="Post",
+        source_url="https://t.me/s/guardcreator/3",
+        provenance="seed",
+        status="candidate",
+    )
+    with pytest.raises(ValueError, match="incompatible"):
+        review.decide("creator", bad_kind.slug, "accept", reviewer)
+
+
+@pytest.mark.django_db
+def test_sync_reconciles_bulk_accepted_invalid_rows_while_preserving_valid_decisions(django_user_model):
+    sync_preview_snapshot(SNAPSHOT_PATH)
+    reviewer = django_user_model.objects.create_user(username="prod_editor", password="x-long-test-pass-2026")
+    # Simulate an A1-violating model row and a known false legacy row that were mistakenly bulk-accepted in production.
+    creator = CreatorPreviewProfile.objects.get(slug="kurbanoff-net")
+    click = CreatorPreviewTarget.objects.get(slug="click")
+    CreatorPreviewConnection.objects.create(
+        slug="kurbanoff-net-click-founding-httpstmeskurbanoffnet7740",
+        creator=creator,
+        target=click,
+        kind="founding",
+        summary="False legacy founding row",
+        evidence_quote="",
+        source_title="Post",
+        source_url="https://t.me/s/kurbanoffnet/7740",
+        provenance="model",
+        status="reviewed",
+        reviewed_by="prod_editor",
+        reviewed_on=dt.date(2026, 11, 17),
+    )
+    CreatorPreviewConnection.objects.create(
+        slug="prod-unquoted-model-row",
+        creator=creator,
+        target=click,
+        kind="promotion",
+        summary="Unquoted model row",
+        evidence_quote="",
+        source_title="Post",
+        source_url="https://t.me/s/kurbanoffnet/99999",
+        provenance="model",
+        status="reviewed",
+        reviewed_by="prod_editor",
+        reviewed_on=dt.date(2026, 11, 17),
+    )
+    # Meanwhile, a legitimate reviewer decision on a localized valid candidate must be kept.
+    review.decide("target", "tc-kun-imarat-arrest-2026", "accept", reviewer)
+
+    sync_preview_snapshot(SNAPSHOT_PATH)
+
+    assert not CreatorPreviewConnection.objects.filter(
+        slug="kurbanoff-net-click-founding-httpstmeskurbanoffnet7740",
+    ).exists()
+    demoted = CreatorPreviewConnection.objects.get(slug="prod-unquoted-model-row")
+    assert demoted.status == "candidate"
+    assert demoted.reviewed_by == ""
+    kept = TargetConnection.objects.get(slug="tc-kun-imarat-arrest-2026")
+    assert kept.status == "reviewed"
+    assert kept.reviewed_by == "prod_editor"
+
+

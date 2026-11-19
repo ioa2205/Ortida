@@ -4,14 +4,14 @@
 <p class="eyebrow">{{ t.account_unreviewed }}</p>
 {% endif %}
 <ul class="plain-link-list">
-{% for review in account.source_reviews.all %}
+{% for review in reviews|default:account.source_reviews.all %}
   <li class="stack-item">
     <div class="row-between">
       <a href="{{ review.source_url }}" target="_blank" rel="noopener noreferrer"><strong>{{ review.get_surface_display }}</strong> ↗</a>
       <span class="pill">{{ review.get_status_display }}</span>
     </div>
     <span class="mono muted text-xs">{{ t.review_query_dates }}: {{ review.from_on|date:'Y-m-d' }} – {{ review.through_on|date:'Y-m-d' }} · {{ t.evidence_checked }}: {{ review.checked_on|date:'Y-m-d' }}{% if review.items_checked is not None %} · {{ t.review_items }}: {{ review.items_checked }}{% endif %}</span>
-    {% if review.note %}<span class="muted text-meta">{{ review.note }}</span>{% endif %}
+    {% if review.localized_note or review.note %}<span class="muted text-meta">{{ review.localized_note|default:review.note }}</span>{% endif %}
   </li>
 {% empty %}
   <li class="muted">{{ t.account_unreviewed }}</li>
