@@ -4,38 +4,66 @@
 <article class="page-shell">
   <a class="back-link" href="{% url 'creator_index' locale=locale %}?type=creator">← {{ t.brands_and_creators }}</a>
 
-  <header class="editorial-header">
+  <header class="dossier-hero">
     <div class="masthead-row">
-      <div>
-        <p class="kicker kicker-cobalt">{{ creator.get_platform_display }} · @{{ creator.handle }}</p>
-        <h1>{{ creator.display_name }}</h1>
-        {% if creator.specialty %}<p class="editorial-deck">{{ creator.specialty }}</p>{% endif %}
+      <div class="dossier-identity">
+        <span class="dossier-avatar" aria-hidden="true">{{ initials }}</span>
+        <div>
+          <span class="eyebrow eyebrow-cobalt">{{ creator.get_platform_display }} · @{{ creator.handle }}</span>
+          <h1>{{ creator.display_name }}</h1>
+          {% if creator.specialty %}<p class="editorial-deck">{{ creator.specialty }}</p>{% endif %}
+        </div>
       </div>
       <div class="masthead-actions">
         <a class="btn btn-primary btn-small" href="{{ creator.account_url }}" target="_blank" rel="noopener noreferrer">{{ t.creator_account }} ↗</a>
-        <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }}</a>
-        <a class="btn btn-outline btn-small" href="{% url 'compare' locale=locale %}?a=creator:{{ creator.slug }}">{{ t.compare_with }}</a>
+        <a class="btn btn-soft btn-small" href="{% url 'creator_map' locale=locale %}#node=creator-{{ creator.slug }}">{{ t.map_open }}</a>
+        <a class="btn btn-soft btn-small" href="{% url 'compare' locale=locale %}?a=creator:{{ creator.slug }}">{{ t.compare_with }}</a>
+        <a class="btn btn-soft btn-small" href="{{ telegram_share_url }}" target="_blank" rel="noopener noreferrer">{{ t.share_telegram }} ↗</a>
+      </div>
+    </div>
+
+    <div class="verdict-banner">
+      <p class="verdict-text">{{ verdict }}</p>
+      <div class="verdict-metrics">
+        <div class="verdict-nums">
+          <span><strong>{{ stats.total }}</strong> {{ t.count_record }}</span>
+          <span><strong>{{ counterpart_count }}</strong> {{ t.count_brand }}</span>
+          {% if stats.disclosed %}<span><strong class="text-botanical">{{ stats.disclosed }}</strong> {{ t.ad_disclosure }}</span>{% endif %}
+          {% if stats.own_ventures %}<span><strong class="text-vermilion">{{ stats.own_ventures }}</strong> {{ t.own_ventures_count }}</span>{% endif %}
+          {% if stats.unavailable_or_changed %}<span><strong class="text-vermilion">{{ stats.unavailable_or_changed }}</strong> {{ t.unavailable_count }}</span>{% endif %}
+        </div>
+        {% if stats.total %}
+        <svg class="ratio-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+          <rect class="r-bg" x="0" y="0" width="100" height="6"/>
+          {% if disclosed_pct %}<rect class="r-fill" x="0" y="0" width="{{ disclosed_pct }}" height="6"/>{% endif %}
+        </svg>
+        {% endif %}
       </div>
     </div>
   </header>
 
-  <dl class="fact-strip">
-    <div><dt>{{ t.observations }}</dt><dd>{{ stats.total }}</dd></div>
-    <div><dt>{{ t.disclosed_count }}</dt><dd class="{% if stats.disclosed %}is-verified{% endif %}">{{ stats.disclosed }}</dd></div>
-    <div><dt>{{ t.own_ventures_count }}</dt><dd class="{% if stats.own_ventures %}is-ochre{% endif %}">{{ stats.own_ventures }}</dd></div>
-    <div><dt>{{ t.unavailable_count }}</dt><dd class="{% if stats.unavailable_or_changed %}is-alert{% endif %}">{{ stats.unavailable_or_changed }}</dd></div>
-  </dl>
+  {% if partners %}
+  <div class="partner-roster">
+    {% for p in partners %}
+    <a class="partner-chip" href="{% url 'brand' locale=locale slug=p.slug %}">
+      <span class="avatar t2">{{ p.initials }}</span>
+      <span>{{ p.name }}</span>
+      <span class="partner-chip-count">{{ p.count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
 
   {% if own_ventures %}
   <section class="callout-sheet">
-    <p class="kicker kicker-ochre">{{ t.own_ventures_count }}</p>
+    <span class="eyebrow eyebrow-ochre">{{ t.own_ventures_count }}</span>
     <h2>{{ t.own_ventures_title }}</h2>
     <p>{{ t.own_ventures_note }}</p>
     <ul class="plain-link-list">
       {% for rec in own_ventures %}
       <li>
         <a href="{% url 'brand' locale=locale slug=rec.target_slug %}"><strong>{{ rec.target_name }}</strong></a>
-        <span><a href="{% url 'record' locale=locale slug=rec.id %}" class="mono text-sm">{{ rec.kind_label }} ↗</a></span>
+        <a href="{% url 'record' locale=locale slug=rec.id %}" class="pill pill-ochre">{{ rec.kind_label }} ↗</a>
       </li>
       {% endfor %}
     </ul>
@@ -43,8 +71,8 @@
   {% endif %}
 
   {% if ego_graph.edges %}
-  <details class="ego-map-disclosure" data-ego-disclosure>
-    <summary>{{ t.show_ego_map }} ({{ counterpart_count }} {{ t.counterparts }})</summary>
+  <details class="ego-map-disclosure" data-ego-disclosure open>
+    <summary><span>{{ t.show_ego_map }} ({{ counterpart_count }} {{ t.count_brand }})</span><span>▾</span></summary>
     <div class="ego-map-canvas" data-ego-map="creator-ego-data"></div>
   </details>
   {{ ego_graph|json_script:'creator-ego-data' }}

@@ -1,9 +1,9 @@
 <div class="obs-badges mb-10">
-  <span class="stamp stamp-cobalt">{{ record.kind_label }}</span>
-  {% if record.status_label %}<span class="stamp">{{ record.status_label }}</span>{% endif %}
-  {% if record.has_disclosure %}<span class="stamp stamp-botanical">{{ t.disclosed_stamp }}</span>{% elif record.kind == 'promotion' or record.kind == 'campaign' %}<span class="stamp">{{ t.no_disclosure }}</span>{% endif %}
-  {% if record.promo_code %}<span class="stamp stamp-code">{{ t.promo_code }}: {{ record.promo_code }}</span>{% endif %}
-  {% if record.source_unavailable or record.source_changed %}<span class="stamp stamp-vermilion">{{ record.source_status }}</span>{% endif %}
+  <span class="pill pill-cobalt">{{ record.kind_label }}</span>
+  {% if record.status_label %}<span class="pill">{{ record.status_label }}</span>{% endif %}
+  {% if record.has_disclosure %}<span class="pill pill-emerald">{{ t.disclosed_stamp }}</span>{% elif record.kind == 'promotion' or record.kind == 'campaign' %}<span class="pill">{{ t.no_disclosure }}</span>{% endif %}
+  {% if record.promo_code %}<span class="pill pill-code">{{ record.promo_code }}</span>{% endif %}
+  {% if record.source_unavailable or record.source_changed %}<span class="pill pill-crimson">{{ record.source_status }}</span>{% endif %}
 </div>
 
 {% if standalone %}
@@ -20,16 +20,22 @@
 
 {% if record.offer %}
 <div class="callout-sheet mb-18">
-  <p class="kicker kicker-ochre">{{ t.offer }}</p>
-  <p class="text-ink mb-4">{{ record.offer }}</p>
+  <span class="eyebrow eyebrow-ochre">{{ t.offer }}</span>
+  <p class="text-ink text-strong mb-4">{{ record.offer }}</p>
   <p class="m-0 text-sm2">{{ t.offer_note }}</p>
 </div>
 {% endif %}
 
 <div class="receipt-actions">
   <a class="btn btn-primary" data-analytics-source="{{ record.id }}" href="{{ record.source_url }}" target="_blank" rel="noopener noreferrer">{{ t.original_source }} ↗</a>
+  {% if record.promo_code %}
+  <button type="button" class="btn btn-soft" data-copy-code="{{ record.promo_code }}" data-copied-label="{{ t.copied_code }}">{{ record.promo_code }} · {{ t.copy_code }}</button>
+  {% endif %}
   {% if citation_text %}
-  <button type="button" class="btn btn-outline" data-copy-citation="{{ citation_text }}" data-copied-label="{{ t.citation_copied }}">{{ t.copy_citation }}</button>
+  <button type="button" class="btn btn-soft" data-copy-citation="{{ citation_text }}" data-copied-label="{{ t.citation_copied }}">{{ t.copy_citation }}</button>
+  {% endif %}
+  {% if telegram_share_url %}
+  <a class="btn btn-soft" href="{{ telegram_share_url }}" target="_blank" rel="noopener noreferrer">{{ t.share_telegram }} ↗</a>
   {% endif %}
 </div>
 

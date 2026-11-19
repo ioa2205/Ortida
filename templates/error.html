@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-shell-narrow">
   <header class="editorial-header">
-    <p class="kicker kicker-vermilion">{{ t.error }}</p>
+    <p class="eyebrow eyebrow-crimson">{{ t.error }}</p>
     <h1>{{ t.error }}</h1>
   </header>
   <div class="callout-sheet is-alert">
@@ -13,6 +13,6 @@
       {% endfor %}
     </ul>
   </div>
-  <a class="btn btn-outline" href="{{ recovery_url|default:'/' }}">← {{ t.home }}</a>
+  <a class="btn btn-soft" href="{{ recovery_url|default:'/' }}">← {{ t.home }}</a>
 </div>
 {% endblock %}

@@ -2,6 +2,12 @@
 msgid ""
 msgstr "Project-Id-Version: Ortida 0.1\nLanguage: uz\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
+msgid "1-click copy →"
+msgstr "1 bosishda nusxalash →"
+
+msgid "2024–2026 wave map"
+msgstr "2024–2026 xaritasi"
+
 msgid "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied."
 msgstr "Izohni tekshirish rasm va videoni tekshirish hisoblanmaydi. Qayd etilgan media tekshiruvi faqat taqdim etilgan material va ko‘lamga tegishli."
 
@@ -47,6 +53,9 @@ msgstr "Faol tashrifchilar"
 msgid "Activity by month"
 msgstr "Oylar bo‘yicha faollik"
 
+msgid "Actual discount codes recorded from public posts — who shared each code and when."
+msgstr "Faqat asl postlarda qayd etilgan haqiqiy chegirma kodlari — qaysi bloger qachon e’lon qilgani bilan."
+
 msgid "Ad contact"
 msgstr "Reklama aloqasi"
 
@@ -55,6 +64,9 @@ msgstr "Reklama belgisi"
 
 msgid "Ad label recorded"
 msgstr "Reklama belgisi bor"
+
+msgid "Ad waves"
+msgstr "To‘lqinlar"
 
 msgid "Admin"
 msgstr "Admin"
@@ -71,6 +83,12 @@ msgstr "Agentlik"
 msgid "All"
 msgstr "Barchasi"
 
+msgid "All alerts"
+msgstr "Barcha o‘zgarishlar"
+
+msgid "All codes"
+msgstr "Barcha kodlar"
+
 msgid "All entities"
 msgstr "Barcha subyektlar"
 
@@ -83,6 +101,9 @@ msgstr "Barcha dalillar"
 msgid "All platforms"
 msgstr "Barcha platformalar"
 
+msgid "All records"
+msgstr "Barcha dalillar"
+
 msgid "All relationships"
 msgstr "Barcha aloqalar"
 
@@ -91,6 +112,9 @@ msgstr "Barcha sohalar"
 
 msgid "All source alerts"
 msgstr "Barcha manba o‘zgarishlari"
+
+msgid "All time"
+msgstr "Barcha davr"
 
 msgid "Amount"
 msgstr "Summa"
@@ -173,6 +197,9 @@ msgstr "Brendlar va tashkilotlar"
 msgid "Brands promoted by several creators across documented public posts."
 msgstr "Bir nechta bloger tomonidan ochiq postlarda targ‘ib qilingan brendlar."
 
+msgid "Brands promoted simultaneously across several public creator channels."
+msgstr "Bir nechta bloger kanali orqali targ‘ib qilingan brendlar."
+
 msgid "Browse all entries"
 msgstr "Barcha yozuvlarni ochish"
 
@@ -184,6 +211,9 @@ msgstr "Sohalar bo‘yicha"
 
 msgid "Browse promo codes"
 msgstr "Promokodlarni ko‘rish"
+
+msgid "By industry"
+msgstr "Sohalar bo‘yicha"
 
 msgid "Call to action"
 msgstr "Harakatga chaqiriq"
@@ -227,6 +257,9 @@ msgstr "O‘zgargan postlar"
 msgid "Changed · review needed"
 msgstr "O‘zgargan · tekshirish kerak"
 
+msgid "Check"
+msgstr "Tekshirish"
+
 msgid "Check failed"
 msgstr "Tekshiruv bajarilmadi"
 
@@ -259,6 +292,12 @@ msgstr "Tozalash"
 
 msgid "Clear filters"
 msgstr "Filtrlarni tozalash"
+
+msgid "Clear path"
+msgstr "Yo‘lni tozalash"
+
+msgid "Click first node or search…"
+msgstr "Birinchi nuqtani tanlang…"
 
 msgid "Close details"
 msgstr "Tafsilotlarni yopish"
@@ -312,10 +351,13 @@ msgid "Configured sources"
 msgstr "Sozlangan manbalar"
 
 msgid "Connected entities"
-msgstr "Bog‘langan subyektlar"
+msgstr "Bog‘langanlar"
 
 msgid "Connections"
 msgstr "Aloqalar"
+
+msgid "Connections behind the ad"
+msgstr "Reklama ortidagi aloqalar"
 
 msgid "Content leads"
 msgstr "Kontent bo‘yicha izlar"
@@ -338,8 +380,17 @@ msgstr "Shartnoma yoki lot raqami"
 msgid "Contradicting evidence"
 msgstr "Zid dalil"
 
+msgid "Copied ✓"
+msgstr "Nusxalandi ✓"
+
+msgid "Copy"
+msgstr "Nusxalash"
+
 msgid "Copy citation"
 msgstr "Iqtibosni nusxalash"
+
+msgid "Copyable promo codes"
+msgstr "Nusxalash mumkin bo‘lgan promokodlar"
 
 msgid "Corporate affiliation"
 msgstr "Korporativ aloqa"
@@ -440,6 +491,9 @@ msgstr "Bevosita kuzatuv"
 msgid "Directory"
 msgstr "Katalog"
 
+msgid "Disclosed ads"
+msgstr "Reklama belgili"
+
 msgid "Disclosure"
 msgstr "Reklama belgisi"
 
@@ -448,6 +502,12 @@ msgstr "Manbadagi oshkor qilish matni"
 
 msgid "Disclosure recorded"
 msgstr "Reklama belgisi bor"
+
+msgid "Discounts · 03"
+msgstr "Chegirmalar · 03"
+
+msgid "Discover"
+msgstr "Kuzatuvlar"
 
 msgid "Discovery queue"
 msgstr "Yangi manbalar navbati"
@@ -476,6 +536,9 @@ msgstr "Qayd etilgan davr"
 msgid "Documented posts whose original link later changed or disappeared."
 msgstr "Avval qayd etilgan, keyinchalik matni o‘zgargan yoki o‘chirib tashlangan postlar."
 
+msgid "Drag any node · Hover to spotlight · Click to inspect"
+msgstr "Nuqtani suring · Ustiga keling · Dalil uchun bosing"
+
 msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
 msgstr "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarni ko‘rish uchun uni oching."
 
@@ -493,6 +556,9 @@ msgstr "Tahririyat qoralamalari"
 
 msgid "Editorial review · simulated"
 msgstr "Tahririyat tekshiruvi · namuna"
+
+msgid "Education & business"
+msgstr "Ta’lim va biznes"
 
 msgid "Education & courses"
 msgstr "Ta’lim va kurslar"
@@ -526,6 +592,9 @@ msgstr "Voqea sanasi va saqlash sanasi alohida."
 
 msgid "Every connection starts with evidence."
 msgstr "Har bir aloqa dalildan boshlanadi."
+
+msgid "Every entry links to its primary source. Check the evidence yourself."
+msgstr "Har bir yozuv asl manbaga bog‘langan. Dalillarni o‘zingiz tekshiring."
 
 msgid "Every entry links to its primary source. Read the evidence before judging."
 msgstr "Har bir yozuv — ochiq manbaga tayangan fakt. Xulosa o‘zingizdan."
@@ -575,6 +644,9 @@ msgstr "Aloqalarni o‘rganish"
 msgid "Explore documented connections visually. Click any node or line to read its primary source."
 msgstr "Hujjatlashtirilgan bog‘liqliklarni xaritada ko‘ring. Asl manbani ochish uchun nuqta yoki chiziqni bosing."
 
+msgid "Explore documented promotions by sector."
+msgstr "Qaysi sohalarda eng ko‘p reklama qayd etilganini ko‘ring."
+
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing."
 
@@ -610,6 +682,9 @@ msgstr "Moliyaviy bahs"
 
 msgid "Financial stage"
 msgstr "Moliyaviy bosqich"
+
+msgid "Find path"
+msgstr "Bog‘liqlik topish"
 
 msgid "Fintech & banks"
 msgstr "Moliya va banklar"
@@ -647,11 +722,17 @@ msgstr "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faol
 msgid "Food & dining"
 msgstr "Ovqatlanish va restoranlar"
 
+msgid "Found in archive:"
+msgstr "Arxivda topildi:"
+
 msgid "Founder credit"
 msgstr "Asoschilik qaydi"
 
 msgid "Founder credit reflects the public source; current shareholding requires separate registry evidence."
 msgstr "Asoschilik qaydi ochiq manbaga tayanadi; hozirgi ulushdorlik alohida reestr hujjatini talab qiladi."
+
+msgid "Founders’ schools, restaurants, and agencies shown separately from regular third-party ads."
+msgstr "Blogerlarning o‘z o‘quv markazlari, restoranlari va agentliklari oddiy reklamalardan alohida ajratilgan."
 
 msgid "From"
 msgstr "Boshlanish"
@@ -752,6 +833,9 @@ msgstr "Oxirgi muvaffaqiyatli tekshiruv"
 msgid "Latest verified entries"
 msgstr "So‘nggi tasdiqlangan yozuvlar"
 
+msgid "Latest verified records"
+msgstr "So‘nggi tasdiqlangan dalillar"
+
 msgid "Learning center"
 msgstr "O‘quv markazi"
 
@@ -766,6 +850,9 @@ msgstr "Ro‘yxat"
 
 msgid "Live"
 msgstr "Mavjud"
+
+msgid "Live map over time (2024 — 2026)"
+msgstr "Vaqt bo‘yicha jonli xarita (2024 — 2026)"
 
 msgid "Look up a creator, brand, developer, or school to see its documented public history."
 msgstr "Bloger, brend, quruvchi yoki o‘quv markazining ochiq reklama tarixini izlang."
@@ -830,6 +917,9 @@ msgstr "Eng ko‘p ko‘rilgan aloqalar"
 msgid "Most-viewed records"
 msgstr "Eng ko‘p ko‘rilgan yozuvlar"
 
+msgid "Multi-creator ad waves"
+msgstr "Ommaviy reklama to‘lqinlari"
+
 msgid "Multi-creator campaigns"
 msgstr "Ko‘p blogerli kampaniyalar"
 
@@ -873,7 +963,7 @@ msgid "Next page"
 msgstr "Keyingi sahifa"
 
 msgid "No ad label recorded"
-msgstr "Reklama belgisi qayd etilmagan"
+msgstr "Reklama belgisisiz"
 
 msgid "No broader relationship is established beyond this documented scope."
 msgstr "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan."
@@ -886,6 +976,9 @@ msgstr "Taqdim etilgan materialda belgi topilmadi"
 
 msgid "No disclosure recorded"
 msgstr "Reklama belgisisiz"
+
+msgid "No documented link between these two."
+msgstr "Bu ikki tomon orasida qayd etilgan yo‘l topilmadi."
 
 msgid "No documented offers match this search."
 msgstr "Bu so‘rov bo‘yicha promokod yoki taklif topilmadi."
@@ -918,7 +1011,7 @@ msgid "No records match these filters."
 msgstr "Bu filtrlarga mos yozuvlar topilmadi."
 
 msgid "No relationship is implied beyond the cited records."
-msgstr "Ko‘rsatilgan yozuvlardan tashqari boshqa bog‘liqlik nazarda tutilmaydi."
+msgstr "Faqat keltirilgan manbalardagi faktlar ko‘rsatilgan."
 
 msgid "No risk flag"
 msgstr "Xavf belgisi yo‘q"
@@ -935,8 +1028,14 @@ msgstr "Hozircha o‘chirilgan yoki o‘zgargan deb belgilangan yozuvlar yo‘q.
 msgid "Non-cash"
 msgstr "Pulsiz manfaat"
 
+msgid "Not in the archive yet — submit this post for review →"
+msgstr "Bu post hali arxivda yo‘q — tekshirishga yuborish →"
+
 msgid "Not re-checked"
 msgstr "Qayta tekshirilmagan"
+
+msgid "Now click second node…"
+msgstr "Endi ikkinchi nuqtani bosing…"
 
 msgid "Observations"
 msgstr "Qaydlar"
@@ -977,6 +1076,9 @@ msgstr "Profilni ochish"
 msgid "Open dossier"
 msgstr "Sahifani ochish"
 
+msgid "Open map"
+msgstr "Xaritani ochish"
+
 msgid "Open network map"
 msgstr "Xaritani ochish"
 
@@ -991,6 +1093,9 @@ msgstr "Dalilni ochish"
 
 msgid "Open record"
 msgstr "Qaydni ochish"
+
+msgid "Open record of creator promotions, own businesses, and promo codes in Uzbekistan."
+msgstr "O‘zbekistondagi blogerlar, brendlar, o‘z bizneslari va promokodlar bo‘yicha ochiq dalillar."
 
 msgid "Orbit"
 msgstr "Orbita"
@@ -1019,6 +1124,9 @@ msgstr "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini q
 msgid "Other"
 msgstr "Boshqa"
 
+msgid "Other documented offers (no code)"
+msgstr "Promokodsiz boshqa takliflar"
+
 msgid "Overview"
 msgstr "Umumiy ko‘rinish"
 
@@ -1028,8 +1136,14 @@ msgstr "O‘z bizneslari"
 msgid "Own businesses & founder ties"
 msgstr "O‘z bizneslari va asoschilik"
 
+msgid "Own ventures"
+msgstr "O‘z biznesi"
+
 msgid "Ownership basis"
 msgstr "Egalik asosi"
+
+msgid "Ownership · 02"
+msgstr "Mulkiy bog‘liqlik · 02"
 
 msgid "Page views"
 msgstr "Sahifa ko‘rishlar"
@@ -1042,6 +1156,9 @@ msgstr "Qisman tekshirildi"
 
 msgid "Paste a public Telegram, YouTube, Instagram, or news URL showing a promotion or partnership. Editors review every tip before publishing."
 msgstr "Reklama yoki hamkorlik ko‘ringan ochiq Telegram, YouTube, Instagram yoki OAV havolasini yuboring. Har bir xabar muharrir tekshiruvidan o‘tadi."
+
+msgid "Pause"
+msgstr "Pauza"
 
 msgid "Payment not established"
 msgstr "To‘lov tasdiqlanmagan"
@@ -1063,6 +1180,9 @@ msgstr "Konveyer holati"
 
 msgid "Platform"
 msgstr "Platforma"
+
+msgid "Play"
+msgstr "Ijro"
 
 msgid "Please check the filters"
 msgstr "Filtrlarni tekshiring"
@@ -1181,6 +1301,9 @@ msgstr "Noshir ro‘yxati"
 msgid "Quick comparisons"
 msgstr "Tezkor taqqoslashlar"
 
+msgid "Quick filters:"
+msgstr "Tez filtrlar:"
+
 msgid "Quote from source"
 msgstr "Manbadan iqtibos"
 
@@ -1195,6 +1318,9 @@ msgstr "So‘rovlar cheklangan"
 
 msgid "Read the observation before the pattern"
 msgstr "Avval qaydni o‘qing"
+
+msgid "Real creator promo codes"
+msgstr "Blogerlar bergan promokodlar"
 
 msgid "Real estate & developers"
 msgstr "Ko‘chmas mulk va quruvchilar"
@@ -1215,7 +1341,7 @@ msgid "Recorded from the original post; current availability may differ."
 msgstr "Asl postdan qayd etilgan; hozirgi shartlar va muddat o‘zgargan bo‘lishi mumkin."
 
 msgid "Records"
-msgstr "Yozuvlar"
+msgstr "Dalillar"
 
 msgid "Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending."
 msgstr "Ushbu sinov ko‘rinishidagi qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan."
@@ -1296,7 +1422,7 @@ msgid "Saw an ad? Submit the link"
 msgstr "Reklama ko‘rdingizmi? Havolani yuboring"
 
 msgid "Scope"
-msgstr "Doira"
+msgstr "Chegara"
 
 msgid "Scoped review recorded"
 msgstr "Tekshiruv qayd etilgan"
@@ -1306,6 +1432,9 @@ msgstr "Qidirish"
 
 msgid "Search a creator, brand, course, or promo code…"
 msgstr "Bloger, brend, kurs yoki promokod qidiring…"
+
+msgid "Search a creator, brand, promo code, or paste a t.me/ / instagram.com/ link…"
+msgstr "Bloger, brend, promokod yoki Telegram / Instagram post havolasini kiriting…"
 
 msgid "Search creators, brands, promo codes…"
 msgstr "Bloger, brend yoki promokod qidirish…"
@@ -1345,6 +1474,9 @@ msgstr "Ulush yoki aksiya turi"
 
 msgid "Share not established"
 msgstr "Ulush miqdori aniqlanmagan"
+
+msgid "Share on Telegram"
+msgstr "Telegramda ulashish"
 
 msgid "Shared connections"
 msgstr "Umumiy bog‘liqliklar"
@@ -1433,6 +1565,9 @@ msgstr "Sho‘ba brendlar va kurslar"
 msgid "Subject"
 msgstr "Subyekt"
 
+msgid "Submit a link"
+msgstr "Havola yuborish"
+
 msgid "Submit a post"
 msgstr "Havola yuborish"
 
@@ -1441,6 +1576,9 @@ msgstr "Ochiq post havolasini yuborish"
 
 msgid "Submit for review"
 msgstr "Ko‘rib chiqishga yuborish"
+
+msgid "Submit post"
+msgstr "Post yuborish"
 
 msgid "Submitted"
 msgstr "Yuborilgan"
@@ -1511,6 +1649,9 @@ msgstr "Sizning rolingiz uchun qoralamalar yo‘q."
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas."
 
+msgid "Third-party ad vs. own business"
+msgstr "Tashqi reklama vs O‘z biznesi"
+
 msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
 msgstr "Bu to‘plam to‘liq emas. Yangi nomzodlar tekshiruv navbatiga tushadi, kiritilgan qaydlar esa asl doirasini saqlaydi. Aloqaning yo‘qligi tekshirilgan manbalardan tashqaridagi faoliyat haqida xulosa bermaydi. Manba o‘zgarsa, qayta tekshirish belgisi qo‘yiladi."
 
@@ -1580,6 +1721,9 @@ msgstr "QQS qo‘llanilmaydi"
 msgid "VAT not established"
 msgstr "QQS holati aniqlanmagan"
 
+msgid "Verified promo codes"
+msgstr "Tasdiqlangan promokodlar"
+
 msgid "Video"
 msgstr "Video"
 
@@ -1592,11 +1736,17 @@ msgstr "Barcha yozuvlarni ko‘rish"
 msgid "View on map"
 msgstr "Xaritada ko‘rish"
 
+msgid "Watch major creator ad waves light up month by month in animation"
+msgstr "Oylar davomida yirik reklama to‘lqinlari qanday yoqilganini animatsiyada ko‘ring"
+
 msgid "Watchlist"
 msgstr "Kuzatuv ro‘yxati"
 
 msgid "Watchlist / flagged only"
 msgstr "Faqat kuzatuvdagilar"
+
+msgid "Wave · 01"
+msgstr "To‘lqin · 01"
 
 msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
 msgstr "Qo‘lda ko‘rib chiqishni talab qiladigan saytlar, video tavsiflari va hujjatlar dalil tekshirilgan sanani saqlaydi."
@@ -1646,6 +1796,9 @@ msgstr "Faqat shu manbadan pul to‘langani tasdiqlanmaydi."
 msgid "Who is behind the ad?"
 msgstr "Reklama ortida kim turibdi?"
 
+msgid "Who promotes their own business?"
+msgstr "Kim o‘z biznesini targ‘ib qiladi?"
+
 msgid "Window checked"
 msgstr "Davr tekshirildi"
 
@@ -1664,11 +1817,20 @@ msgstr "Uzoqlashtirish"
 msgid "advertising contract with"
 msgstr "bilan reklama shartnomasi"
 
+msgid "brand"
+msgstr "brend"
+
 msgid "campaign services for"
 msgstr "uchun kampaniya xizmatlari"
 
 msgid "commercial engagement with"
 msgstr "bilan tijoriy kelishuv"
+
+msgid "creator"
+msgstr "bloger"
+
+msgid "creators in one wave"
+msgstr "bloger bir to‘lqinda"
 
 msgid "documented equity in"
 msgstr "hujjatli ulushga ega"
@@ -1678,6 +1840,9 @@ msgstr "subyekt ko‘rsatilgan"
 
 msgid "entries"
 msgstr "ta yozuv"
+
+msgid "founder records"
+msgstr "asoschilik qaydi"
 
 msgid "hours"
 msgstr "soat"
@@ -1691,14 +1856,26 @@ msgstr "qayd ko‘rsatilmoqda"
 msgid "operated by"
 msgstr "operatori"
 
+msgid "partner"
+msgstr "hamkor"
+
+msgid "post"
+msgstr "post"
+
 msgid "product of"
 msgstr "brendiga tegishli mahsulot"
 
 msgid "profiles shown"
 msgstr "ta profil ko‘rsatildi"
 
+msgid "promo code"
+msgstr "promokod"
+
 msgid "promoted"
 msgstr "targ‘ib qilgan"
+
+msgid "record"
+msgstr "dalil"
 
 msgid "records shown"
 msgstr "ta yozuv ko‘rsatilgan"
@@ -1709,8 +1886,14 @@ msgstr "vakillik qiladi"
 msgid "shared creators"
 msgstr "umumiy bloger"
 
+msgid "source"
+msgstr "manba"
+
 msgid "sponsors media"
 msgstr "OAV homiysi"
+
+msgid "steps"
+msgstr "qadam"
 
 msgid "total"
 msgstr "jami"

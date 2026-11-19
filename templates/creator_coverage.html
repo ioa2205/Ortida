@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-shell">
   <header class="editorial-header">
-    <p class="kicker">{{ t.coverage }}</p>
+    <p class="eyebrow">{{ t.coverage }}</p>
     <h1>{{ t.coverage }}</h1>
     <p class="editorial-deck">{{ t.coverage_intro }}</p>
   </header>
@@ -32,14 +32,14 @@
           <h2>{{ t.coverage_refresh }} ({{ monitors|length }})</h2>
           <p>{{ t.refresh_scope }}</p>
         </div>
-        <ul class="plain-link-list boxed-list">
+        <ul class="plain-link-list">
           {% for monitor in monitors %}
           <li class="stack-item">
             <div class="row-between">
               <a href="{{ monitor.url }}" target="_blank" rel="noopener noreferrer">
                 <strong>{% if monitor.is_feed and monitor.creator %}{{ monitor.creator.display_name }}{% else %}{{ monitor.url }}{% endif %}</strong> ↗
               </a>
-              <span class="stamp{% if monitor.status == 'available' %} stamp-botanical{% elif monitor.status == 'unavailable' or monitor.status == 'changed' %} stamp-vermilion{% endif %}">{{ monitor.status_label }}</span>
+              <span class="pill{% if monitor.status == 'available' %} pill-emerald{% elif monitor.status == 'unavailable' or monitor.status == 'changed' %} pill-crimson{% endif %}">{{ monitor.status_label }}</span>
             </div>
             <span class="mono muted text-xs">{{ monitor.platform }} · {{ t.refresh_interval }}: {{ monitor.interval_hours }} {{ t.hours }} · {{ t.last_check }}: {{ monitor.checked_at|date:'Y-m-d H:i'|default:'—' }}</span>
           </li>

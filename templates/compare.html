@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-shell">
   <header class="editorial-header">
-    <p class="kicker kicker-cobalt">{{ t.compare_nav }}</p>
+    <p class="eyebrow eyebrow-cobalt">{{ t.compare_nav }}</p>
     <h1>{{ t.compare_title }}</h1>
     <p class="editorial-deck">{{ t.compare_intro }}</p>
   </header>
@@ -46,7 +46,7 @@
   {% if comparison %}
   <div class="compare-columns">
     <div class="compare-card">
-      <p class="kicker">{{ entity_a.subtitle }}</p>
+      <p class="eyebrow">{{ entity_a.subtitle }}</p>
       <h2>
         {% if entity_a.kind == 'creator' %}
         <a href="{% url 'creator' locale=locale slug=entity_a.slug %}">{{ entity_a.name }}</a>
@@ -63,7 +63,7 @@
     </div>
 
     <div class="compare-card">
-      <p class="kicker">{{ entity_b.subtitle }}</p>
+      <p class="eyebrow">{{ entity_b.subtitle }}</p>
       <h2>
         {% if entity_b.kind == 'creator' %}
         <a href="{% url 'creator' locale=locale slug=entity_b.slug %}">{{ entity_b.name }}</a>

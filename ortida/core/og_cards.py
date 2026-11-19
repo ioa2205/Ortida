@@ -1,4 +1,4 @@
-"""Dynamic server-rendered archival Open Graph PNG cards for Telegram & social sharing."""
+"""Dynamic server-rendered borderless Signal Lab Open Graph PNG cards for Telegram & social sharing."""
 
 from __future__ import annotations
 
@@ -12,50 +12,30 @@ from PIL import Image, ImageDraw, ImageFont
 CARD_W = 1200
 CARD_H = 630
 
-# Tashkent Archival Gazette palette
-PAPER = (246, 243, 236)
-SURFACE = (255, 253, 249)
-TINT = (236, 231, 220)
-INK = (22, 22, 20)
-MUTED = (92, 88, 79)
-RULE = (215, 208, 194)
-COBALT = (27, 67, 110)
-VERMILION = (181, 61, 36)
-BOTANICAL = (31, 94, 59)
-OCHRE = (143, 98, 20)
+# Ortida 3.0 — Signal Lab borderless graphic palette
+CANVAS = (247, 247, 248)
+SURFACE = (255, 255, 255)
+SLAB = (20, 22, 27)
+SOFT_BG = (236, 238, 242)
+INK = (17, 18, 21)
+MUTED = (90, 96, 108)
+COBALT = (28, 78, 216)
+CRIMSON = (201, 53, 43)
+EMERALD = (19, 122, 84)
+OCHRE = (201, 130, 22)
 
 _BASE = Path(__file__).resolve().parents[2]
 
 _FONT_CANDIDATES = {
-    "serif_bold": [
-        _BASE / "static" / "fonts" / "IBMPlexSerif-Bold.ttf",
-        Path("/usr/share/fonts/truetype/ibm-plex/IBMPlexSerif-Bold.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"),
-        Path("C:/Windows/Fonts/georgiab.ttf"),
-    ],
-    "serif": [
-        _BASE / "static" / "fonts" / "IBMPlexSerif-Regular.ttf",
-        Path("/usr/share/fonts/truetype/ibm-plex/IBMPlexSerif-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
-        Path("C:/Windows/Fonts/georgia.ttf"),
-    ],
-    "sans_bold": [
-        _BASE / "static" / "fonts" / "IBMPlexSans-SemiBold.ttf",
-        Path("/usr/share/fonts/truetype/ibm-plex/IBMPlexSans-SemiBold.ttf"),
+    "bold": [
+        _BASE / "static" / "fonts" / "Onest-Bold.ttf",
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
         Path("C:/Windows/Fonts/segoeuib.ttf"),
     ],
-    "sans": [
-        _BASE / "static" / "fonts" / "IBMPlexSans-Regular.ttf",
-        Path("/usr/share/fonts/truetype/ibm-plex/IBMPlexSans-Regular.ttf"),
+    "regular": [
+        _BASE / "static" / "fonts" / "Onest-Regular.ttf",
         Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
         Path("C:/Windows/Fonts/segoeui.ttf"),
-    ],
-    "mono": [
-        _BASE / "static" / "fonts" / "IBMPlexMono-Regular.ttf",
-        Path("/usr/share/fonts/truetype/ibm-plex/IBMPlexMono-Regular.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"),
-        Path("C:/Windows/Fonts/consola.ttf"),
     ],
 }
 
@@ -72,8 +52,7 @@ def _load_font(role: str, size: int):
 
 
 def _clean_glyphs(text: str) -> str:
-    """Replace arrows/symbols missing from classic serif fonts (e.g. Georgia) with archival typography."""
-    return (text or "").replace("→", "—").replace("←", "—").replace("↗", "")
+    return (text or "").replace("→", " — ").replace("←", " — ").replace("↗", "")
 
 
 def _wrap_lines(text: str, width: int, max_lines: int) -> list[str]:
@@ -98,85 +77,88 @@ def render_og_card(
     quote: str = "",
     footer_right: str = "ortida.uz",
 ) -> bytes:
-    """Render a crisp 1200x630 archival-paper PNG card suitable for Telegram & web previews."""
-    img = Image.new("RGB", (CARD_W, CARD_H), PAPER)
+    """Render a crisp 1200x630 borderless Signal Lab PNG card for Telegram & web previews."""
+    tone_color = {
+        "cobalt": COBALT,
+        "vermilion": CRIMSON,
+        "botanical": EMERALD,
+        "ochre": OCHRE,
+    }.get(stamp_tone, COBALT)
+
+    # Saturated outer Pudding/Signal Lab color block — zero 1px outlines
+    img = Image.new("RGB", (CARD_W, CARD_H), tone_color)
     draw = ImageDraw.Draw(img)
 
-    # Outer archival paper frame
-    pad = 44
-    draw.rectangle([pad, pad, CARD_W - pad, CARD_H - pad], fill=SURFACE, outline=RULE, width=2)
-    # Heavy newspaper top rule
-    draw.rectangle([pad, pad, CARD_W - pad, pad + 6], fill=INK)
+    pad = 36
+    draw.rounded_rectangle([pad, pad, CARD_W - pad, CARD_H - pad], radius=28, fill=SURFACE)
 
-    f_masthead = _load_font("serif_bold", 26)
-    f_mono = _load_font("mono", 18)
-    f_mono_sm = _load_font("mono", 16)
-    f_title = _load_font("serif_bold", 48)
-    f_body = _load_font("sans", 24)
-    f_quote = _load_font("serif", 22)
+    f_logo = _load_font("bold", 28)
+    f_pill = _load_font("bold", 18)
+    f_title = _load_font("bold", 48)
+    f_body = _load_font("regular", 24)
+    f_meta = _load_font("bold", 19)
 
-    # Masthead bar
-    x0 = pad + 42
-    x1 = CARD_W - pad - 42
-    y = pad + 28
-    draw.text((x0, y), "ORTIDA.", fill=INK, font=f_masthead)
-    draw.text((x0 + 132, y + 6), kicker.upper()[:52], fill=COBALT, font=f_mono)
+    x0 = pad + 48
+    x1 = CARD_W - pad - 48
+    y = pad + 40
+
+    # Clean lowercase wordmark + soft borderless kicker pill
+    draw.text((x0, y), "ortida", fill=INK, font=f_logo)
+
+    kicker_clean = _clean_glyphs(kicker)[:42]
+    if kicker_clean:
+        kb = draw.textbbox((0, 0), kicker_clean, font=f_pill)
+        kw = (kb[2] - kb[0]) + 28
+        kh = (kb[3] - kb[1]) + 14
+        kx0 = x0 + 124
+        draw.rounded_rectangle([kx0, y + 2, kx0 + kw, y + 2 + kh], radius=18, fill=SOFT_BG)
+        draw.text((kx0 + 14, y + 6), kicker_clean, fill=MUTED, font=f_pill)
 
     if stamp_text:
-        tone_color = {
-            "cobalt": COBALT,
-            "vermilion": VERMILION,
-            "botanical": BOTANICAL,
-            "ochre": OCHRE,
-        }.get(stamp_tone, COBALT)
-        stamp_label = stamp_text.upper()[:34]
-        bbox = draw.textbbox((0, 0), stamp_label, font=f_mono_sm)
-        sw = (bbox[2] - bbox[0]) + 24
-        sh = (bbox[3] - bbox[1]) + 14
+        stamp_clean = _clean_glyphs(stamp_text)[:34]
+        sb = draw.textbbox((0, 0), stamp_clean, font=f_pill)
+        sw = (sb[2] - sb[0]) + 30
+        sh = (sb[3] - sb[1]) + 16
         sx0 = x1 - sw
-        sy0 = y + 1
-        draw.rectangle([sx0, sy0, x1, sy0 + sh], outline=tone_color, width=2)
-        draw.text((sx0 + 12, sy0 + 5), stamp_label, fill=tone_color, font=f_mono_sm)
+        draw.rounded_rectangle([sx0, y + 1, x1, y + 1 + sh], radius=18, fill=tone_color)
+        draw.text((sx0 + 15, y + 6), stamp_clean, fill=SURFACE, font=f_pill)
 
-    y += 50
-    draw.line([(x0, y), (x1, y)], fill=RULE, width=1)
-
-    # Title
-    y += 28
-    for line in _wrap_lines(title, width=36, max_lines=2):
+    # Bold headline
+    y += 74
+    for line in _wrap_lines(title, width=34, max_lines=2):
         draw.text((x0, y), line, fill=INK, font=f_title)
-        y += 58
+        y += 60
 
-    # Optional verbatim quote well
+    # Optional verbatim quote in a soft borderless recessed block
     if quote:
-        y += 12
-        q_lines = _wrap_lines(f"«{quote}»", width=66, max_lines=2)
-        q_h = 26 + len(q_lines) * 30
-        draw.rectangle([x0, y, x1, y + q_h], fill=TINT)
-        draw.rectangle([x0, y, x0 + 5, y + q_h], fill=COBALT)
-        qy = y + 13
+        y += 14
+        q_lines = _wrap_lines(f"«{quote}»", width=62, max_lines=2)
+        q_h = 28 + len(q_lines) * 32
+        draw.rounded_rectangle([x0, y, x1, y + q_h], radius=16, fill=SOFT_BG)
+        qy = y + 14
         for line in q_lines:
-            draw.text((x0 + 20, qy), line, fill=INK, font=f_quote)
-            qy += 30
+            draw.text((x0 + 22, qy), line, fill=INK, font=f_body)
+            qy += 32
         y += q_h + 18
     else:
-        y += 12
+        y += 14
 
     # Body summary
-    body_max = 2 if quote else 4
-    for line in _wrap_lines(body, width=68, max_lines=body_max):
+    body_max = 2 if quote else 3
+    for line in _wrap_lines(body, width=64, max_lines=body_max):
         draw.text((x0, y), line, fill=MUTED, font=f_body)
-        y += 34
+        y += 36
 
-    # Footer metadata strip
-    footer_y = CARD_H - pad - 68
-    draw.line([(x0, footer_y), (x1, footer_y)], fill=RULE, width=1)
-    meta_line = "  ·  ".join(item for item in (meta_items or []) if item)[:84]
-    draw.text((x0, footer_y + 20), meta_line, fill=MUTED, font=f_mono_sm)
+    # Bottom dark monolith footer bar inside the card (borderless)
+    bar_h = 66
+    bar_y0 = CARD_H - pad - bar_h - 24
+    draw.rounded_rectangle([x0, bar_y0, x1, bar_y0 + bar_h], radius=16, fill=SLAB)
+    meta_line = "  ·  ".join(_clean_glyphs(item) for item in (meta_items or []) if item)[:78]
+    draw.text((x0 + 24, bar_y0 + 20), meta_line, fill=(215, 220, 228), font=f_meta)
 
-    fr_bbox = draw.textbbox((0, 0), footer_right, font=f_mono)
+    fr_bbox = draw.textbbox((0, 0), footer_right, font=f_meta)
     fr_w = fr_bbox[2] - fr_bbox[0]
-    draw.text((x1 - fr_w, footer_y + 18), footer_right, fill=INK, font=f_mono)
+    draw.text((x1 - fr_w - 24, bar_y0 + 20), footer_right, fill=SURFACE, font=f_meta)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG", optimize=True)

@@ -3,7 +3,7 @@
 {% block content %}
 <div class="page-shell">
   <header class="editorial-header">
-    <p class="kicker">{{ t.brands_and_creators }}</p>
+    <span class="eyebrow">{{ t.brands_and_creators }}</span>
     <h1>{{ t.entity_index }}</h1>
     <p class="editorial-deck">{{ t.index_intro }}</p>
   </header>
@@ -34,7 +34,7 @@
         {% if selected_sector %}<input type="hidden" name="sector" value="{{ selected_sector }}">{% endif %}
         <label class="sr-only" for="index-search">{{ t.search }}</label>
         <input id="index-search" type="search" name="q" value="{{ term }}" maxlength="120" placeholder="{{ t.search_placeholder }}" data-global-search>
-        <button type="submit" class="btn btn-primary">{{ t.search }}</button>
+        <button type="submit" class="btn btn-dark">{{ t.search }}</button>
       </form>
       <p class="mono muted text-sm2 mb-14"><strong>{{ entities|length }}</strong> {{ t.entities_shown }}</p>
 
@@ -47,7 +47,7 @@
               <strong>{{ entity.name }}</strong>
               <small>{{ entity.detail|default:entity.kind_label }}</small>
             </span>
-            <span class="stamp">{{ entity.kind_label }}</span>
+            <span class="pill">{{ entity.kind_label }}</span>
             <span class="entity-idx-count">{{ entity.count }} ↗</span>
           </a>
         </li>

@@ -28,29 +28,33 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand-mark-link" href="{% url 'locale_home' locale=locale %}">
-        <span class="brand-wordmark">ortida<span>.</span></span>
-        <span class="brand-sub">{{ t.brand_tagline }}</span>
+        <span class="brand-glyph" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <circle cx="5.5" cy="10" r="2.8" fill="#FFFFFF"/>
+            <circle cx="14.5" cy="5.5" r="2.2" fill="#93C5FD"/>
+            <circle cx="14.5" cy="14.5" r="2.2" fill="#FCD34D"/>
+            <path d="M8.1 8.8L12.6 6.5M8.1 11.2L12.6 13.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">ortida</span>
       </a>
       <nav class="primary-nav" aria-label="Ortida">
         <a href="{% url 'locale_home' locale=locale %}"{% if route_name == 'locale_home' %} aria-current="page"{% endif %}>{{ t.home }}</a>
-        <a href="{% url 'creator_index' locale=locale %}"{% if route_name == 'creator_index' or route_name == 'creator' or route_name == 'brand' %} aria-current="page"{% endif %}>{{ t.brands_and_creators }}</a>
-        <a href="{% url 'records' locale=locale %}"{% if route_name == 'records' or route_name == 'record' %} aria-current="page"{% endif %}>{{ t.records_nav }}</a>
-        <a href="{% url 'offers' locale=locale %}"{% if route_name == 'offers' %} aria-current="page"{% endif %}>{{ t.offers_nav }}</a>
-        <a href="{% url 'changes' locale=locale %}"{% if route_name == 'changes' %} aria-current="page"{% endif %}>{{ t.changes_nav }}</a>
-        <a href="{% url 'compare' locale=locale %}"{% if route_name == 'compare' %} aria-current="page"{% endif %}>{{ t.compare_nav }}</a>
         <a href="{% url 'creator_map' locale=locale %}"{% if route_name == 'creator_map' %} aria-current="page"{% endif %}>{{ t.map }}</a>
+        <a href="{% url 'creator_index' locale=locale %}"{% if route_name == 'creator_index' or route_name == 'creator' or route_name == 'brand' or route_name == 'records' or route_name == 'record' %} aria-current="page"{% endif %}>{{ t.brands_and_creators }}</a>
+        <a href="{% url 'offers' locale=locale %}"{% if route_name == 'offers' %} aria-current="page"{% endif %}>{{ t.offers_nav }}</a>
         {% if admin_dashboard_authorized %}
         <a href="{% url 'admin_review' locale=locale %}"{% if route_name == 'admin_review' %} aria-current="page"{% endif %}>{{ t.review_queue }}</a>
         <a href="{% url 'admin_dashboard' locale=locale %}"{% if route_name == 'admin_dashboard' %} aria-current="page"{% endif %}>{{ t.admin_dashboard }}</a>
         {% endif %}
       </nav>
       <div class="header-right">
-        <a class="header-submit-btn" href="{% url 'submit_tip' locale=locale %}">{{ t.submit_nav }}</a>
         <nav class="locale-switch" aria-label="{{ t.language }}">
           <a href="{% locale_url 'uz' %}" lang="uz-Latn"{% if locale == 'uz' %} aria-current="true"{% endif %}>UZ</a>
           <a href="{% locale_url 'ru' %}" lang="ru"{% if locale == 'ru' %} aria-current="true"{% endif %}>RU</a>
           <a href="{% locale_url 'en' %}" lang="en"{% if locale == 'en' %} aria-current="true"{% endif %}>EN</a>
         </nav>
+        <a class="header-submit-btn" href="{% url 'submit_tip' locale=locale %}">{{ t.submit_nav }}</a>
       </div>
     </div>
   </header>
@@ -59,13 +63,15 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <strong class="brand-wordmark footer-wordmark">ortida<span>.</span></strong>
+        <strong class="brand-wordmark">ortida</strong>
         <p class="mt-6 m-0">{{ t.footer }}</p>
       </div>
       <div class="footer-links">
+        <a href="{% url 'records' locale=locale %}">{{ t.records_nav }}</a>
+        <a href="{% url 'compare' locale=locale %}">{{ t.compare_nav }}</a>
+        <a href="{% url 'changes' locale=locale %}">{{ t.changes_nav }}</a>
         <a href="{% url 'methodology' locale=locale %}">{{ t.methodology }}</a>
         <a href="{% url 'coverage' locale=locale %}">{{ t.coverage }}</a>
-        <a href="{% url 'submit_tip' locale=locale %}">{{ t.submit_nav }}</a>
         <a href="/api/docs">API</a>
       </div>
     </div>

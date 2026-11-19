@@ -2,6 +2,12 @@
 msgid ""
 msgstr "Project-Id-Version: Ortida 0.1\nLanguage: ru\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
+msgid "1-click copy →"
+msgstr "Копировать в 1 клик →"
+
+msgid "2024–2026 wave map"
+msgstr "Карта волн 2024–2026"
+
 msgid "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied."
 msgstr "Проверка подписи не означает просмотр изображений и видео. Зафиксированная проверка медиа относится только к представленному материалу и указанному объёму."
 
@@ -47,6 +53,9 @@ msgstr "Активные посетители"
 msgid "Activity by month"
 msgstr "Активность по месяцам"
 
+msgid "Actual discount codes recorded from public posts — who shared each code and when."
+msgstr "Реальные коды скидок из открытых публикаций — кто и когда их разместил."
+
 msgid "Ad contact"
 msgstr "Рекламный контакт"
 
@@ -55,6 +64,9 @@ msgstr "Маркировка рекламы"
 
 msgid "Ad label recorded"
 msgstr "Есть пометка рекламы"
+
+msgid "Ad waves"
+msgstr "Волны"
 
 msgid "Admin"
 msgstr "Админ"
@@ -71,6 +83,12 @@ msgstr "Агентство"
 msgid "All"
 msgstr "Все"
 
+msgid "All alerts"
+msgstr "Все изменения"
+
+msgid "All codes"
+msgstr "Все коды"
+
 msgid "All entities"
 msgstr "Все субъекты"
 
@@ -83,6 +101,9 @@ msgstr "Все основания"
 msgid "All platforms"
 msgstr "Все платформы"
 
+msgid "All records"
+msgstr "Все записи"
+
 msgid "All relationships"
 msgstr "Все связи"
 
@@ -91,6 +112,9 @@ msgstr "Все отрасли"
 
 msgid "All source alerts"
 msgstr "Все изменения источников"
+
+msgid "All time"
+msgstr "Весь период"
 
 msgid "Amount"
 msgstr "Сумма"
@@ -173,6 +197,9 @@ msgstr "Бренды и организации"
 msgid "Brands promoted by several creators across documented public posts."
 msgstr "Бренды, которые в публичных постах продвигали сразу несколько блогеров."
 
+msgid "Brands promoted simultaneously across several public creator channels."
+msgstr "Бренды, которые одновременно продвигали сразу несколько блогеров."
+
 msgid "Browse all entries"
 msgstr "Открыть все записи"
 
@@ -184,6 +211,9 @@ msgstr "По отраслям"
 
 msgid "Browse promo codes"
 msgstr "Все промокоды"
+
+msgid "By industry"
+msgstr "По отраслям"
 
 msgid "Call to action"
 msgstr "Призыв к действию"
@@ -227,6 +257,9 @@ msgstr "Удалённые посты"
 msgid "Changed · review needed"
 msgstr "Изменён · нужна проверка"
 
+msgid "Check"
+msgstr "Проверить"
+
 msgid "Check failed"
 msgstr "Проверка не удалась"
 
@@ -259,6 +292,12 @@ msgstr "Сбросить"
 
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
+
+msgid "Clear path"
+msgstr "Сбросить путь"
+
+msgid "Click first node or search…"
+msgstr "Выберите первую точку…"
 
 msgid "Close details"
 msgstr "Закрыть детали"
@@ -312,10 +351,13 @@ msgid "Configured sources"
 msgstr "Настроенные источники"
 
 msgid "Connected entities"
-msgstr "Связанные субъекты"
+msgstr "Связи"
 
 msgid "Connections"
 msgstr "Связи"
+
+msgid "Connections behind the ad"
+msgstr "Связи за рекламой"
 
 msgid "Content leads"
 msgstr "Находки в контенте"
@@ -338,8 +380,17 @@ msgstr "Идентификатор договора или лота"
 msgid "Contradicting evidence"
 msgstr "Противоречащее свидетельство"
 
+msgid "Copied ✓"
+msgstr "Скопировано ✓"
+
+msgid "Copy"
+msgstr "Копировать"
+
 msgid "Copy citation"
 msgstr "Скопировать ссылку"
+
+msgid "Copyable promo codes"
+msgstr "Промокоды для копирования"
 
 msgid "Corporate affiliation"
 msgstr "Корпоративная связь"
@@ -440,6 +491,9 @@ msgstr "Прямое наблюдение"
 msgid "Directory"
 msgstr "Каталог"
 
+msgid "Disclosed ads"
+msgstr "С пометкой рекламы"
+
 msgid "Disclosure"
 msgstr "Маркировка рекламы"
 
@@ -448,6 +502,12 @@ msgstr "Раскрытие в источнике"
 
 msgid "Disclosure recorded"
 msgstr "С пометкой рекламы"
+
+msgid "Discounts · 03"
+msgstr "Скидки · 03"
+
+msgid "Discover"
+msgstr "Обзор"
 
 msgid "Discovery queue"
 msgstr "Очередь новых источников"
@@ -476,6 +536,9 @@ msgstr "Зафиксированный период"
 msgid "Documented posts whose original link later changed or disappeared."
 msgstr "Ранее зафиксированные посты, которые позже изменились или исчезли."
 
+msgid "Drag any node · Hover to spotlight · Click to inspect"
+msgstr "Тяните узлы · Наводите для подсветки · Нажмите для фактов"
+
 msgid "Each line groups observations of the same relationship. Open it to inspect dates and sources."
 msgstr "Каждая линия объединяет наблюдения одной связи. Откройте её, чтобы изучить даты и источники."
 
@@ -493,6 +556,9 @@ msgstr "Редакционные черновики"
 
 msgid "Editorial review · simulated"
 msgstr "Редакционная проверка · имитация"
+
+msgid "Education & business"
+msgstr "Образование и бизнес"
 
 msgid "Education & courses"
 msgstr "Образование и курсы"
@@ -526,6 +592,9 @@ msgstr "Дата события и дата фиксации различают�
 
 msgid "Every connection starts with evidence."
 msgstr "Каждая связь начинается с доказательства."
+
+msgid "Every entry links to its primary source. Check the evidence yourself."
+msgstr "Каждая запись ведёт на первоисточник. Проверяйте факты сами."
 
 msgid "Every entry links to its primary source. Read the evidence before judging."
 msgstr "Каждая запись опирается на открытый первоисточник. Выводы за вами."
@@ -561,7 +630,7 @@ msgid "Explanation"
 msgstr "Объяснение"
 
 msgid "Explicit ad labels"
-msgstr "С маркировкой рекламы"
+msgstr "С пометкой рекламы"
 
 msgid "Explicit disclosure"
 msgstr "Явное раскрытие сотрудничества"
@@ -574,6 +643,9 @@ msgstr "Изучить связи"
 
 msgid "Explore documented connections visually. Click any node or line to read its primary source."
 msgstr "Изучайте зафиксированные связи на карте. Нажмите на узел или линию, чтобы открыть источник."
+
+msgid "Explore documented promotions by sector."
+msgstr "Изучите зафиксированные публикации по отраслям."
 
 msgid "Explore who promoted what, when it happened, and what the sources actually support."
 msgstr "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
@@ -611,6 +683,9 @@ msgstr "Финансовый спор"
 msgid "Financial stage"
 msgstr "Финансовый этап"
 
+msgid "Find path"
+msgstr "Найти связь"
+
 msgid "Fintech & banks"
 msgstr "Финтех и банки"
 
@@ -647,11 +722,17 @@ msgstr "Изучайте подтверждённую источниками п�
 msgid "Food & dining"
 msgstr "Еда и рестораны"
 
+msgid "Found in archive:"
+msgstr "Найдено в архиве:"
+
 msgid "Founder credit"
 msgstr "Упоминание основателя"
 
 msgid "Founder credit reflects the public source; current shareholding requires separate registry evidence."
 msgstr "Упоминание основателя основано на публичном источнике; текущая структура долей требует выписки из реестра."
+
+msgid "Founders’ schools, restaurants, and agencies shown separately from regular third-party ads."
+msgstr "Собственные школы, заведения и агентства блогеров показаны отдельно от обычной рекламы."
 
 msgid "From"
 msgstr "С"
@@ -752,6 +833,9 @@ msgstr "Последняя успешная проверка"
 msgid "Latest verified entries"
 msgstr "Последние проверенные записи"
 
+msgid "Latest verified records"
+msgstr "Последние подтверждённые факты"
+
 msgid "Learning center"
 msgstr "Учебный центр"
 
@@ -766,6 +850,9 @@ msgstr "Список"
 
 msgid "Live"
 msgstr "Доступен"
+
+msgid "Live map over time (2024 — 2026)"
+msgstr "Живая карта во времени (2024 — 2026)"
 
 msgid "Look up a creator, brand, developer, or school to see its documented public history."
 msgstr "Найдите блогера, бренд, застройщика или учебный центр, чтобы увидеть публичную историю рекламы."
@@ -830,6 +917,9 @@ msgstr "Самые просматриваемые связи"
 msgid "Most-viewed records"
 msgstr "Самые просматриваемые записи"
 
+msgid "Multi-creator ad waves"
+msgstr "Массовые рекламные волны"
+
 msgid "Multi-creator campaigns"
 msgstr "Массовые кампании"
 
@@ -873,7 +963,7 @@ msgid "Next page"
 msgstr "Следующая страница"
 
 msgid "No ad label recorded"
-msgstr "Пометка рекламы не найдена"
+msgstr "Без пометки рекламы"
 
 msgid "No broader relationship is established beyond this documented scope."
 msgstr "Более широкая связь за пределами документированной области не установлена."
@@ -886,6 +976,9 @@ msgstr "В предоставленном материале признаки н
 
 msgid "No disclosure recorded"
 msgstr "Без пометки рекламы"
+
+msgid "No documented link between these two."
+msgstr "Между этими участниками не найдено зафиксированной связи."
 
 msgid "No documented offers match this search."
 msgstr "По этому запросу промокоды и акции не найдены."
@@ -918,7 +1011,7 @@ msgid "No records match these filters."
 msgstr "Записей по этим фильтрам нет."
 
 msgid "No relationship is implied beyond the cited records."
-msgstr "Никаких других связей за пределами приведённых записей не предполагается."
+msgstr "Показаны только факты из указанных источников."
 
 msgid "No risk flag"
 msgstr "Флаг риска отсутствует"
@@ -935,8 +1028,14 @@ msgstr "Сейчас нет записей со статусом «недост�
 msgid "Non-cash"
 msgstr "Неденежное вознаграждение"
 
+msgid "Not in the archive yet — submit this post for review →"
+msgstr "Поста ещё нет в архиве — отправить на проверку →"
+
 msgid "Not re-checked"
 msgstr "Не перепроверено"
+
+msgid "Now click second node…"
+msgstr "Теперь выберите вторую точку…"
 
 msgid "Observations"
 msgstr "Наблюдения"
@@ -975,7 +1074,10 @@ msgid "Open account"
 msgstr "Открыть аккаунт"
 
 msgid "Open dossier"
-msgstr "Открыть досье"
+msgstr "Открыть страницу"
+
+msgid "Open map"
+msgstr "Открыть карту"
 
 msgid "Open network map"
 msgstr "Открыть карту связей"
@@ -987,10 +1089,13 @@ msgid "Open profile"
 msgstr "Открыть профиль"
 
 msgid "Open receipt"
-msgstr "Открыть запись"
+msgstr "Открыть факт"
 
 msgid "Open record"
 msgstr "Открыть запись"
+
+msgid "Open record of creator promotions, own businesses, and promo codes in Uzbekistan."
+msgstr "Открытые факты о рекламе блогеров, собственных проектах и промокодах в Узбекистане."
 
 msgid "Orbit"
 msgstr "Орбита"
@@ -1019,6 +1124,9 @@ msgstr "Ortida фиксирует публичную коммерческую д
 msgid "Other"
 msgstr "Другое"
 
+msgid "Other documented offers (no code)"
+msgstr "Другие предложения без промокода"
+
 msgid "Overview"
 msgstr "Обзор"
 
@@ -1028,8 +1136,14 @@ msgstr "Свои проекты"
 msgid "Own businesses & founder ties"
 msgstr "Свои бизнесы и доли"
 
+msgid "Own ventures"
+msgstr "Свой бизнес"
+
 msgid "Ownership basis"
 msgstr "Основание владения"
+
+msgid "Ownership · 02"
+msgstr "Собственный бизнес · 02"
 
 msgid "Page views"
 msgstr "Просмотры страниц"
@@ -1042,6 +1156,9 @@ msgstr "Проверено частично"
 
 msgid "Paste a public Telegram, YouTube, Instagram, or news URL showing a promotion or partnership. Editors review every tip before publishing."
 msgstr "Отправьте публичную ссылку на пост в Telegram, YouTube, Instagram или СМИ с рекламой или партнёрством. Редакторы проверяют каждую заявку."
+
+msgid "Pause"
+msgstr "Пауза"
 
 msgid "Payment not established"
 msgstr "Оплата не установлена"
@@ -1063,6 +1180,9 @@ msgstr "Статус пайплайна"
 
 msgid "Platform"
 msgstr "Платформа"
+
+msgid "Play"
+msgstr "Старт"
 
 msgid "Please check the filters"
 msgstr "Проверьте фильтры"
@@ -1181,6 +1301,9 @@ msgstr "Список издателя"
 msgid "Quick comparisons"
 msgstr "Быстрые сравнения"
 
+msgid "Quick filters:"
+msgstr "Быстрые фильтры:"
+
 msgid "Quote from source"
 msgstr "Цитата из источника"
 
@@ -1195,6 +1318,9 @@ msgstr "Лимит запросов"
 
 msgid "Read the observation before the pattern"
 msgstr "Сначала изучите наблюдение"
+
+msgid "Real creator promo codes"
+msgstr "Промокоды от блогеров"
 
 msgid "Real estate & developers"
 msgstr "Недвижимость и застройщики"
@@ -1296,7 +1422,7 @@ msgid "Saw an ad? Submit the link"
 msgstr "Видели рекламу? Пришлите ссылку"
 
 msgid "Scope"
-msgstr "Область утверждения"
+msgstr "Охват"
 
 msgid "Scoped review recorded"
 msgstr "Проверка зафиксирована"
@@ -1306,6 +1432,9 @@ msgstr "Поиск"
 
 msgid "Search a creator, brand, course, or promo code…"
 msgstr "Ищите блогера, бренд, курс или промокод…"
+
+msgid "Search a creator, brand, promo code, or paste a t.me/ / instagram.com/ link…"
+msgstr "Блогер, бренд, промокод или ссылка на пост t.me/ / instagram.com/…"
 
 msgid "Search creators, brands, promo codes…"
 msgstr "Поиск блогеров, брендов, промокодов…"
@@ -1345,6 +1474,9 @@ msgstr "Класс долей или акций"
 
 msgid "Share not established"
 msgstr "Размер доли не установлен"
+
+msgid "Share on Telegram"
+msgstr "Поделиться в Telegram"
 
 msgid "Shared connections"
 msgstr "Общие связи"
@@ -1433,6 +1565,9 @@ msgstr "Дочерние бренды и курсы"
 msgid "Subject"
 msgstr "Субъект"
 
+msgid "Submit a link"
+msgstr "Отправить ссылку"
+
 msgid "Submit a post"
 msgstr "Прислать пост"
 
@@ -1441,6 +1576,9 @@ msgstr "Отправить ссылку на пост"
 
 msgid "Submit for review"
 msgstr "Отправить на рассмотрение"
+
+msgid "Submit post"
+msgstr "Отправить пост"
 
 msgid "Submitted"
 msgstr "Отправлено"
@@ -1511,6 +1649,9 @@ msgstr "Для вашей роли нет черновиков."
 msgid "These windows illustrate coverage states. They are not collection results."
 msgstr "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
 
+msgid "Third-party ad vs. own business"
+msgstr "Чужая реклама и свой бизнес"
+
 msgid "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking."
 msgstr "Коллекция неполная. Новые кандидаты попадают в очередь проверки, а импортированные наблюдения сохраняют исходные границы. Отсутствие связи не даёт выводов о деятельности за пределами проверенных источников. Изменения источников отмечаются для повторной проверки."
 
@@ -1580,6 +1721,9 @@ msgstr "НДС не применяется"
 msgid "VAT not established"
 msgstr "Учёт НДС не установлен"
 
+msgid "Verified promo codes"
+msgstr "Проверенные промокоды"
+
 msgid "Video"
 msgstr "Видео"
 
@@ -1592,11 +1736,17 @@ msgstr "Открыть весь реестр"
 msgid "View on map"
 msgstr "Показать на карте"
 
+msgid "Watch major creator ad waves light up month by month in animation"
+msgstr "Смотрите в анимации, как по месяцам вспыхивали крупные рекламные волны"
+
 msgid "Watchlist"
 msgstr "В списке наблюдения"
 
 msgid "Watchlist / flagged only"
 msgstr "Только под наблюдением"
+
+msgid "Wave · 01"
+msgstr "Волна · 01"
 
 msgid "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date."
 msgstr "Сайты, описания видео и документы, требующие ручного просмотра, сохраняют дату проверки содержания."
@@ -1646,6 +1796,9 @@ msgstr "Факт оплаты только по этому источнику н
 msgid "Who is behind the ad?"
 msgstr "Кто стоит за рекламой?"
 
+msgid "Who promotes their own business?"
+msgstr "Кто продвигает свой бизнес?"
+
 msgid "Window checked"
 msgstr "Период проверен"
 
@@ -1664,11 +1817,20 @@ msgstr "Уменьшить"
 msgid "advertising contract with"
 msgstr "рекламный контракт с"
 
+msgid "brand"
+msgstr "брендов"
+
 msgid "campaign services for"
 msgstr "услуги для кампании"
 
 msgid "commercial engagement with"
 msgstr "коммерческое сотрудничество с"
+
+msgid "creator"
+msgstr "блогеров"
+
+msgid "creators in one wave"
+msgstr "блогеров в одной волне"
 
 msgid "documented equity in"
 msgstr "документированная доля в"
@@ -1678,6 +1840,9 @@ msgstr "субъектов показано"
 
 msgid "entries"
 msgstr "записей"
+
+msgid "founder records"
+msgstr "записей об основателях"
 
 msgid "hours"
 msgstr "ч."
@@ -1691,14 +1856,26 @@ msgstr "наблюдений в представлении"
 msgid "operated by"
 msgstr "оператор"
 
+msgid "partner"
+msgstr "связей"
+
+msgid "post"
+msgstr "постов"
+
 msgid "product of"
 msgstr "продукт бренда"
 
 msgid "profiles shown"
 msgstr "профилей в списке"
 
+msgid "promo code"
+msgstr "промокодов"
+
 msgid "promoted"
 msgstr "продвигал(а)"
+
+msgid "record"
+msgstr "записей"
 
 msgid "records shown"
 msgstr "записей показано"
@@ -1709,8 +1886,14 @@ msgstr "представляет"
 msgid "shared creators"
 msgstr "общих блогеров"
 
+msgid "source"
+msgstr "источников"
+
 msgid "sponsors media"
 msgstr "спонсирует СМИ"
+
+msgid "steps"
+msgstr "шага"
 
 msgid "total"
 msgstr "всего"

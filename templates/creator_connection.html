@@ -8,12 +8,12 @@
     {% include 'components/preview_record_body.html' with standalone=True %}
     <div class="endpoints-bar">
       {% if record.source_is_target %}
-      <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
+      <a class="btn btn-soft btn-small" href="{% url 'brand' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
       {% else %}
-      <a class="btn btn-outline btn-small" href="{% url 'creator' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
+      <a class="btn btn-soft btn-small" href="{% url 'creator' locale=locale slug=record.source_slug %}">{{ record.source_name }} →</a>
       {% endif %}
-      <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.target_slug %}">{{ record.target_name }} →</a>
-      <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">{{ t.map_open }}</a>
+      <a class="btn btn-soft btn-small" href="{% url 'brand' locale=locale slug=record.target_slug %}">{{ record.target_name }} →</a>
+      <a class="btn btn-soft btn-small" href="{% url 'creator_map' locale=locale %}#record={{ record.id }}">{{ t.map_open }}</a>
     </div>
   </section>
 
@@ -46,7 +46,7 @@
     {% endif %}
 
     <details class="ego-map-disclosure"{% if response_form.errors %} open{% endif %}>
-      <summary>{{ t.report_or_reply }}</summary>
+      <summary><span>{{ t.report_or_reply }}</span><span>▾</span></summary>
       <div class="panel-pad">
         <p class="muted text-body mb-16">{{ t.report_intro }}</p>
         <form method="post" class="editorial-form">

@@ -6,6 +6,7 @@ import csv
 import hashlib
 import hmac
 import io
+from urllib.parse import quote
 
 from django import forms
 from django.conf import settings
@@ -29,7 +30,10 @@ from .creator_map import (
     changed_or_vanished_records,
     ego_graph_for_entity,
     entity_fact_strip,
+    entity_verdict,
     filter_preview_records,
+    homepage_signal_cards,
+    initials_for,
     map_context,
     monthly_timeline,
     offer_records,
@@ -158,21 +162,52 @@ def home(request):
     return redirect("locale_home", locale="uz")
 
 
+def _telegram_share_url(request, title: str) -> str:
+    page_url = request.build_absolute_uri()
+    return f"https://t.me/share/url?url={quote(page_url, safe='')}&text={quote(title, safe='')}"
+
+
 @require_GET
 def locale_home(request, locale):
-    """Search-first consumer briefing & editorial front page."""
+    """Signal Lab consumer lookup, live visual story frames, and multi-creator waves."""
     set_locale(request, locale)
     records = preview_records(locale=locale)
-    waves = campaign_waves(records, min_creators=2, limit=6)
+    waves = campaign_waves(records, min_creators=2, limit=6, locale=locale)
     sectors = sector_summary(records)
     vanished = changed_or_vanished_records(records)[:6]
-    offers = offer_records(records)[:6]
+    all_offers = offer_records(records)
+    promo_codes_all = [r for r in all_offers if r.get("promo_code")]
+    # Deduplicate homepage promo tickets by (CODE, brand) so 3 distinct codes shine on Card 3
+    promo_unique: list[dict] = []
+    seen_codes: set[tuple[str, str]] = set()
+    for r in promo_codes_all:
+        key = (r["promo_code"].strip().upper(), r["target_slug"])
+        if key not in seen_codes:
+            seen_codes.add(key)
+            promo_unique.append(r)
+    promo_codes = promo_unique or promo_codes_all
     recent = records[:8]
     active_creators = CreatorPreviewProfile.objects.filter(
         connections__status__in=PUBLIC_STATUSES,
     ).distinct().count()
     active_brands = len({r["target_slug"] for r in records})
     disclosed_total = sum(1 for r in records if r["has_disclosure"])
+    undisclosed_total = max(0, len(records) - disclosed_total)
+    own_ventures_total = sum(1 for r in records if r["kind"] in OWN_VENTURE_KINDS)
+    timeline = monthly_timeline(records)[-12:]
+    signal_data = homepage_signal_cards(records, waves)
+
+    # Lightweight URL index so pasting a Telegram/Instagram/YouTube link matches logged entries
+    url_lookup = [
+        {
+            "url_norm": r["source_url"].split("?", 1)[0].rstrip("/").lower(),
+            "title": f"{r['source_name']} → {r['target_name']}",
+            "href": reverse("record", kwargs={"locale": locale, "slug": r["id"]}),
+        }
+        for r in records
+        if r.get("source_url")
+    ]
+
     return render(
         request,
         "home.html",
@@ -181,11 +216,19 @@ def locale_home(request, locale):
             "creators_total": active_creators,
             "brands_total": active_brands,
             "disclosed_total": disclosed_total,
+            "undisclosed_total": undisclosed_total,
+            "own_ventures_total": own_ventures_total,
+            "promo_total": len(promo_codes_all),
+            "promo_codes": promo_codes[:4],
             "waves": waves,
+            "top_wave": waves[0] if waves else None,
             "sectors": sectors,
             "recent_records": recent,
             "vanished_records": vanished,
-            "offer_samples": offers,
+            "offer_samples": all_offers[:6],
+            "timeline": timeline,
+            "signal_data": signal_data,
+            "url_lookup": url_lookup,
             "search_items": _search_index_items(locale, records),
             "og_title": f"Ortida — {LABELS['home_title']}",
             "og_description": str(LABELS["home_deck"]),
@@ -204,23 +247,41 @@ def creator_detail(request, locale, slug):
     own_ventures = [r for r in records if r["kind"] in OWN_VENTURE_KINDS]
     third_party_records = [r for r in records if r["kind"] not in OWN_VENTURE_KINDS]
     stats = entity_fact_strip(records, self_node_id=f"creator-{creator.slug}")
+    disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100) if stats["total"] else 0
     ego_graph = ego_graph_for_entity(f"creator-{creator.slug}", all_records, locale=locale)
+    partners_seen: dict[str, dict] = {}
+    for r in records:
+        if r["target_slug"] not in partners_seen:
+            partners_seen[r["target_slug"]] = {
+                "name": r["target_name"],
+                "slug": r["target_slug"],
+                "initials": initials_for(r["target_name"]),
+                "count": 0,
+            }
+        partners_seen[r["target_slug"]]["count"] += 1
+    partners = sorted(partners_seen.values(), key=lambda x: (-x["count"], x["name"].casefold()))[:12]
+    verdict = entity_verdict(creator.display_name, stats, is_creator=True, locale=locale)
     return render(
         request,
         "creator.html",
         {
             "creator": creator,
+            "initials": initials_for(creator.display_name),
             "records": records,
             "own_ventures": own_ventures,
             "third_party_records": third_party_records,
             "stats": stats,
+            "disclosed_pct": disclosed_pct,
+            "verdict": verdict,
+            "partners": partners,
             "primary_review": primary_review(creator),
             "risk_label": RISK_LABELS.get(creator.risk_level, ""),
             "counterpart_count": len({r["destination"] for r in records}),
             "dated_records": [r for r in records if r["source_date"]],
             "ego_graph": ego_graph,
+            "telegram_share_url": _telegram_share_url(request, f"{creator.display_name} — Ortida"),
             "og_title": f"{creator.display_name} — Ortida",
-            "og_description": f"{creator.get_platform_display()} · @{creator.handle} · {stats['total']} {LABELS['observations']}",
+            "og_description": verdict,
             "og_image": _og_url(request, "og_creator", locale=locale, slug=creator.slug),
         },
     )
@@ -243,21 +304,40 @@ def brand_detail(request, locale, slug):
         if r["target_slug"] == target.pk or (r["source_is_target"] and r["source_slug"] == target.pk)
     ]
     stats = entity_fact_strip(records, self_node_id=f"target-{target.slug}")
+    disclosed_pct = round((stats["disclosed"] / stats["total"]) * 100) if stats["total"] else 0
     timeline = monthly_timeline(records)
     shared = shared_brands_for_target(target.slug, all_records, limit=6)
     ego_graph = ego_graph_for_entity(f"target-{target.slug}", all_records, locale=locale)
     sub_targets = list(target.sub_targets.filter(merged_into__isnull=True).order_by("display_name"))
+
+    partners_seen: dict[str, dict] = {}
+    for r in records:
+        if not r["source_is_target"] and r["target_slug"] == target.pk:
+            if r["source_slug"] not in partners_seen:
+                partners_seen[r["source_slug"]] = {
+                    "name": r["source_name"],
+                    "slug": r["source_slug"],
+                    "initials": initials_for(r["source_name"]),
+                    "count": 0,
+                }
+            partners_seen[r["source_slug"]]["count"] += 1
+    partners = sorted(partners_seen.values(), key=lambda x: (-x["count"], x["name"].casefold()))[:12]
+    verdict = entity_verdict(target.display_name, stats, is_creator=False, locale=locale)
     return render(
         request,
         "brand.html",
         {
             "target": target,
+            "initials": initials_for(target.display_name),
             "kind_label": PREVIEW_KINDS.get(target.kind, target.kind),
             "sector_label": SECTOR_LABELS.get(target.sector, target.sector),
             "risk_label": RISK_LABELS.get(target.risk_level, ""),
             "sub_targets": sub_targets,
             "records": records,
             "stats": stats,
+            "disclosed_pct": disclosed_pct,
+            "verdict": verdict,
+            "partners": partners,
             "timeline": timeline,
             "shared_brands": shared,
             "ego_graph": ego_graph,
@@ -266,8 +346,9 @@ def brand_detail(request, locale, slug):
                 for r in records
             }),
             "dated_records": [r for r in records if r["source_date"]],
+            "telegram_share_url": _telegram_share_url(request, f"{target.display_name} — Ortida"),
             "og_title": f"{target.display_name} — Ortida",
-            "og_description": f"{SECTOR_LABELS.get(target.sector, '')} · {stats['total']} {LABELS['observations']}",
+            "og_description": verdict,
             "og_image": _og_url(request, "og_brand", locale=locale, slug=target.slug),
         },
     )
@@ -353,6 +434,7 @@ def record_detail(request, locale, slug):
             "submitted_notice": submitted_notice,
             "rate_error": rate_error,
             "citation_text": citation_text,
+            "telegram_share_url": _telegram_share_url(request, f"{record['source_name']} → {record['target_name']} · Ortida"),
             "og_title": f"{record['source_name']} → {record['target_name']} · {record['kind_label']}",
             "og_description": record["evidence_quote"] or record["summary"],
             "og_image": _og_url(request, "og_record", locale=locale, slug=record["id"]),
@@ -538,11 +620,32 @@ def records_json(request, locale):
 
 @require_GET
 def offers_index(request, locale):
-    """Searchable archive of documented promo codes and historical commercial offers."""
+    """Searchable archive of documented promo codes (deduplicated with counts) and general commercial offers."""
     set_locale(request, locale)
     term = request.GET.get("q", "")[:120].strip()
     records = offer_records(preview_records(locale=locale), term)
-    return render(request, "offers.html", {"records": records, "term": term})
+    grouped_codes: dict[tuple[str, str], dict] = {}
+    for r in records:
+        if not r.get("promo_code"):
+            continue
+        key = (r["promo_code"].strip().upper(), r["target_slug"])
+        if key not in grouped_codes:
+            grouped_codes[key] = {**r, "post_count": 1}
+        else:
+            grouped_codes[key]["post_count"] += 1
+    code_records = list(grouped_codes.values())
+    other_offers = [r for r in records if not r.get("promo_code")]
+    return render(
+        request,
+        "offers.html",
+        {
+            "records": records,
+            "code_records": code_records,
+            "code_mentions_total": sum(1 for r in records if r.get("promo_code")),
+            "other_offers": other_offers,
+            "term": term,
+        },
+    )
 
 
 @require_GET
@@ -639,9 +742,11 @@ class PublicSubmissionForm(forms.Form):
 
 @require_http_methods(["GET", "POST"])
 def submit_tip(request, locale):
-    """Public post submission form feeding the staff review queue."""
+    """Public post submission form feeding the staff review queue (accepts ?url= pre-fill)."""
     set_locale(request, locale)
-    form = PublicSubmissionForm(request.POST if request.method == "POST" else None)
+    prefill_url = request.GET.get("url", "").strip()[:500]
+    initial = {"source_url": prefill_url} if prefill_url.startswith(("https://", "http://")) else None
+    form = PublicSubmissionForm(request.POST if request.method == "POST" else None, initial=initial)
     submitted = request.GET.get("sent") == "1"
     rate_error = False
     if request.method == "POST" and form.is_valid():
@@ -725,11 +830,11 @@ def og_home_image(request, locale):
         kicker=str(LABELS["home_kicker"]),
         title=str(LABELS["home_title"]),
         body=str(LABELS["home_deck"]),
-        stamp_text=f"{len(records)} {LABELS['observations']}",
+        stamp_text=f"{len(records)} {LABELS['count_record']}",
         stamp_tone="cobalt",
         meta_items=[
-            f"{CreatorPreviewProfile.objects.count()} {LABELS['creators']}",
-            f"{len({r['target_slug'] for r in records})} {LABELS['organizations']}",
+            f"{CreatorPreviewProfile.objects.count()} {LABELS['count_creator']}",
+            f"{len({r['target_slug'] for r in records})} {LABELS['count_brand']}",
         ],
     )
     return HttpResponse(png, content_type="image/png")
@@ -813,11 +918,11 @@ def og_brand_image(request, locale, slug):
         kicker=str(SECTOR_LABELS.get(target.sector, target.sector)),
         title=target.display_name,
         body=body,
-        stamp_text=f"{stats['counterparts']} {LABELS['counterparts']}",
+        stamp_text=f"{stats['counterparts']} {LABELS['count_creator']}",
         stamp_tone="ochre" if stats["counterparts"] >= 3 else "cobalt",
         meta_items=[
-            f"{stats['total']} {LABELS['observations']}",
-            f"{LABELS['disclosed_count']}: {stats['disclosed']}",
+            f"{stats['total']} {LABELS['count_record']}",
+            f"{LABELS['ad_disclosure']}: {stats['disclosed']}",
         ],
     )
     return HttpResponse(png, content_type="image/png")

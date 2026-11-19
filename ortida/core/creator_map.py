@@ -33,6 +33,82 @@ AD_KINDS = frozenset({"promotion", "campaign", "high_risk_promo"})
 OWN_VENTURE_KINDS = frozenset({"founding", "affiliated_with"})
 
 
+def initials_for(name: str) -> str:
+    """Return a clean 1–2 character monogram for avatar circles (handles Uzbek o‘/g‘ cleanly)."""
+    cleaned = (name or "").replace("‘", "").replace("'", "").replace("’", "").strip()
+    parts = [p for p in cleaned.replace(".", " ").replace("-", " ").split() if p and p[0].isalnum()]
+    if not parts:
+        return "OR"
+    if len(parts) == 1:
+        return parts[0][:2].upper()
+    return (parts[0][0] + parts[1][0]).upper()
+
+
+def entity_verdict(name: str, stats: dict[str, int], *, is_creator: bool, locale: str = "uz") -> str:
+    """Return a single neutral, strictly factual plain-language summary for a creator or brand."""
+    total = stats.get("total", 0)
+    partners = stats.get("counterparts", 0)
+    disclosed = stats.get("disclosed", 0)
+    own = stats.get("own_ventures", 0)
+    if total == 0:
+        if locale == "ru":
+            return f"По профилю {name} пока нет опубликованных записей."
+        if locale == "en":
+            return f"No public records are logged for {name} yet."
+        return f"{name} bo‘yicha hozircha ochiq dalil qayd etilmagan."
+
+    if locale == "ru":
+        if is_creator:
+            parts = [f"Зафиксировано {total} записей с участием {partners} брендов и организаций."]
+            if own:
+                parts.append(f"Из них {own} — собственные проекты или основательские связи.")
+            if disclosed:
+                parts.append(f"Пометка рекламы указана в {disclosed} публикациях.")
+            else:
+                parts.append("Явная пометка «реклама» в этих публикациях не зафиксирована.")
+            return " ".join(parts)
+        parts = [f"{name} упоминается в {total} записях у {partners} авторов."]
+        if disclosed:
+            parts.append(f"Пометка рекламы есть в {disclosed} из {total} записей.")
+        else:
+            parts.append("Ни в одной записи не зафиксирована явная пометка рекламы.")
+        return " ".join(parts)
+
+    if locale == "en":
+        if is_creator:
+            parts = [f"{total} documented records across {partners} brands and organizations."]
+            if own:
+                parts.append(f"{own} linked as own ventures or founder roles.")
+            if disclosed:
+                parts.append(f"Explicit ad label recorded in {disclosed} entries.")
+            else:
+                parts.append("No explicit ad disclosure label recorded in these entries.")
+            return " ".join(parts)
+        parts = [f"{name} appears in {total} documented records across {partners} creators."]
+        if disclosed:
+            parts.append(f"Explicit ad disclosure appears in {disclosed} of {total} entries.")
+        else:
+            parts.append("No explicit ad disclosure label was recorded in these entries.")
+        return " ".join(parts)
+
+    if is_creator:
+        parts = [f"{partners} ta brend va tashkilot bo‘yicha {total} ta ochiq dalil qayd etilgan."]
+        if own:
+            parts.append(f"Shundan {own} tasi — o‘z biznesi yoki asoschilik bog‘liqligi.")
+        if disclosed:
+            parts.append(f"{disclosed} ta postda rasmiy reklama belgisi bor.")
+        else:
+            parts.append("Ushbu postlarda rasmiy reklama belgisi qayd etilmagan.")
+        return " ".join(parts)
+
+    parts = [f"{partners} nafar bloger tomonidan {total} ta postda targ‘ib qilingan."]
+    if disclosed:
+        parts.append(f"Shundan {disclosed} tasida rasmiy reklama belgisi ko‘rsatilgan.")
+    else:
+        parts.append("Birortasida rasmiy reklama belgisi qayd etilmagan.")
+    return " ".join(parts)
+
+
 def source_url(url: str) -> str:
     return (url or "").split("#", 1)[0]
 
@@ -300,13 +376,15 @@ def entity_fact_strip(records: list[dict], *, self_node_id: str | None = None) -
     }
 
 
-def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8) -> list[dict]:
-    """Return brands/organizations promoted or credited across multiple distinct creators."""
+def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8, locale: str = "uz") -> list[dict]:
+    """Return commercial brands promoted across multiple distinct creators (filtering out awards/shows)."""
     by_target: dict[str, list[dict]] = defaultdict(list)
     for rec in records:
         if rec["source_is_target"]:
             continue
-        if rec["kind"] in {"award"}:
+        if rec["kind"] in {"award", "credit"}:
+            continue
+        if rec["target"].kind in {"event"}:
             continue
         by_target[rec["target_slug"]].append(rec)
 
@@ -319,6 +397,21 @@ def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8
             continue
         target = items[0]["target"]
         dates = [item["source_date"] for item in items if item["source_date"]]
+        disclosed_count = sum(1 for item in items if item["has_disclosure"])
+        rec_count = len(items)
+        disclosed_pct = round((disclosed_count / rec_count) * 100) if rec_count else 0
+        creator_list = list(creators.values())
+        chips = [
+            {
+                "name": c.display_name,
+                "initials": initials_for(c.display_name),
+                "slug": c.slug,
+                "tone": f"t{(idx % 4) + 1}",
+            }
+            for idx, c in enumerate(creator_list[:4])
+        ]
+        # Prefer commercial brands over media shows when sorting
+        is_media_show = target.kind == "media"
         waves.append({
             "target": target,
             "slug": slug,
@@ -326,17 +419,86 @@ def campaign_waves(records: list[dict], *, min_creators: int = 2, limit: int = 8
             "sector": target.sector,
             "sector_label": SECTOR_LABELS.get(target.sector, target.sector),
             "creator_count": len(creators),
-            "creators": list(creators.values())[:6],
-            "record_count": len(items),
-            "disclosed_count": sum(1 for item in items if item["has_disclosure"]),
+            "creators": creator_list[:6],
+            "creator_chips": chips,
+            "extra_creators": max(0, len(creator_list) - 4),
+            "record_count": rec_count,
+            "disclosed_count": disclosed_count,
+            "disclosed_pct": disclosed_pct,
+            "disclosed_svg_w": max(0, round((disclosed_pct / 100) * 100)),
+            "verdict": entity_verdict(
+                target.display_name,
+                {"total": rec_count, "counterparts": len(creators), "disclosed": disclosed_count, "own_ventures": 0},
+                is_creator=False,
+                locale=locale,
+            ),
             "latest_date": max(dates) if dates else None,
             "earliest_date": min(dates) if dates else None,
+            "is_media_show": is_media_show,
         })
     waves.sort(
-        key=lambda w: (w["creator_count"], w["record_count"], w["latest_date"] or date.min),
+        key=lambda w: (not w["is_media_show"], w["creator_count"], w["record_count"], w["latest_date"] or date.min),
         reverse=True,
     )
     return waves[:limit]
+
+
+def homepage_signal_cards(records: list[dict], waves: list[dict]) -> dict:
+    """Structured real-data payload driving the animated Design C homepage visual story frames."""
+    top_wave = waves[0] if waves else None
+    burst = None
+    if top_wave:
+        burst = {
+            "brand": top_wave["name"],
+            "slug": top_wave["slug"],
+            "sector": str(top_wave["sector_label"]),
+            "creator_count": top_wave["creator_count"],
+            "record_count": top_wave["record_count"],
+            "disclosed_count": top_wave["disclosed_count"],
+            "creators": [c.display_name for c in top_wave["creators"][:8]],
+        }
+
+    own_pairs = []
+    seen_own_creators: set[str] = set()
+    for r in records:
+        if r["kind"] in OWN_VENTURE_KINDS and not r["source_is_target"]:
+            if r["source_slug"] not in seen_own_creators:
+                seen_own_creators.add(r["source_slug"])
+                own_pairs.append({"a": r["source_name"], "b": r["target_name"], "own": True})
+        if len(own_pairs) >= 2:
+            break
+    # Fallback if only 1 distinct founder exists
+    if len(own_pairs) < 2:
+        for r in records:
+            if r["kind"] in OWN_VENTURE_KINDS and not r["source_is_target"]:
+                item = {"a": r["source_name"], "b": r["target_name"], "own": True}
+                if item not in own_pairs:
+                    own_pairs.append(item)
+            if len(own_pairs) >= 2:
+                break
+    # Pick a crisp, short contrasting third-party promotion pair in the middle
+    contrast_pair = None
+    for r in records:
+        if r["kind"] in AD_KINDS and not r["source_is_target"] and len(r["target_name"]) <= 16:
+            contrast_pair = {"a": r["source_name"], "b": r["target_name"], "own": False}
+            break
+    if contrast_pair is None:
+        for r in records:
+            if r["kind"] in AD_KINDS and not r["source_is_target"]:
+                contrast_pair = {"a": r["source_name"], "b": r["target_name"], "own": False}
+                break
+    own_visual = []
+    if own_pairs:
+        own_visual.append(own_pairs[0])
+    if contrast_pair:
+        own_visual.append(contrast_pair)
+    if len(own_pairs) > 1:
+        own_visual.append(own_pairs[1])
+
+    return {
+        "burst": burst,
+        "own_pairs": own_visual,
+    }
 
 
 def sector_summary(records: list[dict]) -> list[dict]:
@@ -560,46 +722,87 @@ def map_context(locale: str = "uz"):
 
     for node in nodes:
         node["records"] = by_node[node["id"]]
+        node["initials"] = initials_for(node["name"])
         node["kind_label"] = PREVIEW_KINDS.get(node["kind"], node["kind"])
         node["counterpart_count"] = len({
             r["destination"] if r["source"] == node["id"] else r["source"]
             for r in node["records"]
         })
-        years = [r["source_date"].year for r in node["records"] if r.get("source_date")]
-        if years:
-            y_min, y_max = min(years), max(years)
+        node["disclosed_count"] = sum(1 for r in node["records"] if r["has_disclosure"])
+        node["own_count"] = sum(1 for r in node["records"] if r["kind"] in OWN_VENTURE_KINDS)
+        node["promo_count"] = sum(1 for r in node["records"] if r.get("promo_code"))
+        node["is_wave_brand"] = node["kind"] != "creator" and node["counterpart_count"] >= 2
+        node["url"] = (
+            f"/{locale}/creators/{node['profile'].slug}"
+            if node.get("profile")
+            else f"/{locale}/brands/{node['target'].slug}"
+        )
+        dates = [r["source_date"] for r in node["records"] if r.get("source_date")]
+        if dates:
+            y_min, y_max = min(d.year for d in dates), max(d.year for d in dates)
             node["year_span"] = f"{y_min}–{y_max}" if y_min != y_max else str(y_min)
+            node["first_date"] = min(dates).isoformat()
         else:
             node["year_span"] = ""
+            node["first_date"] = ""
 
     kinds = Counter(node["kind"] for node in nodes)
     relations = Counter(record["kind"] for record in records)
-    featured = [
-        next((record for record in records if record["kind"] == kind), None)
-        for kind in ("founding", "campaign", "promotion", "collaboration")
-    ]
+
+    # Smart Uzbekistan consumer featured picks (prefer active local creator-brand records)
+    uz_records = [r for r in records if not r["source_is_target"] and r["target_slug"] not in {"binance"}]
+    pool = uz_records or records
+    featured = []
+    seen_feat_targets: set[str] = set()
+    for kind in ("campaign", "promotion", "founding", "collaboration"):
+        match = next(
+            (r for r in pool if r["kind"] == kind and r["target_slug"] not in seen_feat_targets),
+            None,
+        )
+        if match:
+            featured.append(match)
+            seen_feat_targets.add(match["target_slug"])
+
+    dated_months = sorted({r["source_date"].strftime("%Y-%m") for r in records if r.get("source_date")})
+
     return {
         "nodes": nodes,
         "records": records,
         "links": links,
-        "featured": [record for record in featured if record][:4],
+        "featured": featured[:4],
         "kind_counts": [(kind, label, kinds[kind]) for kind, label in PREVIEW_KINDS.items() if kinds[kind]],
         "relation_counts": [(kind, label, relations[kind]) for kind, label in PREVIEW_RELATIONS.items() if relations[kind]],
         "sector_counts": sector_summary(records),
         "high_risk_count": sum(1 for record in records if record["is_high_risk"]),
         "source_count": len({record["source_url"] for record in records}),
+        "wave_brand_count": sum(1 for n in nodes if n["is_wave_brand"]),
+        "own_count": sum(1 for r in records if r["kind"] in OWN_VENTURE_KINDS),
+        "promo_count": sum(1 for r in records if r.get("promo_code")),
+        "disclosed_count": sum(1 for r in records if r["has_disclosure"]),
         "graph": {
+            "months": dated_months,
             "nodes": [
                 {
                     "id": node["id"],
                     "label": node["name"],
+                    "initials": node["initials"],
                     "kind": node["kind"],
+                    "kind_label": str(node["kind_label"]),
                     "sector": node.get("sector", ""),
+                    "sector_label": str(SECTOR_LABELS.get(node.get("sector", ""), "")) if node.get("sector") else "",
                     "risk_level": node["risk_level"],
                     "high_risk": node["high_risk"],
                     "platform": node.get("platform", ""),
                     "specialty": node.get("specialty", ""),
                     "year_span": node["year_span"],
+                    "first_date": node["first_date"],
+                    "record_count": len(node["records"]),
+                    "counterpart_count": node["counterpart_count"],
+                    "disclosed_count": node["disclosed_count"],
+                    "own_count": node["own_count"],
+                    "promo_count": node["promo_count"],
+                    "is_wave_brand": node["is_wave_brand"],
+                    "url": node["url"],
                     "degree": len({(r["source"], r["destination"]) for r in node["records"]}),
                 }
                 for node in nodes
@@ -612,13 +815,24 @@ def map_context(locale: str = "uz"):
                     "kind": link["kind"],
                     "kind_label": str(PREVIEW_RELATIONS.get(link["kind"], link["kind"])),
                     "high_risk": link["high_risk"],
+                    "is_own": link["kind"] in OWN_VENTURE_KINDS,
+                    "has_disclosure": any(r["has_disclosure"] for r in link["records"]),
+                    "has_promo": any(bool(r.get("promo_code")) for r in link["records"]),
+                    "promo_codes": [r["promo_code"] for r in link["records"] if r.get("promo_code")],
                     "sector": link["first"].get("sector", "other"),
+                    "earliest_date": min(
+                        (r["source_date"].isoformat() for r in link["records"] if r.get("source_date")),
+                        default="",
+                    ),
                     "records": [
                         {
                             "id": r["id"],
                             "date": r["source_date"].isoformat() if r["source_date"] else "",
+                            "month": r["source_date"].strftime("%Y-%m") if r["source_date"] else "",
                             "url": r["source_url"],
                             "high_risk": r["is_high_risk"],
+                            "has_disclosure": r["has_disclosure"],
+                            "promo_code": r.get("promo_code", ""),
                             "sector": r.get("sector", "other"),
                             "lookup": search_key(
                                 f"{r['source_name']} {r['target_name']} {r['summary']} {r.get('promo_code', '')}"
@@ -645,7 +859,9 @@ def ego_graph_for_entity(entity_node_id: str, records: list[dict], *, locale: st
             node_map[r["source"]] = {
                 "id": r["source"],
                 "label": r["source_name"],
+                "initials": initials_for(r["source_name"]),
                 "kind": r["creator"].kind if r["source_is_target"] else "creator",
+                "platform": "" if r["source_is_target"] else r["creator"].platform,
                 "focus": r["source"] == entity_node_id,
                 "url": f"/{locale}/brands/{r['source_slug']}" if r["source_is_target"] else f"/{locale}/creators/{r['source_slug']}",
             }
@@ -653,7 +869,9 @@ def ego_graph_for_entity(entity_node_id: str, records: list[dict], *, locale: st
             node_map[r["destination"]] = {
                 "id": r["destination"],
                 "label": r["target_name"],
+                "initials": initials_for(r["target_name"]),
                 "kind": r["target"].kind,
+                "platform": "",
                 "focus": r["destination"] == entity_node_id,
                 "url": f"/{locale}/brands/{r['target_slug']}",
             }
@@ -664,6 +882,9 @@ def ego_graph_for_entity(entity_node_id: str, records: list[dict], *, locale: st
             "source": src,
             "target": dst,
             "kind": kind,
+            "is_own": kind in OWN_VENTURE_KINDS,
+            "has_disclosure": any(item["has_disclosure"] for item in items),
+            "count": len(items),
             "label": str(PREVIEW_RELATIONS.get(kind, kind)) + (f" ×{len(items)}" if len(items) > 1 else ""),
             "url": f"/{locale}/records/{items[0]['id']}",
         }

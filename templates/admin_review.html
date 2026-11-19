@@ -14,7 +14,7 @@
           <span class="mono muted text-sm">Signed in: <strong>{{ request.user.get_username }}</strong></span>
           <form method="post" action="{% url 'admin_logout' locale=locale %}">
             {% csrf_token %}
-            <button class="btn btn-outline btn-small" type="submit">Sign out</button>
+            <button class="btn btn-soft btn-small" type="submit">Sign out</button>
           </form>
         {% else %}
           <a class="btn btn-primary btn-small" href="{% url 'admin_login' locale=locale %}">Sign in to review</a>
@@ -65,8 +65,8 @@
         {% for size in page_sizes %}<option value="{{ size }}"{% if f.per_page == size %} selected{% endif %}>{{ size }}</option>{% endfor %}
       </select>
     </label>
-    <button class="btn btn-outline btn-small" type="submit">Apply</button>
-    <a class="btn btn-outline btn-small" href="?status={{ f.status }}">Reset</a>
+    <button class="btn btn-soft btn-small" type="submit">Apply</button>
+    <a class="btn btn-soft btn-small" href="?status={{ f.status }}">Reset</a>
   </form>
 
   {% if top_entities %}
@@ -87,8 +87,8 @@
         <label><input type="checkbox" data-select-all> Select page</label>
         <span><strong data-selected-count>0</strong> selected</span>
         <button type="submit" name="decision" value="accept" class="btn btn-primary btn-small" data-bulk disabled>Accept selected</button>
-        <button type="submit" name="decision" value="reject" class="btn btn-outline btn-small" data-bulk disabled>Reject selected</button>
-        <button type="submit" name="decision" value="reopen" class="btn btn-outline btn-small" data-bulk disabled>Undo selected</button>
+        <button type="submit" name="decision" value="reject" class="btn btn-soft btn-small" data-bulk disabled>Reject selected</button>
+        <button type="submit" name="decision" value="reopen" class="btn btn-soft btn-small" data-bulk disabled>Undo selected</button>
         <span class="review-keys">J/K move · X select · A accept · R reject · U undo</span>
       </form>
     {% else %}
@@ -110,10 +110,10 @@
               <a href="{{ item.target_page }}" target="_blank" rel="noopener">{{ item.target_name }}</a>
             </p>
             <div class="obs-badges mb-6">
-              <span class="stamp stamp-cobalt">{{ item.kind_label }}</span>
-              <span class="stamp">{{ item.provenance }}</span>
-              {% if item.table == "target" %}<span class="stamp">org → org</span>{% endif %}
-              <span class="stamp" data-row-status>{{ item.status_label }}{% if item.reviewed_by %} · {{ item.reviewed_by }}{% endif %}</span>
+              <span class="pill pill-cobalt">{{ item.kind_label }}</span>
+              <span class="pill">{{ item.provenance }}</span>
+              {% if item.table == "target" %}<span class="pill">org → org</span>{% endif %}
+              <span class="pill" data-row-status>{{ item.status_label }}{% if item.reviewed_by %} · {{ item.reviewed_by }}{% endif %}</span>
             </div>
             {% if item.evidence_quote %}<blockquote class="review-quote">«{{ item.evidence_quote }}»</blockquote>{% endif %}
             <p class="text-body mb-6">{{ item.summary }}</p>
@@ -134,8 +134,8 @@
                 <input type="hidden" name="next" value="{{ request.get_full_path }}">
                 <input type="hidden" name="item" value="{{ item.key }}">
                 <button type="submit" name="decision" value="accept" class="btn btn-primary btn-small">Accept</button>
-                <button type="submit" name="decision" value="reject" class="btn btn-outline btn-small">Reject</button>
-                <button type="submit" name="decision" value="reopen" class="btn btn-outline btn-small">Undo</button>
+                <button type="submit" name="decision" value="reject" class="btn btn-soft btn-small">Reject</button>
+                <button type="submit" name="decision" value="reopen" class="btn btn-soft btn-small">Undo</button>
               </form>
             {% endif %}
           </div>
@@ -145,9 +145,9 @@
 
     {% if pages > 1 %}
     <div class="masthead-actions mt-16">
-      {% if prev_query %}<a class="btn btn-outline btn-small" href="?{{ prev_query }}#queue">← Previous</a>{% endif %}
+      {% if prev_query %}<a class="btn btn-soft btn-small" href="?{{ prev_query }}#queue">← Previous</a>{% endif %}
       <span class="mono muted text-sm">Page {{ page }} of {{ pages }}</span>
-      {% if next_query %}<a class="btn btn-outline btn-small" href="?{{ next_query }}#queue">Next →</a>{% endif %}
+      {% if next_query %}<a class="btn btn-soft btn-small" href="?{{ next_query }}#queue">Next →</a>{% endif %}
     </div>
     {% endif %}
   </section>
@@ -155,7 +155,7 @@
   {% if can_review %}
   <section class="admin-panel-grid">
     <div id="merge-tool" class="admin-box">
-      <p class="kicker">Data hygiene</p>
+      <p class="eyebrow">Data hygiene</p>
       <h2>Merge duplicate organizations</h2>
       <p class="muted text-body-sm">Moves all connections and aliases to the surviving brand and installs a permanent 301 redirect.</p>
       <form method="post" class="editorial-form" data-native-submit>
@@ -179,7 +179,7 @@
     </div>
 
     <div id="community-tips" class="admin-box">
-      <p class="kicker">Community intake</p>
+      <p class="eyebrow">Community intake</p>
       <h2>Pending public tips ({{ pending_submissions|length }})</h2>
       <ul class="plain-link-list">
         {% for sub in pending_submissions %}
@@ -192,7 +192,7 @@
             <input type="hidden" name="submission_id" value="{{ sub.id }}">
             <input type="hidden" name="next" value="{{ request.get_full_path }}">
             <button type="submit" name="decision" value="convert" class="btn btn-primary btn-small">Mark handled</button>
-            <button type="submit" name="decision" value="dismiss" class="btn btn-outline btn-small">Dismiss</button>
+            <button type="submit" name="decision" value="dismiss" class="btn btn-soft btn-small">Dismiss</button>
           </form>
         </li>
         {% empty %}
@@ -203,7 +203,7 @@
   </section>
 
   <section id="community-replies" class="admin-box">
-    <p class="kicker">Right of reply &amp; corrections</p>
+    <p class="eyebrow">Right of reply &amp; corrections</p>
     <h2>Pending record responses ({{ pending_responses|length }})</h2>
     <ul class="plain-link-list">
       {% for resp in pending_responses %}
@@ -217,7 +217,7 @@
           <input type="hidden" name="response_id" value="{{ resp.id }}">
           <input type="hidden" name="next" value="{{ request.get_full_path }}">
           <button type="submit" name="decision" value="publish" class="btn btn-primary btn-small">Publish response</button>
-          <button type="submit" name="decision" value="reject" class="btn btn-outline btn-small">Reject</button>
+          <button type="submit" name="decision" value="reject" class="btn btn-soft btn-small">Reject</button>
         </form>
       </li>
       {% empty %}

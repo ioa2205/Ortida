@@ -1,1487 +1,75 @@
 {
-  "Staff sign-in": [
-    "Xodimlar uchun kirish",
-    "Вход для сотрудников"
-  ],
-  "Authenticator code": [
-    "Autentifikator kodi",
-    "Код из приложения-аутентификатора"
-  ],
-  "Sign in": [
-    "Kirish",
-    "Войти"
-  ],
-  "Sign out": [
-    "Chiqish",
-    "Выйти"
-  ],
-  "Editorial drafts": [
-    "Tahririyat qoralamalari",
-    "Редакционные черновики"
-  ],
-  "Recent drafts": [
-    "So‘nggi qoralamalar",
-    "Последние черновики"
-  ],
-  "Awaiting review": [
-    "Ko‘rib chiqilmoqda",
-    "На рассмотрении"
-  ],
-  "Submit for review": [
-    "Ko‘rib chiqishga yuborish",
-    "Отправить на рассмотрение"
-  ],
-  "There are no drafts for your role.": [
-    "Sizning rolingiz uchun qoralamalar yo‘q.",
-    "Для вашей роли нет черновиков."
-  ],
-  "This draft needs complete evidence before submission.": [
-    "Yuborishdan oldin qoralama dalillarini to‘ldiring.",
-    "Перед отправкой добавьте все необходимые доказательства."
-  ],
-  "Check your username, password and authenticator code.": [
-    "Login, parol va autentifikator kodini tekshiring.",
-    "Проверьте имя пользователя, пароль и код аутентификатора."
-  ],
-  "Disputed field": [
-    "Bahsli maydon",
-    "Оспариваемое поле"
-  ],
-  "Identity / account": [
-    "Shaxs / akkaunt",
-    "Личность / аккаунт"
-  ],
-  "Relationship / compensation": [
-    "Aloqa / haq",
-    "Связь / вознаграждение"
-  ],
-  "Date / scope": [
-    "Sana / doira",
-    "Дата / область"
-  ],
-  "Evidence / rights": [
-    "Dalil / huquqlar",
-    "Доказательства / права"
-  ],
-  "Other": [
-    "Boshqa",
-    "Другое"
-  ],
-  "Explanation": [
-    "Izoh",
-    "Объяснение"
-  ],
-  "Subject": [
-    "Subyekt",
-    "Субъект"
-  ],
-  "Target": [
-    "Obyekt",
-    "Объект"
-  ],
-  "Dates": [
-    "Sanalar",
-    "Даты"
-  ],
-  "Financial stage": [
-    "Moliyaviy bosqich",
-    "Финансовый этап"
-  ],
-  "Compensation": [
-    "Haq turi",
-    "Вознаграждение"
-  ],
-  "Amount": [
-    "Summa",
-    "Сумма"
-  ],
-  "Ownership basis": [
-    "Egalik asosi",
-    "Основание владения"
-  ],
-  "Share": [
-    "Ulush",
-    "Доля"
-  ],
-  "Source publication date": [
-    "Manba e’lon qilingan sana",
-    "Дата публикации источника"
-  ],
-  "Whether compensation was received is not established.": [
-    "Haq olingani tasdiqlanmagan.",
-    "Получение вознаграждения не установлено."
-  ],
-  "Whether cash compensation was received is not established.": [
-    "Pul shaklida haq olingani tasdiqlanmagan.",
-    "Получение денежного вознаграждения не установлено."
-  ],
-  "Completion of payment is not established.": [
-    "To‘lov yakunlangani tasdiqlanmagan.",
-    "Завершение платежа не установлено."
-  ],
-  "The amount is not established.": [
-    "Summa tasdiqlanmagan.",
-    "Сумма не установлена."
-  ],
-  "No broader relationship is established beyond this documented scope.": [
-    "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan.",
-    "Более широкая связь за пределами документированной области не установлена."
-  ],
-  "Request received": [
-    "So‘rov qabul qilindi",
-    "Запрос получен"
-  ],
-  "Submitted": [
-    "Yuborilgan",
-    "Отправлено"
-  ],
-  "Synthetic rehearsal. This private receipt is accessible only in the browser session that submitted it.": [
-    "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer seansida ochiladi.",
-    "Учебный пример. Эта личная квитанция доступна только в сеансе браузера, отправившем запрос."
-  ],
-  "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised.": [
-    "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi.",
-    "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
-  ],
-  "Status": [
-    "Holat",
-    "Статус"
-  ],
-  "Language": [
-    "Til",
-    "Язык"
-  ],
-  "Skip to main content": [
-    "Asosiy mazmunga o‘tish",
-    "Перейти к основному содержанию"
-  ],
-  "Explore": [
-    "O‘rganish",
-    "Исследовать"
-  ],
-  "Methodology": [
-    "Metodologiya",
-    "Методология"
-  ],
-  "Coverage": [
-    "Qamrov",
-    "Охват"
-  ],
-  "Fictional demonstration · No real-world claims": [
-    "To‘qima namuna · Haqiqiy shaxslar haqida da’vo yo‘q",
-    "Вымышленные примеры · Не утверждения о реальных лицах"
-  ],
-  "Creators": [
-    "Blogerlar",
-    "Авторы"
-  ],
-  "Preview · Public profile references": [
-    "Sinov ko‘rinishi · Ochiq profillar",
-    "Предпросмотр · Открытые профили"
-  ],
-  "Name or @handle": [
-    "Ism yoki @foydalanuvchi",
-    "Имя или @аккаунт"
-  ],
-  "Platform": [
-    "Platforma",
-    "Платформа"
-  ],
-  "All platforms": [
-    "Barcha platformalar",
-    "Все платформы"
-  ],
-  "profiles shown": [
-    "ta profil ko‘rsatildi",
-    "профилей в списке"
-  ],
-  "No creators match these filters.": [
-    "Bu filtrlarga mos blogerlar topilmadi.",
-    "По этим фильтрам авторы не найдены."
-  ],
-  "Back to creators": [
-    "Blogerlar ro‘yxatiga qaytish",
-    "К списку авторов"
-  ],
-  "Open account": [
-    "Profilni ochish",
-    "Открыть аккаунт"
-  ],
-  "Profile reference": [
-    "Profil manbasi",
-    "Источник профиля"
-  ],
-  "Source checked": [
-    "Manba tekshirilgan sana",
-    "Дата проверки источника"
-  ],
-  "Index": [
-    "Ro‘yxat",
-    "Указатель"
-  ],
-  "Creator network": [
-    "Blogerlar aloqalari",
-    "Сеть авторов"
-  ],
-  "Creator preview": [
-    "Blogerlar · Sinov ko‘rinishi",
-    "Предпросмотр авторов"
-  ],
-  "Uzbekistan’s creator network": [
-    "O‘zbekiston blogerlari aloqalari",
-    "Сеть авторов Узбекистана"
-  ],
-  "Public promotions, campaigns and credits. Select a point or a line to open its sources.": [
-    "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang.",
-    "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
-  ],
-  "Search creators, brands, shows…": [
-    "Bloger, brend yoki ko‘rsatuvni izlash…",
-    "Поиск авторов, брендов, шоу…"
-  ],
-  "Filter connections": [
-    "Aloqalarni filtrlash",
-    "Фильтр связей"
-  ],
-  "Highlight a type": [
-    "Turni ajratish",
-    "Выделить тип"
-  ],
-  "Overview": [
-    "Umumiy ko‘rinish",
-    "Обзор"
-  ],
-  "Entities": [
-    "Subyektlar",
-    "Объекты"
-  ],
-  "Records": [
-    "Yozuvlar",
-    "Записи"
-  ],
-  "Sources": [
-    "Manbalar",
-    "Источники"
-  ],
-  "Selected records": [
-    "Tanlangan yozuvlar",
-    "Избранные записи"
-  ],
-  "Browse all records": [
-    "Barcha yozuvlarni ko‘rish",
-    "Все записи"
-  ],
-  "Names": [
-    "Nomlar",
-    "Названия"
-  ],
-  "Key": [
-    "Asosiy",
-    "Основные"
-  ],
-  "All": [
-    "Barchasi",
-    "Все"
-  ],
-  "Off": [
-    "Yashirish",
-    "Скрыть"
-  ],
-  "Network": [
-    "Tarmoq",
-    "Сеть"
-  ],
-  "Orbit": [
-    "Orbita",
-    "Орбита"
-  ],
-  "Close details": [
-    "Tafsilotlarni yopish",
-    "Закрыть детали"
-  ],
-  "Show on map": [
-    "Xaritada ko‘rsatish",
-    "Показать на карте"
-  ],
-  "Export CSV": [
-    "CSV eksport",
-    "Экспорт CSV"
-  ],
-  "Back to map": [
-    "Xaritaga qaytish",
-    "К карте"
-  ],
-  "This profile has no sourced connections yet.": [
-    "Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q.",
-    "Для этого профиля пока нет связей с источниками."
-  ],
-  "No sourced connections in this view.": [
-    "Bu ko‘rinishda manbali aloqalar yo‘q.",
-    "Здесь нет связей с источниками."
-  ],
-  "What the source shows": [
-    "Manba nimani ko‘rsatadi",
-    "Что показывает источник"
-  ],
-  "Record inspector": [
-    "Yozuv tafsilotlari",
-    "Детали записи"
-  ],
-  "Connections": [
-    "Aloqalar",
-    "Связи"
-  ],
-  "Creator": [
-    "Bloger",
-    "Автор"
-  ],
-  "Media": [
-    "Media",
-    "Медиа"
-  ],
-  "Event": [
-    "Tadbir",
-    "Событие"
-  ],
-  "Agency": [
-    "Agentlik",
-    "Агентство"
-  ],
-  "Promotion": [
-    "Targ‘ibot",
-    "Промо"
-  ],
-  "Campaign": [
-    "Kampaniya",
-    "Кампания"
-  ],
-  "Collaboration listed": [
-    "Qayd etilgan hamkorlik",
-    "Указанное сотрудничество"
-  ],
-  "Episode credit": [
-    "Ko‘rsatuv ishtiroki",
-    "Участие в выпуске"
-  ],
-  "Award listing": [
-    "Mukofot ro‘yxati",
-    "Упоминание в премии"
-  ],
-  "Advertising contact": [
-    "Reklama uchun aloqa",
-    "Контакт для рекламы"
-  ],
-  "Documented connections. Clear boundaries.": [
-    "Hujjatli aloqalar. Aniq chegaralar.",
-    "Документированные связи. Ясные границы."
-  ],
-  "Every connection starts with evidence.": [
-    "Har bir aloqa dalildan boshlanadi.",
-    "Каждая связь начинается с доказательства."
-  ],
-  "Explore who promoted what, when it happened, and what the sources actually support.": [
-    "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing.",
-    "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
-  ],
-  "Search": [
-    "Qidirish",
-    "Поиск"
-  ],
-  "Names, brands, products…": [
-    "Ismlar, brendlar, mahsulotlar…",
-    "Имена, бренды, продукты…"
-  ],
-  "List": [
-    "Ro‘yxat",
-    "Список"
-  ],
-  "Map": [
-    "Xarita",
-    "Карта"
-  ],
-  "Timeline": [
-    "Vaqt chizig‘i",
-    "Хронология"
-  ],
-  "Filters": [
-    "Filtrlar",
-    "Фильтры"
-  ],
-  "Apply filters": [
-    "Filtrlarni qo‘llash",
-    "Применить фильтры"
-  ],
-  "Clear filters": [
-    "Filtrlarni tozalash",
-    "Сбросить фильтры"
-  ],
-  "From": [
-    "Boshlanish",
-    "С"
-  ],
-  "To": [
-    "Tugash",
-    "По"
-  ],
-  "Relationship": [
-    "Aloqa",
-    "Связь"
-  ],
-  "All relationships": [
-    "Barcha aloqalar",
-    "Все связи"
-  ],
-  "Evidence basis": [
-    "Dalil asosi",
-    "Основание"
-  ],
-  "All evidence": [
-    "Barcha dalillar",
-    "Все основания"
-  ],
-  "Include undated records": [
-    "Sanasi noma’lum yozuvlar ham",
-    "Включить записи без даты"
-  ],
-  "Date axis": [
-    "Sana turi",
-    "Временная ось"
-  ],
-  "When it happened": [
-    "Voqea sodir bo‘lgan vaqt",
-    "Когда произошло"
-  ],
-  "When Ortida published it": [
-    "Ortida e’lon qilgan vaqt",
-    "Когда опубликовано в Ortida"
-  ],
-  "matching records": [
-    "mos yozuv",
-    "подходящих записей"
-  ],
-  "Dataset version": [
-    "Ma’lumotlar versiyasi",
-    "Версия данных"
-  ],
-  "Inspect record": [
-    "Yozuvni ko‘rish",
-    "Открыть запись"
-  ],
-  "View evidence": [
-    "Dalilni ko‘rish",
-    "Открыть доказательство"
-  ],
-  "Payment not established": [
-    "To‘lov tasdiqlanmagan",
-    "Оплата не установлена"
-  ],
-  "Fee agreement documented": [
-    "Haq to‘lash kelishuvi hujjatlashtirilgan",
-    "Соглашение о вознаграждении документировано"
-  ],
-  "Payment recorded": [
-    "To‘lov hujjatda qayd etilgan",
-    "Платёж зафиксирован"
-  ],
-  "Editorial review · simulated": [
-    "Tahririyat tekshiruvi · namuna",
-    "Редакционная проверка · имитация"
-  ],
-  "Direct observation": [
-    "Bevosita kuzatuv",
-    "Прямое наблюдение"
-  ],
-  "Explicit disclosure": [
-    "Ochiq ko‘rsatilgan hamkorlik",
-    "Явное раскрытие сотрудничества"
-  ],
-  "Primary documentation": [
-    "Birlamchi hujjat",
-    "Первичная документация"
-  ],
-  "Person": [
-    "Shaxs",
-    "Человек"
-  ],
-  "Brand": [
-    "Brend",
-    "Бренд"
-  ],
-  "Product": [
-    "Mahsulot",
-    "Продукт"
-  ],
-  "Organization": [
-    "Tashkilot",
-    "Организация"
-  ],
-  "Undated": [
-    "Sana noma’lum",
-    "Без даты"
-  ],
-  "Evidence spotlight": [
-    "Dalilga nazar",
-    "В центре внимания — источник"
-  ],
-  "What this supports": [
-    "Bu nimani tasdiqlaydi",
-    "Что это подтверждает"
-  ],
-  "What remains unknown": [
-    "Nima noma’lum qolmoqda",
-    "Что остаётся неизвестным"
-  ],
-  "Source text is shown in its original language.": [
-    "Manba matni asl tilida berilgan.",
-    "Текст источника приведён на языке оригинала."
-  ],
-  "Date precision": [
-    "Sananing aniqligi",
-    "Точность даты"
-  ],
-  "Source": [
-    "Manba",
-    "Источник"
-  ],
-  "Exact locator": [
-    "Manbadagi aniq joy",
-    "Точное место в источнике"
-  ],
-  "Accessed / captured": [
-    "Ko‘rilgan / saqlangan vaqt",
-    "Дата доступа / фиксации"
-  ],
-  "Published in Ortida": [
-    "Ortida’da e’lon qilingan",
-    "Опубликовано в Ortida"
-  ],
-  "Request correction": [
-    "Tuzatish so‘rash",
-    "Запросить исправление"
-  ],
-  "Back to exploration": [
-    "O‘rganishga qaytish",
-    "Вернуться к исследованию"
-  ],
-  "No matching published records": [
-    "Mos e’lon qilingan yozuvlar yo‘q",
-    "Подходящих опубликованных записей нет"
-  ],
-  "Change your filters. No matches do not prove that a relationship never existed.": [
-    "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi.",
-    "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
-  ],
-  "Choose an entity to explore its connections": [
-    "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang",
-    "Выберите объект, чтобы изучить его связи"
-  ],
-  "One step at a time. Position and proximity do not establish payment, control, or wrongdoing.": [
-    "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi.",
-    "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
-  ],
-  "Equivalent relationship list": [
-    "Xuddi shu aloqalar ro‘yxati",
-    "Эквивалентный список связей"
-  ],
-  "Fit selection": [
-    "Tanlovni sig‘dirish",
-    "Уместить выбранное"
-  ],
-  "Zoom in": [
-    "Yaqinlashtirish",
-    "Увеличить"
-  ],
-  "Zoom out": [
-    "Uzoqlashtirish",
-    "Уменьшить"
-  ],
-  "Displayed": [
-    "Ko‘rsatilgan",
-    "Показано"
-  ],
-  "total": [
-    "jami",
-    "всего"
-  ],
-  "Next page": [
-    "Keyingi sahifa",
-    "Следующая страница"
-  ],
-  "No real accounts monitored": [
-    "Haqiqiy akkauntlar kuzatilmagan",
-    "Реальные аккаунты не отслеживались"
-  ],
-  "These windows illustrate coverage states. They are not collection results.": [
-    "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas.",
-    "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
-  ],
-  "A connection is a question to investigate. The source is where verification begins.": [
-    "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi.",
-    "Связь — повод для исследования. Проверка начинается с источника."
-  ],
-  "Please check the filters": [
-    "Filtrlarni tekshiring",
-    "Проверьте фильтры"
-  ],
-  "Revision history": [
-    "O‘zgarishlar tarixi",
-    "История изменений"
-  ],
-  "Translation not yet available": [
-    "Tarjima hali mavjud emas",
-    "Перевод пока недоступен"
-  ],
-  "Explore connections": [
-    "Aloqalarni o‘rganish",
-    "Изучить связи"
-  ],
-  "Record": [
-    "Yozuv",
-    "Запись"
-  ],
-  "Scope": [
-    "Doira",
-    "Область утверждения"
-  ],
-  "Event dates and capture dates are separate.": [
-    "Voqea sanasi va saqlash sanasi alohida.",
-    "Дата события и дата фиксации различаются."
-  ],
-  "This record is currently unavailable": [
-    "Bu yozuv hozir mavjud emas",
-    "Эта запись сейчас недоступна"
-  ],
-  "Current restrictions also apply to historical revisions and evidence.": [
-    "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli.",
-    "Текущие ограничения действуют и для старых версий и доказательств."
-  ],
-  "promoted": [
-    "targ‘ib qilgan",
-    "продвигал(а)"
-  ],
-  "commercial engagement with": [
-    "bilan tijoriy kelishuv",
-    "коммерческое сотрудничество с"
-  ],
-  "product of": [
-    "brendiga tegishli mahsulot",
-    "продукт бренда"
-  ],
-  "operated by": [
-    "operatori",
-    "оператор"
-  ],
-  "represents": [
-    "vakillik qiladi",
-    "представляет"
-  ],
-  "campaign services for": [
-    "uchun kampaniya xizmatlari",
-    "услуги для кампании"
-  ],
-  "documented equity in": [
-    "hujjatli ulushga ega",
-    "документированная доля в"
-  ],
-  "sponsors media": [
-    "OAV homiysi",
-    "спонсирует СМИ"
-  ],
-  "advertising contract with": [
-    "bilan reklama shartnomasi",
-    "рекламный контракт с"
-  ],
-  "People & organizations": [
-    "Odamlar va tashkilotlar",
-    "Люди и организации"
-  ],
-  "Evidence ledger": [
-    "Dalillar ro‘yxati",
-    "Реестр свидетельств"
-  ],
-  "Follow a creator, brand or organization through its documented public activity.": [
-    "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faoliyatini kuzating.",
-    "Изучайте подтверждённую источниками публичную деятельность автора, бренда или организации."
-  ],
-  "Dated observations with direct links to the material behind each connection.": [
-    "Har bir aloqa uchun sanali qaydlar va asl manbalarga bevosita havolalar.",
-    "Датированные наблюдения с прямыми ссылками на источники каждой связи."
-  ],
-  "All entities": [
-    "Barcha subyektlar",
-    "Все субъекты"
-  ],
-  "Entity type": [
-    "Subyekt turi",
-    "Тип субъекта"
-  ],
-  "entities shown": [
-    "subyekt ko‘rsatilgan",
-    "субъектов показано"
-  ],
-  "Brands & organizations": [
-    "Brendlar va tashkilotlar",
-    "Бренды и организации"
-  ],
-  "Profile": [
-    "Profil",
-    "Профиль"
-  ],
-  "Profile overview": [
-    "Profil haqida",
-    "Обзор профиля"
-  ],
-  "Observations": [
-    "Qaydlar",
-    "Наблюдения"
-  ],
-  "Connected entities": [
-    "Bog‘langan subyektlar",
-    "Связанные субъекты"
-  ],
-  "Source publication period": [
-    "Manbalar e’lon qilingan davr",
-    "Период публикации источников"
-  ],
-  "Evidence checked": [
-    "Dalil tekshirilgan",
-    "Содержание проверено"
-  ],
-  "Open record": [
-    "Qaydni ochish",
-    "Открыть запись"
-  ],
-  "Open profile": [
-    "Profilni ochish",
-    "Открыть профиль"
-  ],
-  "Original source": [
-    "Asl manba",
-    "Первоисточник"
-  ],
-  "Disclosure in the source": [
-    "Manbadagi oshkor qilish matni",
-    "Раскрытие в источнике"
-  ],
-  "No explicit disclosure recorded": [
-    "Aniq oshkor qilish matni qayd etilmagan",
-    "Явное раскрытие не зафиксировано"
-  ],
-  "Offer described in the source": [
-    "Manbada tavsiflangan taklif",
-    "Предложение в источнике"
-  ],
-  "Historical offer. Availability and terms may have changed.": [
-    "Bu avvalgi taklif. Amal qilishi va shartlari o‘zgargan bo‘lishi mumkin.",
-    "Предложение относится к дате публикации. Доступность и условия могли измениться."
-  ],
-  "Automated source check": [
-    "Manbani avtomatik tekshirish",
-    "Автоматическая проверка источника"
-  ],
-  "Awaiting a source check": [
-    "Manba tekshiruvini kutmoqda",
-    "Ожидает проверки источника"
-  ],
-  "The source has changed since its baseline check. Review the original before relying on this record.": [
-    "Manba dastlabki tekshiruvdan keyin o‘zgargan. Qaydga tayanishdan oldin asl manbani tekshiring.",
-    "Источник изменился с момента исходной проверки. Проверьте оригинал, прежде чем использовать запись."
-  ],
-  "The latest automatic check could not verify this source. The recorded observation needs a manual check.": [
-    "Oxirgi avtomatik tekshiruv manbani tasdiqlay olmadi. Qaydni qo‘lda tekshirish kerak.",
-    "Последняя автоматическая проверка не подтвердила доступность источника. Запись требует ручной проверки."
-  ],
-  "Distinct connections": [
-    "Alohida aloqalar",
-    "Отдельные связи"
-  ],
-  "Focus this connection": [
-    "Ushbu aloqaga e’tibor",
-    "Выделить эту связь"
-  ],
-  "Show whole network": [
-    "Butun tarmoqni ko‘rsatish",
-    "Показать всю сеть"
-  ],
-  "observations in view": [
-    "qayd ko‘rsatilmoqda",
-    "наблюдений в представлении"
-  ],
-  "No observations match these filters.": [
-    "Bu filtrlarga mos qaydlar topilmadi.",
-    "Наблюдений по этим фильтрам нет."
-  ],
-  "Source dates": [
-    "Manba sanalari",
-    "Даты источников"
-  ],
-  "Each line groups observations of the same relationship. Open it to inspect dates and sources.": [
-    "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarni ko‘rish uchun uni oching.",
-    "Каждая линия объединяет наблюдения одной связи. Откройте её, чтобы изучить даты и источники."
-  ],
-  "What this collection covers, how recently it was checked, and where gaps remain.": [
-    "To‘plam qamrovi, oxirgi tekshiruvlar va mavjud bo‘shliqlar.",
-    "Охват коллекции, актуальность проверок и пробелы в данных."
-  ],
-  "Collection scope": [
-    "To‘plam qamrovi",
-    "Охват коллекции"
-  ],
-  "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending.": [
-    "Tanlangan ochiq ijodkor va noshir sahifalari. Sonlar kiritilgan dalillarni ifodalaydi, umumiy faoliyat yoki xarajatlarni o‘lchamaydi.",
-    "Выбранные публичные страницы авторов и издателей. Числа описывают импортированные свидетельства, а не общий объём деятельности или расходов."
-  ],
-  "Source refresh": [
-    "Manbalarni yangilash",
-    "Обновление источников"
-  ],
-  "Check interval": [
-    "Tekshirish oralig‘i",
-    "Интервал проверки"
-  ],
-  "Next check due": [
-    "Keyingi tekshiruv muddati",
-    "Следующая проверка"
-  ],
-  "Last attempt": [
-    "Oxirgi urinish",
-    "Последняя попытка"
-  ],
-  "Last successful check": [
-    "Oxirgi muvaffaqiyatli tekshiruv",
-    "Последняя успешная проверка"
-  ],
-  "hours": [
-    "soat",
-    "ч."
-  ],
-  "Configured sources": [
-    "Sozlangan manbalar",
-    "Настроенные источники"
-  ],
-  "Discovery queue": [
-    "Yangi manbalar navbati",
-    "Очередь новых источников"
-  ],
-  "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map.": [
-    "Tijoriy kalit so‘zlar nomzodlarni aniqlaydi. Xaritaga qo‘shishdan oldin manba egasi va aloqa mazmuni tekshiriladi.",
-    "Коммерческие ключевые слова выявляют кандидатов. Перед добавлением на карту проверяются авторство и содержание связи."
-  ],
-  "Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps.": [
-    "Sozlangan kanallardagi eng yangi ochiq postlar har kuni tekshiriladi. Mavjud post havolalari har uch kunda tekshiriladi. Eski postlar, o‘chirilgan materiallar va qo‘llab-quvvatlanmaydigan sahifalar qamrovda bo‘shliq qoldiradi.",
-    "Последние публичные посты настроенных каналов проверяются ежедневно. Имеющиеся ссылки на посты проверяются каждые три дня. Старые посты, удалённые материалы и неподдерживаемые страницы создают пробелы."
-  ],
-  "The refresh worker checks due sources. Due dates remain visible if it stops.": [
-    "Yangilash jarayoni muddati kelgan manbalarni tekshiradi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi.",
-    "Процесс обновления проверяет источники по расписанию. При его остановке сроки остаются видимыми."
-  ],
-  "No new candidates awaiting review.": [
-    "Tekshiruvni kutayotgan yangi nomzodlar yo‘q.",
-    "Новых кандидатов на проверку нет."
-  ],
-  "Sources checked manually": [
-    "Qo‘lda tekshiriladigan manbalar",
-    "Источники с ручной проверкой"
-  ],
-  "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date.": [
-    "Qo‘lda ko‘rib chiqishni talab qiladigan saytlar, video tavsiflari va hujjatlar dalil tekshirilgan sanani saqlaydi.",
-    "Сайты, описания видео и документы, требующие ручного просмотра, сохраняют дату проверки содержания."
-  ],
-  "Needs review": [
-    "Tekshirish kerak",
-    "Требует проверки"
-  ],
-  "What is in this network": [
-    "Ushbu tarmoqda nimalar bor",
-    "Что содержит эта сеть"
-  ],
-  "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, founder credits and award listings have separate meanings. Each observation points to a specific source.": [
-    "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini qayd etadi. Targ‘ibot, kampaniyadagi rol, asoschilik va mukofot ro‘yxati turlicha ma’noga ega. Har bir qayd muayyan manbaga bog‘langan.",
-    "Ortida фиксирует публичную коммерческую деятельность выбранных авторов и организаций. Продвижение, роль в кампании, упоминание в качестве основателя и запись о награде имеют разные значения. Каждое наблюдение ссылается на конкретный источник."
-  ],
-  "Founder credit": [
-    "Asoschilik qaydi",
-    "Упоминание основателя"
-  ],
-  "A founder credit records the role named by the source. Ownership shares and current management require separate evidence.": [
-    "Asoschilik qaydi manbada ko‘rsatilgan rolni aks ettiradi. Egalik ulushlari va amaldagi boshqaruv alohida dalil talab qiladi.",
-    "Упоминание основателя отражает роль, указанную в источнике. Доли владения и текущее руководство требуют отдельных свидетельств."
-  ],
-  "Read the observation before the pattern": [
-    "Avval qaydni o‘qing",
-    "Сначала изучите наблюдение"
-  ],
-  "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records.": [
-    "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtiradi. Uning joylashuvi va uzunligi maketga bog‘liq. Umumiy aloqalar faqat o‘z qaydlarida ko‘rsatilgan da’volarni tasdiqlaydi.",
-    "Линия объединяет наблюдения с одинаковыми участниками и типом связи. Её положение и длина определяются раскладкой. Общие связи подтверждают только отдельные утверждения в соответствующих записях."
-  ],
-  "Evidence and uncertainty": [
-    "Dalillar va noaniqlik",
-    "Свидетельства и неопределённость"
-  ],
-  "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence.": [
-    "Ijodkor postlari, noshir ro‘yxatlari, birlamchi hujjatlar va xabarlar alohida belgilanadi. Targ‘ibot uchun aniq tavsiya, taklif yoki chaqiriq bo‘lishi kerak. To‘lov, egalik va davom etayotgan biznes aloqasi alohida dalil talab qiladi.",
-    "Посты авторов, списки издателей, первичные документы и публикации СМИ обозначаются отдельно. Продвижение требует явной рекомендации, предложения или приглашения. Оплата, владение и продолжающиеся деловые отношения требуют собственных доказательств."
-  ],
-  "Dates and source checks": [
-    "Sanalar va manba tekshiruvlari",
-    "Даты и проверки источников"
-  ],
-  "Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim.": [
-    "Filtrlar manba e’lon qilingan sanaga tayanadi. Sanasi noma’lum qaydlar chiqarib tashlanmaguncha ko‘rinadi. Dalil tekshirilgan sana mazmun ko‘rib chiqilganini bildiradi. Avtomatik tekshiruv manbaning mavjudligi va o‘zgarishini qayd etadi. Muvaffaqiyatli yuklashning o‘zi da’voni tasdiqlamaydi.",
-    "Фильтры используют даты публикации источников. Неизвестные даты отображаются, если их не исключить. Дата проверки содержания фиксирует просмотр свидетельства. Автоматические проверки отслеживают доступность и изменения поддерживаемых источников. Успешная загрузка сама по себе не подтверждает утверждение."
-  ],
-  "Coverage and review": [
-    "Qamrov va ko‘rib chiqish",
-    "Охват и проверка"
-  ],
-  "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking.": [
-    "Bu to‘plam to‘liq emas. Yangi nomzodlar tekshiruv navbatiga tushadi, kiritilgan qaydlar esa asl doirasini saqlaydi. Aloqaning yo‘qligi tekshirilgan manbalardan tashqaridagi faoliyat haqida xulosa bermaydi. Manba o‘zgarsa, qayta tekshirish belgisi qo‘yiladi.",
-    "Коллекция неполная. Новые кандидаты попадают в очередь проверки, а импортированные наблюдения сохраняют исходные границы. Отсутствие связи не даёт выводов о деятельности за пределами проверенных источников. Изменения источников отмечаются для повторной проверки."
-  ],
-  "Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending.": [
-    "Ushbu sinov ko‘rinishidagi qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan.",
-    "Записи в этом предпросмотре проверены при изучении источников. Независимая редакционная проверка и формальная приёмка выпуска ещё предстоят."
-  ],
-  "Creator post": [
-    "Ijodkor posti",
-    "Пост автора"
-  ],
-  "Publisher listing": [
-    "Noshir ro‘yxati",
-    "Список издателя"
-  ],
-  "Primary document": [
-    "Birlamchi hujjat",
-    "Первичный документ"
-  ],
-  "Reported listing": [
-    "Xabardagi ro‘yxat",
-    "Список в публикации СМИ"
-  ],
-  "Unchecked": [
-    "Tekshirilmagan",
-    "Не проверено"
-  ],
-  "Available": [
-    "Mavjud",
-    "Доступен"
-  ],
-  "Changed · review needed": [
-    "O‘zgargan · tekshirish kerak",
-    "Изменён · нужна проверка"
-  ],
-  "Unavailable": [
-    "Mavjud emas",
-    "Недоступен"
-  ],
-  "Access blocked": [
-    "Kirish cheklangan",
-    "Доступ заблокирован"
-  ],
-  "Rate limited": [
-    "So‘rovlar cheklangan",
-    "Лимит запросов"
-  ],
-  "Redirect · manual check": [
-    "Yo‘naltirish · qo‘lda tekshirish",
-    "Перенаправление · ручная проверка"
-  ],
-  "Check failed": [
-    "Tekshiruv bajarilmadi",
-    "Проверка не удалась"
-  ],
-  "Manual check": [
-    "Qo‘lda tekshirish",
-    "Ручная проверка"
-  ],
-  "This selection is outside the current filters.": [
-    "Tanlangan qayd joriy filtrlardan tashqarida.",
-    "Выбранная запись находится вне текущих фильтров."
-  ],
-  "Content leads": [
-    "Kontent bo‘yicha izlar",
-    "Находки в контенте"
-  ],
-  "Review commercial cues from captions, source notes, images and clips before adding a connection.": [
-    "Aloqa qo‘shishdan avval izohlar, manba qaydlari, rasmlar va videolardagi tijoriy belgilarni tekshiring.",
-    "Перед добавлением связи проверьте коммерческие признаки в подписях, заметках, изображениях и видео."
-  ],
-  "Review first": [
-    "Avval tekshiring",
-    "Проверить в первую очередь"
-  ],
-  "Possible cue": [
-    "Ehtimoliy belgi",
-    "Возможный признак"
-  ],
-  "No cue in supplied material": [
-    "Taqdim etilgan materialda belgi topilmadi",
-    "В предоставленном материале признаки не найдены"
-  ],
-  "Text rules": [
-    "Matn qoidalari",
-    "Правила анализа текста"
-  ],
-  "Gemini suggestion": [
-    "Gemini taklifi",
-    "Подсказка Gemini"
-  ],
-  "Model check needs attention": [
-    "Model tekshiruvini ko‘rib chiqing",
-    "Проверка моделью требует внимания"
-  ],
-  "Media needs inspection": [
-    "Media tekshirilishi kerak",
-    "Медиа требует просмотра"
-  ],
-  "Caption": [
-    "Post izohi",
-    "Подпись к публикации"
-  ],
-  "Disclosure": [
-    "Reklama belgisi",
-    "Маркировка рекламы"
-  ],
-  "On-screen text or visual": [
-    "Ekrandagi matn yoki tasvir",
-    "Текст или изображение на экране"
-  ],
-  "Spoken cue": [
-    "Nutqdagi belgi",
-    "Признак в речи"
-  ],
-  "Publisher evidence": [
-    "Noshir dalili",
-    "Свидетельство издателя"
-  ],
-  "Image": [
-    "Rasm",
-    "Изображение"
-  ],
-  "Video": [
-    "Video",
-    "Видео"
-  ],
-  "Promo code": [
-    "Promokod",
-    "Промокод"
-  ],
-  "Call to action": [
-    "Harakatga chaqiriq",
-    "Призыв к действию"
-  ],
-  "Campaign credit": [
-    "Kampaniyadagi ishtirok",
-    "Участие в кампании"
-  ],
-  "Brand mention": [
-    "Brend tilga olingan",
-    "Упоминание бренда"
-  ],
-  "Product placement": [
-    "Mahsulot tasviri",
-    "Появление продукта в кадре"
-  ],
-  "Possible match": [
-    "Ehtimoliy moslik",
-    "Возможное совпадение"
-  ],
-  "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection.": [
-    "Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avval akkaunt, tijoriy belgi va ikkinchi tomonni tasdiqlang.",
-    "Доказательством служат источник и указанный момент. Проверьте аккаунт, коммерческий признак и вторую сторону перед записью связи."
-  ],
-  "Previous page": [
-    "Oldingi sahifa",
-    "Предыдущая страница"
-  ],
-  "Account coverage": [
-    "Akkauntlar qamrovi",
-    "Охват аккаунтов"
-  ],
-  "See which sources were checked for each creator, their query dates and the gaps that remain.": [
-    "Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring.",
-    "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."
-  ],
-  "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service.": [
-    "Natija ko‘rsatilgan manba va sanalar oralig‘iga tegishli. Hamkorlik qidiruvi xizmat qayd etgan reklama belgilarini qamrab oladi.",
-    "Результат относится к указанному источнику и периоду. Поиск партнёрств охватывает маркировку, которую зафиксировал сервис."
-  ],
-  "Primary account content review pending": [
-    "Asosiy akkaunt kontenti hali tekshirilmagan",
-    "Публикации основного аккаунта ещё не проверены"
-  ],
-  "Account content review recorded": [
-    "Akkaunt kontenti tekshiruvi qayd etilgan",
-    "Проверка публикаций аккаунта зафиксирована"
-  ],
-  "Dates queried": [
-    "So‘rov davri",
-    "Период поиска"
-  ],
-  "Items checked": [
-    "Tekshirilgan materiallar",
-    "Проверено материалов"
-  ],
-  "Instagram profile": [
-    "Instagram profili",
-    "Профиль Instagram"
-  ],
-  "Creator’s advertising account": [
-    "Ijodkorning reklama akkaunti",
-    "Рекламный аккаунт автора"
-  ],
-  "Meta branded content search": [
-    "Meta hamkorlik qidiruvi",
-    "Поиск партнёрств Meta"
-  ],
-  "Telegram channel": [
-    "Telegram kanali",
-    "Канал Telegram"
-  ],
-  "YouTube channel": [
-    "YouTube kanali",
-    "Канал YouTube"
-  ],
-  "Campaign and publisher sources": [
-    "Kampaniya va nashr manbalari",
-    "Материалы кампаний и издателей"
-  ],
-  "Supplied public post references": [
-    "Taqdim etilgan ochiq post havolalari",
-    "Предоставленные ссылки на публичные публикации"
-  ],
-  "Window checked": [
-    "Davr tekshirildi",
-    "Период проверен"
-  ],
-  "Partially checked": [
-    "Qisman tekshirildi",
-    "Проверено частично"
-  ],
-  "Access limited": [
-    "Kirish cheklangan",
-    "Доступ ограничен"
-  ],
-  "Profile bio": [
-    "Profil tavsifi",
-    "Описание профиля"
-  ],
-  "Co-author header": [
-    "Hammualliflar satri",
-    "Строка соавторов"
-  ],
-  "Linked profile": [
-    "Bog‘langan profil",
-    "Связанный профиль"
-  ],
-  "Role stated in the source": [
-    "Manbada ko‘rsatilgan rol",
-    "Роль, указанная в источнике"
-  ],
-  "Account mentioned": [
-    "Akkaunt tilga olingan",
-    "Упоминание аккаунта"
-  ],
-  "Review priority": [
-    "Tekshiruv ustuvorligi",
-    "Приоритет проверки"
-  ],
-  "Commercial consideration unspecified": [
-    "Tijoriy manfaat turi aniqlanmagan",
-    "Вид коммерческого вознаграждения не установлен"
-  ],
-  "Non-cash": [
-    "Pulsiz manfaat",
-    "Неденежное вознаграждение"
-  ],
-  "Cash": [
-    "Pul bilan",
-    "Денежное вознаграждение"
-  ],
-  "Cash and non-cash": [
-    "Pul va pulsiz manfaat",
-    "Денежное и неденежное вознаграждение"
-  ],
-  "Share class": [
-    "Ulush yoki aksiya turi",
-    "Класс долей или акций"
-  ],
-  "Contract or lot identifier": [
-    "Shartnoma yoki lot raqami",
-    "Идентификатор договора или лота"
-  ],
-  "VAT included": [
-    "QQS kiritilgan",
-    "НДС включён"
-  ],
-  "VAT excluded": [
-    "QQS kiritilmagan",
-    "НДС не включён"
-  ],
-  "VAT not established": [
-    "QQS holati aniqlanmagan",
-    "Учёт НДС не установлен"
-  ],
-  "VAT not applicable": [
-    "QQS qo‘llanilmaydi",
-    "НДС не применяется"
-  ],
-  "Registered shareholder": [
-    "Ro‘yxatdan o‘tgan ulush egasi",
-    "Зарегистрированный акционер"
-  ],
-  "Beneficial ownership": [
-    "Benefitsiar egalik",
-    "Бенефициарное владение"
-  ],
-  "Share not established": [
-    "Ulush miqdori aniqlanmagan",
-    "Размер доли не установлен"
-  ],
-  "Award recorded": [
-    "G‘oliblik qayd etilgan",
-    "Присуждение зафиксировано"
-  ],
-  "Contract executed": [
-    "Shartnoma imzolangan",
-    "Договор заключён"
-  ],
-  "Contract amended": [
-    "Shartnoma o‘zgartirilgan",
-    "Договор изменён"
-  ],
-  "Contract cancelled": [
-    "Shartnoma bekor qilingan",
-    "Договор отменён"
-  ],
-  "Procurement stage": [
-    "Xarid bosqichi",
-    "Стадия закупки"
-  ],
-  "Supporting evidence": [
-    "Tasdiqlovchi dalil",
-    "Подтверждающее свидетельство"
-  ],
-  "Contradicting evidence": [
-    "Zid dalil",
-    "Противоречащее свидетельство"
-  ],
-  "Context": [
-    "Kontekst",
-    "Контекст"
-  ],
-  "Media review": [
-    "Media tekshiruvi",
-    "Проверка медиа"
-  ],
-  "Media review not recorded": [
-    "Media tekshiruvi qayd etilmagan",
-    "Проверка медиа не зафиксирована"
-  ],
-  "Media not reviewed": [
-    "Media tekshirilmagan",
-    "Медиа не просмотрены"
-  ],
-  "Media partly reviewed": [
-    "Media qisman tekshirilgan",
-    "Медиа просмотрены частично"
-  ],
-  "Media review recorded": [
-    "Media tekshiruvi qayd etilgan",
-    "Проверка медиа зафиксирована"
-  ],
-  "Text source": [
-    "Matnli manba",
-    "Текстовый источник"
-  ],
-  "Media review needed": [
-    "Media tekshiruvi kerak",
-    "Нужна проверка медиа"
+  "1-click copy →": [
+    "1 bosishda nusxalash →",
+    "Копировать в 1 клик →"
+  ],
+  "2024–2026 wave map": [
+    "2024–2026 xaritasi",
+    "Карта волн 2024–2026"
   ],
   "A caption check leaves the images and video unreviewed. A recorded media review describes only the material and scope supplied.": [
     "Izohni tekshirish rasm va videoni tekshirish hisoblanmaydi. Qayd etilgan media tekshiruvi faqat taqdim etilgan material va ko‘lamga tegishli.",
     "Проверка подписи не означает просмотр изображений и видео. Зафиксированная проверка медиа относится только к представленному материалу и указанному объёму."
   ],
-  "Admin dashboard": [
-    "Admin panel",
-    "Панель администратора"
+  "A connection is a question to investigate. The source is where verification begins.": [
+    "Aloqa — o‘rganish uchun savol. Tekshirish manbadan boshlanadi.",
+    "Связь — повод для исследования. Проверка начинается с источника."
+  ],
+  "A founder credit records the role named by the source. Ownership shares and current management require separate evidence.": [
+    "Asoschilik qaydi manbada ko‘rsatilgan rolni aks ettiradi. Egalik ulushlari va amaldagi boshqaruv alohida dalil talab qiladi.",
+    "Упоминание основателя отражает роль, указанную в источнике. Доли владения и текущее руководство требуют отдельных свидетельств."
+  ],
+  "A line groups observations with the same endpoints and relationship type. Its position and length are layout choices. Shared connections establish only the individual claims shown in their records.": [
+    "Chiziq bir xil subyektlar va aloqa turiga tegishli qaydlarni birlashtiradi. Uning joylashuvi va uzunligi maketga bog‘liq. Umumiy aloqalar faqat o‘z qaydlarida ko‘rsatilgan da’volarni tasdiqlaydi.",
+    "Линия объединяет наблюдения с одинаковыми участниками и типом связи. Её положение и длина определяются раскладкой. Общие связи подтверждают только отдельные утверждения в соответствующих записях."
   ],
   "AI & Model Routing": [
     "AI va model marshrutizatsiyasi",
     "ИИ и маршрутизация моделей"
   ],
-  "User Analytics": [
-    "Foydalanuvchi tahlili",
-    "Аналитика пользователей"
-  ],
-  "Pipeline Status": [
-    "Konveyer holati",
-    "Статус пайплайна"
-  ],
-  "High-risk & scandal watch": [
-    "Yuqori xavf va mojarolar nazorati",
-    "Мониторинг высоких рисков и скандалов"
-  ],
-  "High-risk & investigated only": [
-    "Faqat yuqori xavf va tergovdagilar",
-    "Только высокий риск и расследования"
-  ],
-  "High-risk / investigated entity": [
-    "Yuqori xavfli / tergovdagi subyekt",
-    "Субъект высокого риска / под расследованием"
-  ],
-  "Teaches / Specialty": [
-    "Yo‘nalish / mutaxassislik",
-    "Преподаёт / специализация"
-  ],
-  "Course / Program": [
-    "Kurs / dastur",
-    "Курс / программа"
-  ],
-  "Related courses, centers & affiliates": [
-    "Bog‘liq kurslar, markazlar va kompaniyalar",
-    "Связанные курсы, центры и компании"
-  ],
-  "Gemini Flash Lite": [
-    "Gemini Flash Lite",
-    "Gemini Flash Lite"
-  ],
-  "Gemini Flash 3.8": [
-    "Gemini Flash 3.8",
-    "Gemini Flash 3.8"
-  ],
-  "Token usage": [
-    "Token sarfi",
-    "Расход токенов"
-  ],
   "API cost (USD)": [
     "API xarajati (USD)",
     "Стоимость API (USD)"
   ],
-  "Active visitors": [
-    "Faol tashrifchilar",
-    "Активные посетители"
+  "Access blocked": [
+    "Kirish cheklangan",
+    "Доступ заблокирован"
   ],
-  "Page views": [
-    "Sahifa ko‘rishlar",
-    "Просмотры страниц"
+  "Access limited": [
+    "Kirish cheklangan",
+    "Доступ ограничен"
   ],
-  "Map & evidence clicks": [
-    "Xarita va dalil bosishlari",
-    "Клики по карте и источникам"
+  "Accessed / captured": [
+    "Ko‘rilgan / saqlangan vaqt",
+    "Дата доступа / фиксации"
   ],
-  "Search queries": [
-    "Qidiruv so‘rovlari",
-    "Поисковые запросы"
+  "Account content review recorded": [
+    "Akkaunt kontenti tekshiruvi qayd etilgan",
+    "Проверка публикаций аккаунта зафиксирована"
   ],
-  "Most-viewed connections": [
-    "Eng ko‘p ko‘rilgan aloqalar",
-    "Самые просматриваемые связи"
+  "Account coverage": [
+    "Akkauntlar qamrovi",
+    "Охват аккаунтов"
   ],
-  "Run pipeline batch": [
-    "Konveyer partiyasini ishga tushirish",
-    "Запустить пайплайн"
-  ],
-  "Sync expanded network": [
-    "Kengaytirilgan tarmoqni sinxronlash",
-    "Синхронизировать расширенную сеть"
-  ],
-  "Company": [
-    "Kompaniya",
-    "Компания"
-  ],
-  "Public figure": [
-    "Jamoat arbobi",
-    "Публичная фигура"
-  ],
-  "IT course": [
-    "IT kurs",
-    "IT-курс"
-  ],
-  "Learning center": [
-    "O‘quv markazi",
-    "Учебный центр"
-  ],
-  "Educator": [
-    "O‘qituvchi / mentor",
-    "Преподаватель / ментор"
-  ],
-  "Promo network": [
-    "Reklama tarmog‘i",
-    "Промо-сеть"
-  ],
-  "Investigated / High-risk": [
-    "Tergovdagi / yuqori xavf",
-    "Под расследованием / высокий риск"
-  ],
-  "Teaches at": [
-    "Dars beradi",
-    "Преподаёт в"
-  ],
-  "Course instructor": [
-    "Kurs o‘qituvchisi",
-    "Инструктор курса"
-  ],
-  "Offers course": [
-    "Kurs taklif qiladi",
-    "Предлагает курс"
-  ],
-  "Promo network member": [
-    "Reklama tarmog‘i a’zosi",
-    "Участник промо-сети"
-  ],
-  "High-risk / investigated promotion": [
-    "Xavfli / tergovdagi targ‘ibot",
-    "Рисковое / расследуемое промо"
-  ],
-  "Corporate affiliation": [
-    "Korporativ aloqa",
-    "Корпоративная связь"
-  ],
-  "No risk flag": [
-    "Xavf belgisi yo‘q",
-    "Флаг риска отсутствует"
-  ],
-  "Watchlist": [
-    "Kuzatuv ro‘yxati",
-    "В списке наблюдения"
-  ],
-  "Elevated scrutiny": [
-    "Kuchaytirilgan e’tibor",
-    "Повышенное внимание"
-  ],
-  "High-risk / financial controversy": [
-    "Yuqori xavf / moliyaviy mojaro",
-    "Высокий риск / финансовый спор"
-  ],
-  "Investigated entity": [
-    "Tergovdagi subyekt",
-    "Расследуемый субъект"
-  ],
-  "Candidate": [
-    "Nomzod",
-    "Кандидат"
-  ],
-  "Automatically accepted": [
-    "Avtomatik tasdiqlangan",
-    "Принято автоматически"
-  ],
-  "Reviewed": [
-    "Tekshirilgan",
-    "Проверено"
-  ],
-  "Rejected": [
-    "Rad etilgan",
-    "Отклонено"
+  "Account mentioned": [
+    "Akkaunt tilga olingan",
+    "Упоминание аккаунта"
   ],
   "Active monitors": [
     "Faol kuzatuvlar",
     "Активные мониторы"
   ],
+  "Active visitors": [
+    "Faol tashrifchilar",
+    "Активные посетители"
+  ],
   "Activity by month": [
     "Oylar bo‘yicha faollik",
     "Активность по месяцам"
+  ],
+  "Actual discount codes recorded from public posts — who shared each code and when.": [
+    "Faqat asl postlarda qayd etilgan haqiqiy chegirma kodlari — qaysi bloger qachon e’lon qilgani bilan.",
+    "Реальные коды скидок из открытых публикаций — кто и когда их разместил."
   ],
   "Ad contact": [
     "Reklama aloqasi",
@@ -1495,13 +83,61 @@
     "Reklama belgisi bor",
     "Есть пометка рекламы"
   ],
+  "Ad waves": [
+    "To‘lqinlar",
+    "Волны"
+  ],
   "Admin": [
     "Admin",
     "Админ"
   ],
+  "Admin dashboard": [
+    "Admin panel",
+    "Панель администратора"
+  ],
+  "Advertising contact": [
+    "Reklama uchun aloqa",
+    "Контакт для рекламы"
+  ],
+  "Agency": [
+    "Agentlik",
+    "Агентство"
+  ],
+  "All": [
+    "Barchasi",
+    "Все"
+  ],
+  "All alerts": [
+    "Barcha o‘zgarishlar",
+    "Все изменения"
+  ],
+  "All codes": [
+    "Barcha kodlar",
+    "Все коды"
+  ],
+  "All entities": [
+    "Barcha subyektlar",
+    "Все субъекты"
+  ],
   "All entries": [
     "Barchasi",
     "Все записи"
+  ],
+  "All evidence": [
+    "Barcha dalillar",
+    "Все основания"
+  ],
+  "All platforms": [
+    "Barcha platformalar",
+    "Все платформы"
+  ],
+  "All records": [
+    "Barcha dalillar",
+    "Все записи"
+  ],
+  "All relationships": [
+    "Barcha aloqalar",
+    "Все связи"
   ],
   "All sectors": [
     "Barcha sohalar",
@@ -1510,6 +146,14 @@
   "All source alerts": [
     "Barcha manba o‘zgarishlari",
     "Все изменения источников"
+  ],
+  "All time": [
+    "Barcha davr",
+    "Весь период"
+  ],
+  "Amount": [
+    "Summa",
+    "Сумма"
   ],
   "An observed promotion shows an explicit endorsement, offer, or advertising call to action. Payment, current shareholding, and continuing contracts require separate primary evidence.": [
     "Kuzatilgan reklama — ochiq tavsiya, taklif yoki xaridga chaqiriqni bildiradi. To‘lov, amaldagi ulush yoki shartnoma alohida hujjat talab qiladi.",
@@ -1527,6 +171,14 @@
     "Qo‘llash",
     "Применить"
   ],
+  "Apply filters": [
+    "Filtrlarni qo‘llash",
+    "Применить фильтры"
+  ],
+  "Authenticator code": [
+    "Autentifikator kodi",
+    "Код из приложения-аутентификатора"
+  ],
   "Auto & travel": [
     "Avto va sayohat",
     "Авто и путешествия"
@@ -1535,25 +187,89 @@
     "Avtomatik tekshiruv ochiq Telegram kanallari va YouTube RSS lentalarini jadval asosida kuzatadi. Stories va yopiq postlar avtomatik yig‘ilmaydi.",
     "Автоматические проверки по расписанию читают публичные Telegram-каналы и RSS-ленты YouTube. Stories и закрытые публикации не собираются."
   ],
+  "Automated source check": [
+    "Manbani avtomatik tekshirish",
+    "Автоматическая проверка источника"
+  ],
+  "Automatically accepted": [
+    "Avtomatik tasdiqlangan",
+    "Принято автоматически"
+  ],
+  "Available": [
+    "Mavjud",
+    "Доступен"
+  ],
+  "Awaiting a source check": [
+    "Manba tekshiruvini kutmoqda",
+    "Ожидает проверки источника"
+  ],
+  "Awaiting review": [
+    "Ko‘rib chiqilmoqda",
+    "На рассмотрении"
+  ],
+  "Award listing": [
+    "Mukofot ro‘yxati",
+    "Упоминание в премии"
+  ],
+  "Award recorded": [
+    "G‘oliblik qayd etilgan",
+    "Присуждение зафиксировано"
+  ],
   "Back": [
     "Orqaga",
     "Назад"
+  ],
+  "Back to creators": [
+    "Blogerlar ro‘yxatiga qaytish",
+    "К списку авторов"
+  ],
+  "Back to exploration": [
+    "O‘rganishga qaytish",
+    "Вернуться к исследованию"
+  ],
+  "Back to map": [
+    "Xaritaga qaytish",
+    "К карте"
   ],
   "Beauty & goods": [
     "Go‘zallik va mahsulotlar",
     "Красота и товары"
   ],
+  "Beneficial ownership": [
+    "Benefitsiar egalik",
+    "Бенефициарное владение"
+  ],
+  "Brand": [
+    "Brend",
+    "Бренд"
+  ],
+  "Brand mention": [
+    "Brend tilga olingan",
+    "Упоминание бренда"
+  ],
   "Brand or organization (optional)": [
     "Brend yoki tashkilot (ixtiyoriy)",
     "Бренд или компания (необязательно)"
+  ],
+  "Brands & organizations": [
+    "Brendlar va tashkilotlar",
+    "Бренды и организации"
   ],
   "Brands promoted by several creators across documented public posts.": [
     "Bir nechta bloger tomonidan ochiq postlarda targ‘ib qilingan brendlar.",
     "Бренды, которые в публичных постах продвигали сразу несколько блогеров."
   ],
+  "Brands promoted simultaneously across several public creator channels.": [
+    "Bir nechta bloger kanali orqali targ‘ib qilingan brendlar.",
+    "Бренды, которые одновременно продвигали сразу несколько блогеров."
+  ],
   "Browse all entries": [
     "Barcha yozuvlarni ochish",
     "Открыть все записи"
+  ],
+  "Browse all records": [
+    "Barcha yozuvlarni ko‘rish",
+    "Все записи"
   ],
   "Browse by sector": [
     "Sohalar bo‘yicha",
@@ -1562,6 +278,46 @@
   "Browse promo codes": [
     "Promokodlarni ko‘rish",
     "Все промокоды"
+  ],
+  "By industry": [
+    "Sohalar bo‘yicha",
+    "По отраслям"
+  ],
+  "Call to action": [
+    "Harakatga chaqiriq",
+    "Призыв к действию"
+  ],
+  "Campaign": [
+    "Kampaniya",
+    "Кампания"
+  ],
+  "Campaign and publisher sources": [
+    "Kampaniya va nashr manbalari",
+    "Материалы кампаний и издателей"
+  ],
+  "Campaign credit": [
+    "Kampaniyadagi ishtirok",
+    "Участие в кампании"
+  ],
+  "Candidate": [
+    "Nomzod",
+    "Кандидат"
+  ],
+  "Caption": [
+    "Post izohi",
+    "Подпись к публикации"
+  ],
+  "Cash": [
+    "Pul bilan",
+    "Денежное вознаграждение"
+  ],
+  "Cash and non-cash": [
+    "Pul va pulsiz manfaat",
+    "Денежное и неденежное вознаграждение"
+  ],
+  "Change your filters. No matches do not prove that a relationship never existed.": [
+    "Filtrlarni o‘zgartiring. Mos yozuv yo‘qligi aloqa hech qachon bo‘lmaganini isbotlamaydi.",
+    "Измените фильтры. Отсутствие записей не доказывает, что связи никогда не было."
   ],
   "Changed": [
     "O‘zgargan",
@@ -1579,13 +335,37 @@
     "O‘zgargan postlar",
     "Удалённые посты"
   ],
+  "Changed · review needed": [
+    "O‘zgargan · tekshirish kerak",
+    "Изменён · нужна проверка"
+  ],
+  "Check": [
+    "Tekshirish",
+    "Проверить"
+  ],
+  "Check failed": [
+    "Tekshiruv bajarilmadi",
+    "Проверка не удалась"
+  ],
+  "Check interval": [
+    "Tekshirish oralig‘i",
+    "Интервал проверки"
+  ],
   "Check the industries where everyday consumers make high-stakes decisions.": [
     "Odamlar katta mablag‘ sarflaydigan sohalardagi reklama tarixini tekshiring.",
     "Проверьте историю рекламы в сферах, где люди принимают крупные финансовые решения."
   ],
+  "Check your username, password and authenticator code.": [
+    "Login, parol va autentifikator kodini tekshiring.",
+    "Проверьте имя пользователя, пароль и код аутентификатора."
+  ],
   "Checked manually": [
     "Qo‘lda tekshirilgan",
     "Проверено вручную"
+  ],
+  "Choose an entity to explore its connections": [
+    "Aloqalarni ko‘rish uchun shaxs yoki obyektni tanlang",
+    "Выберите объект, чтобы изучить его связи"
   ],
   "Choose two creators or two brands to compare their documented records.": [
     "Hujjatlashtirilgan tarixini solishtirish uchun ikki bloger yoki ikki brendni tanlang.",
@@ -1603,6 +383,22 @@
     "Tozalash",
     "Сбросить"
   ],
+  "Clear filters": [
+    "Filtrlarni tozalash",
+    "Сбросить фильтры"
+  ],
+  "Clear path": [
+    "Yo‘lni tozalash",
+    "Сбросить путь"
+  ],
+  "Click first node or search…": [
+    "Birinchi nuqtani tanlang…",
+    "Выберите первую точку…"
+  ],
+  "Close details": [
+    "Tafsilotlarni yopish",
+    "Закрыть детали"
+  ],
   "Close panel": [
     "Panelni yopish",
     "Закрыть панель"
@@ -1611,9 +407,33 @@
     "Klasterlar",
     "Кластеры"
   ],
+  "Co-author header": [
+    "Hammualliflar satri",
+    "Строка соавторов"
+  ],
   "Collaboration": [
     "Hamkorlik",
     "Коллаборация"
+  ],
+  "Collaboration listed": [
+    "Qayd etilgan hamkorlik",
+    "Указанное сотрудничество"
+  ],
+  "Collection scope": [
+    "To‘plam qamrovi",
+    "Охват коллекции"
+  ],
+  "Commercial consideration unspecified": [
+    "Tijoriy manfaat turi aniqlanmagan",
+    "Вид коммерческого вознаграждения не установлен"
+  ],
+  "Commercial keywords identify candidates. Attribution and relationship claims are checked before adding them to the map.": [
+    "Tijoriy kalit so‘zlar nomzodlarni aniqlaydi. Xaritaga qo‘shishdan oldin manba egasi va aloqa mazmuni tekshiriladi.",
+    "Коммерческие ключевые слова выявляют кандидатов. Перед добавлением на карту проверяются авторство и содержание связи."
+  ],
+  "Company": [
+    "Kompaniya",
+    "Компания"
   ],
   "Compare": [
     "Taqqoslash",
@@ -1631,9 +451,77 @@
     "Umumiy hamkorlar, faollik davri va reklama belgisini qo‘yish odatini yonma-yon ko‘ring.",
     "Сравните общих партнёров, хронологию публикаций и частоту маркировки рекламы."
   ],
+  "Compensation": [
+    "Haq turi",
+    "Вознаграждение"
+  ],
+  "Completion of payment is not established.": [
+    "To‘lov yakunlangani tasdiqlanmagan.",
+    "Завершение платежа не установлено."
+  ],
+  "Configured sources": [
+    "Sozlangan manbalar",
+    "Настроенные источники"
+  ],
+  "Connected entities": [
+    "Bog‘langanlar",
+    "Связи"
+  ],
+  "Connections": [
+    "Aloqalar",
+    "Связи"
+  ],
+  "Connections behind the ad": [
+    "Reklama ortidagi aloqalar",
+    "Связи за рекламой"
+  ],
+  "Content leads": [
+    "Kontent bo‘yicha izlar",
+    "Находки в контенте"
+  ],
+  "Context": [
+    "Kontekst",
+    "Контекст"
+  ],
+  "Contract amended": [
+    "Shartnoma o‘zgartirilgan",
+    "Договор изменён"
+  ],
+  "Contract cancelled": [
+    "Shartnoma bekor qilingan",
+    "Договор отменён"
+  ],
+  "Contract executed": [
+    "Shartnoma imzolangan",
+    "Договор заключён"
+  ],
+  "Contract or lot identifier": [
+    "Shartnoma yoki lot raqami",
+    "Идентификатор договора или лота"
+  ],
+  "Contradicting evidence": [
+    "Zid dalil",
+    "Противоречащее свидетельство"
+  ],
+  "Copied ✓": [
+    "Nusxalandi ✓",
+    "Скопировано ✓"
+  ],
+  "Copy": [
+    "Nusxalash",
+    "Копировать"
+  ],
   "Copy citation": [
     "Iqtibosni nusxalash",
     "Скопировать ссылку"
+  ],
+  "Copyable promo codes": [
+    "Nusxalash mumkin bo‘lgan promokodlar",
+    "Промокоды для копирования"
+  ],
+  "Corporate affiliation": [
+    "Korporativ aloqa",
+    "Корпоративная связь"
   ],
   "Corporate tie": [
     "Korporativ bog‘liqlik",
@@ -1643,6 +531,26 @@
     "Tuzatishlar va javob huquqi",
     "Исправления и право на ответ"
   ],
+  "Course / Program": [
+    "Kurs / dastur",
+    "Курс / программа"
+  ],
+  "Course instructor": [
+    "Kurs o‘qituvchisi",
+    "Инструктор курса"
+  ],
+  "Coverage": [
+    "Qamrov",
+    "Охват"
+  ],
+  "Coverage and review": [
+    "Qamrov va ko‘rib chiqish",
+    "Охват и проверка"
+  ],
+  "Creator": [
+    "Bloger",
+    "Автор"
+  ],
   "Creator & brand map": [
     "Blogerlar va brendlar xaritasi",
     "Карта блогеров и брендов"
@@ -1650,6 +558,26 @@
   "Creator name or @handle (optional)": [
     "Bloger ismi yoki @username (ixtiyoriy)",
     "Имя блогера или @аккаунт (необязательно)"
+  ],
+  "Creator network": [
+    "Blogerlar aloqalari",
+    "Сеть авторов"
+  ],
+  "Creator post": [
+    "Ijodkor posti",
+    "Пост автора"
+  ],
+  "Creator posts, publisher listings, primary documents and reporting are labeled separately. A promotion requires an explicit recommendation, offer or invitation. Payment, ownership and a continuing business relationship require their own evidence.": [
+    "Ijodkor postlari, noshir ro‘yxatlari, birlamchi hujjatlar va xabarlar alohida belgilanadi. Targ‘ibot uchun aniq tavsiya, taklif yoki chaqiriq bo‘lishi kerak. To‘lov, egalik va davom etayotgan biznes aloqasi alohida dalil talab qiladi.",
+    "Посты авторов, списки издателей, первичные документы и публикации СМИ обозначаются отдельно. Продвижение требует явной рекомендации, предложения или приглашения. Оплата, владение и продолжающиеся деловые отношения требуют собственных доказательств."
+  ],
+  "Creator preview": [
+    "Blogerlar · Sinov ko‘rinishi",
+    "Предпросмотр авторов"
+  ],
+  "Creators": [
+    "Blogerlar",
+    "Авторы"
   ],
   "Creators & organizations": [
     "Blogerlar va tashkilotlar",
@@ -1659,25 +587,113 @@
     "Shu blogerlar yana nimalarni reklama qilgan",
     "Эти же блогеры также продвигали"
   ],
+  "Creator’s advertising account": [
+    "Ijodkorning reklama akkaunti",
+    "Рекламный аккаунт автора"
+  ],
+  "Current restrictions also apply to historical revisions and evidence.": [
+    "Joriy cheklovlar oldingi versiyalar va dalillarga ham tegishli.",
+    "Текущие ограничения действуют и для старых версий и доказательств."
+  ],
+  "Daily checks cover the latest public posts on configured channels. Existing post references are checked every three days. Older posts, deleted material and unsupported pages leave gaps.": [
+    "Sozlangan kanallardagi eng yangi ochiq postlar har kuni tekshiriladi. Mavjud post havolalari har uch kunda tekshiriladi. Eski postlar, o‘chirilgan materiallar va qo‘llab-quvvatlanmaydigan sahifalar qamrovda bo‘shliq qoldiradi.",
+    "Последние публичные посты настроенных каналов проверяются ежедневно. Имеющиеся ссылки на посты проверяются каждые три дня. Старые посты, удалённые материалы и неподдерживаемые страницы создают пробелы."
+  ],
+  "Dataset version": [
+    "Ma’lumotlar versiyasi",
+    "Версия данных"
+  ],
+  "Date / scope": [
+    "Sana / doira",
+    "Дата / область"
+  ],
+  "Date axis": [
+    "Sana turi",
+    "Временная ось"
+  ],
+  "Date precision": [
+    "Sananing aniqligi",
+    "Точность даты"
+  ],
+  "Dated observations with direct links to the material behind each connection.": [
+    "Har bir aloqa uchun sanali qaydlar va asl manbalarga bevosita havolalar.",
+    "Датированные наблюдения с прямыми ссылками на источники каждой связи."
+  ],
+  "Dates": [
+    "Sanalar",
+    "Даты"
+  ],
   "Dates and availability checks": [
     "Sanalar va mavjudlik tekshiruvi",
     "Даты и проверка доступности"
+  ],
+  "Dates and source checks": [
+    "Sanalar va manba tekshiruvlari",
+    "Даты и проверки источников"
   ],
   "Dates checked": [
     "Tekshirilgan davr",
     "Проверенный период"
   ],
+  "Dates queried": [
+    "So‘rov davri",
+    "Период поиска"
+  ],
   "Details": [
     "Batafsil izoh",
     "Подробности"
+  ],
+  "Direct observation": [
+    "Bevosita kuzatuv",
+    "Прямое наблюдение"
   ],
   "Directory": [
     "Katalog",
     "Каталог"
   ],
+  "Disclosed ads": [
+    "Reklama belgili",
+    "С пометкой рекламы"
+  ],
+  "Disclosure": [
+    "Reklama belgisi",
+    "Маркировка рекламы"
+  ],
+  "Disclosure in the source": [
+    "Manbadagi oshkor qilish matni",
+    "Раскрытие в источнике"
+  ],
   "Disclosure recorded": [
     "Reklama belgisi bor",
     "С пометкой рекламы"
+  ],
+  "Discounts · 03": [
+    "Chegirmalar · 03",
+    "Скидки · 03"
+  ],
+  "Discover": [
+    "Kuzatuvlar",
+    "Обзор"
+  ],
+  "Discovery queue": [
+    "Yangi manbalar navbati",
+    "Очередь новых источников"
+  ],
+  "Displayed": [
+    "Ko‘rsatilgan",
+    "Показано"
+  ],
+  "Disputed field": [
+    "Bahsli maydon",
+    "Оспариваемое поле"
+  ],
+  "Distinct connections": [
+    "Alohida aloqalar",
+    "Отдельные связи"
+  ],
+  "Documented connections. Clear boundaries.": [
+    "Hujjatli aloqalar. Aniq chegaralar.",
+    "Документированные связи. Ясные границы."
   ],
   "Documented discount codes and commercial offers recorded from public creator posts.": [
     "Blogerlarning ochiq postlaridan qayd etilgan promokodlar va chegirma takliflari.",
@@ -1695,21 +711,85 @@
     "Avval qayd etilgan, keyinchalik matni o‘zgargan yoki o‘chirib tashlangan postlar.",
     "Ранее зафиксированные посты, которые позже изменились или исчезли."
   ],
+  "Drag any node · Hover to spotlight · Click to inspect": [
+    "Nuqtani suring · Ustiga keling · Dalil uchun bosing",
+    "Тяните узлы · Наводите для подсветки · Нажмите для фактов"
+  ],
+  "Each line groups observations of the same relationship. Open it to inspect dates and sources.": [
+    "Har bir chiziq bir xil aloqa qaydlarini birlashtiradi. Sana va manbalarni ko‘rish uchun uni oching.",
+    "Каждая линия объединяет наблюдения одной связи. Откройте её, чтобы изучить даты и источники."
+  ],
   "Each line records only the named source and date span actually reviewed.": [
     "Har bir satr faqat haqiqatan tekshirilgan manba va sanalar oralig‘ini ko‘rsatadi.",
     "Каждая строка фиксирует только конкретный источник и реально проверенный период."
+  ],
+  "Each result applies to the named source and date range. A labeled partnership search covers disclosures recorded by that service.": [
+    "Natija ko‘rsatilgan manba va sanalar oralig‘iga tegishli. Hamkorlik qidiruvi xizmat qayd etgan reklama belgilarini qamrab oladi.",
+    "Результат относится к указанному источнику и периоду. Поиск партнёрств охватывает маркировку, которую зафиксировал сервис."
   ],
   "Editor reviewed": [
     "Muharrir tekshirgan",
     "Проверено редактором"
   ],
+  "Editorial drafts": [
+    "Tahririyat qoralamalari",
+    "Редакционные черновики"
+  ],
+  "Editorial review · simulated": [
+    "Tahririyat tekshiruvi · namuna",
+    "Редакционная проверка · имитация"
+  ],
+  "Education & business": [
+    "Ta’lim va biznes",
+    "Образование и бизнес"
+  ],
   "Education & courses": [
     "Ta’lim va kurslar",
     "Образование и курсы"
   ],
+  "Educator": [
+    "O‘qituvchi / mentor",
+    "Преподаватель / ментор"
+  ],
+  "Elevated scrutiny": [
+    "Kuchaytirilgan e’tibor",
+    "Повышенное внимание"
+  ],
+  "Entities": [
+    "Subyektlar",
+    "Объекты"
+  ],
+  "Entity type": [
+    "Subyekt turi",
+    "Тип субъекта"
+  ],
   "Entry inspector": [
     "Yozuv tafsiloti",
     "Карточка записи"
+  ],
+  "Episode credit": [
+    "Ko‘rsatuv ishtiroki",
+    "Участие в выпуске"
+  ],
+  "Equivalent relationship list": [
+    "Xuddi shu aloqalar ro‘yxati",
+    "Эквивалентный список связей"
+  ],
+  "Event": [
+    "Tadbir",
+    "Событие"
+  ],
+  "Event dates and capture dates are separate.": [
+    "Voqea sanasi va saqlash sanasi alohida.",
+    "Дата события и дата фиксации различаются."
+  ],
+  "Every connection starts with evidence.": [
+    "Har bir aloqa dalildan boshlanadi.",
+    "Каждая связь начинается с доказательства."
+  ],
+  "Every entry links to its primary source. Check the evidence yourself.": [
+    "Har bir yozuv asl manbaga bog‘langan. Dalillarni o‘zingiz tekshiring.",
+    "Каждая запись ведёт на первоисточник. Проверяйте факты сами."
   ],
   "Every entry links to its primary source. Read the evidence before judging.": [
     "Har bir yozuv — ochiq manbaga tayangan fakt. Xulosa o‘zingizdan.",
@@ -1719,17 +799,73 @@
     "Ortida’dagi har bir ochiq yozuv muharrir tekshiruvidan yoki qat’iy iqtibos tasdig‘idan o‘tgan.",
     "Каждая публичная запись на Ortida прошла проверку редактора или строгую сверку цитаты."
   ],
+  "Evidence / rights": [
+    "Dalil / huquqlar",
+    "Доказательства / права"
+  ],
+  "Evidence and uncertainty": [
+    "Dalillar va noaniqlik",
+    "Свидетельства и неопределённость"
+  ],
+  "Evidence basis": [
+    "Dalil asosi",
+    "Основание"
+  ],
   "Evidence boundaries": [
     "Dalil chegaralari",
     "Границы доказательств"
   ],
+  "Evidence checked": [
+    "Dalil tekshirilgan",
+    "Содержание проверено"
+  ],
+  "Evidence ledger": [
+    "Dalillar ro‘yxati",
+    "Реестр свидетельств"
+  ],
+  "Evidence spotlight": [
+    "Dalilga nazar",
+    "В центре внимания — источник"
+  ],
+  "Exact locator": [
+    "Manbadagi aniq joy",
+    "Точное место в источнике"
+  ],
+  "Explanation": [
+    "Izoh",
+    "Объяснение"
+  ],
   "Explicit ad labels": [
     "Reklama belgisi bor",
-    "С маркировкой рекламы"
+    "С пометкой рекламы"
+  ],
+  "Explicit disclosure": [
+    "Ochiq ko‘rsatilgan hamkorlik",
+    "Явное раскрытие сотрудничества"
+  ],
+  "Explore": [
+    "O‘rganish",
+    "Исследовать"
+  ],
+  "Explore connections": [
+    "Aloqalarni o‘rganish",
+    "Изучить связи"
   ],
   "Explore documented connections visually. Click any node or line to read its primary source.": [
     "Hujjatlashtirilgan bog‘liqliklarni xaritada ko‘ring. Asl manbani ochish uchun nuqta yoki chiziqni bosing.",
     "Изучайте зафиксированные связи на карте. Нажмите на узел или линию, чтобы открыть источник."
+  ],
+  "Explore documented promotions by sector.": [
+    "Qaysi sohalarda eng ko‘p reklama qayd etilganini ko‘ring.",
+    "Изучите зафиксированные публикации по отраслям."
+  ],
+  "Explore who promoted what, when it happened, and what the sources actually support.": [
+    "Kim nimani targ‘ib qilganini, bu qachon bo‘lganini va manbalar nimani tasdiqlashini o‘rganing.",
+    "Узнайте, кто и что продвигал, когда это произошло и что подтверждают источники."
+  ],
+  "Export CSV": [
+    "CSV eksport",
+    "Экспорт CSV"
   ],
   "Export JSON": [
     "JSON yuklab olish",
@@ -1739,13 +875,41 @@
     "Ballar emas, faktlar",
     "Факты, а не рейтинги"
   ],
+  "Fee agreement documented": [
+    "Haq to‘lash kelishuvi hujjatlashtirilgan",
+    "Соглашение о вознаграждении документировано"
+  ],
+  "Fictional demonstration · No real-world claims": [
+    "To‘qima namuna · Haqiqiy shaxslar haqida da’vo yo‘q",
+    "Вымышленные примеры · Не утверждения о реальных лицах"
+  ],
+  "Filter connections": [
+    "Aloqalarni filtrlash",
+    "Фильтр связей"
+  ],
   "Filter map": [
     "Xarita filtri",
     "Фильтр карты"
   ],
+  "Filters": [
+    "Filtrlar",
+    "Фильтры"
+  ],
+  "Filters use source publication dates. Unknown dates remain visible unless excluded. The evidence-check date records a content review. Automatic checks record availability and changes to supported sources. A successful fetch alone does not confirm a claim.": [
+    "Filtrlar manba e’lon qilingan sanaga tayanadi. Sanasi noma’lum qaydlar chiqarib tashlanmaguncha ko‘rinadi. Dalil tekshirilgan sana mazmun ko‘rib chiqilganini bildiradi. Avtomatik tekshiruv manbaning mavjudligi va o‘zgarishini qayd etadi. Muvaffaqiyatli yuklashning o‘zi da’voni tasdiqlamaydi.",
+    "Фильтры используют даты публикации источников. Неизвестные даты отображаются, если их не исключить. Дата проверки содержания фиксирует просмотр свидетельства. Автоматические проверки отслеживают доступность и изменения поддерживаемых источников. Успешная загрузка сама по себе не подтверждает утверждение."
+  ],
   "Financial controversy": [
     "Moliyaviy bahs",
     "Финансовый спор"
+  ],
+  "Financial stage": [
+    "Moliyaviy bosqich",
+    "Финансовый этап"
+  ],
+  "Find path": [
+    "Bog‘liqlik topish",
+    "Найти связь"
   ],
   "Fintech & banks": [
     "Moliya va banklar",
@@ -1754,6 +918,10 @@
   "First entity": [
     "Birinchi tomon",
     "Первый объект"
+  ],
+  "Fit selection": [
+    "Tanlovni sig‘dirish",
+    "Уместить выбранное"
   ],
   "Fit to screen": [
     "Ekranga moslash",
@@ -1779,57 +947,201 @@
     "Aloqalarini ajratish",
     "Показать только связи"
   ],
+  "Focus this connection": [
+    "Ushbu aloqaga e’tibor",
+    "Выделить эту связь"
+  ],
+  "Follow a creator, brand or organization through its documented public activity.": [
+    "Ijodkor, brend yoki tashkilotning manbalar bilan qayd etilgan ochiq faoliyatini kuzating.",
+    "Изучайте подтверждённую источниками публичную деятельность автора, бренда или организации."
+  ],
   "Food & dining": [
     "Ovqatlanish va restoranlar",
     "Еда и рестораны"
+  ],
+  "Found in archive:": [
+    "Arxivda topildi:",
+    "Найдено в архиве:"
+  ],
+  "Founder credit": [
+    "Asoschilik qaydi",
+    "Упоминание основателя"
   ],
   "Founder credit reflects the public source; current shareholding requires separate registry evidence.": [
     "Asoschilik qaydi ochiq manbaga tayanadi; hozirgi ulushdorlik alohida reestr hujjatini talab qiladi.",
     "Упоминание основателя основано на публичном источнике; текущая структура долей требует выписки из реестра."
   ],
+  "Founders’ schools, restaurants, and agencies shown separately from regular third-party ads.": [
+    "Blogerlarning o‘z o‘quv markazlari, restoranlari va agentliklari oddiy reklamalardan alohida ajratilgan.",
+    "Собственные школы, заведения и агентства блогеров показаны отдельно от обычной рекламы."
+  ],
+  "From": [
+    "Boshlanish",
+    "С"
+  ],
+  "Gemini Flash 3.8": [
+    "Gemini Flash 3.8",
+    "Gemini Flash 3.8"
+  ],
+  "Gemini Flash Lite": [
+    "Gemini Flash Lite",
+    "Gemini Flash Lite"
+  ],
+  "Gemini suggestion": [
+    "Gemini taklifi",
+    "Подсказка Gemini"
+  ],
+  "High-risk & investigated only": [
+    "Faqat yuqori xavf va tergovdagilar",
+    "Только высокий риск и расследования"
+  ],
+  "High-risk & scandal watch": [
+    "Yuqori xavf va mojarolar nazorati",
+    "Мониторинг высоких рисков и скандалов"
+  ],
+  "High-risk / financial controversy": [
+    "Yuqori xavf / moliyaviy mojaro",
+    "Высокий риск / финансовый спор"
+  ],
+  "High-risk / investigated entity": [
+    "Yuqori xavfli / tergovdagi subyekt",
+    "Субъект высокого риска / под расследованием"
+  ],
+  "High-risk / investigated promotion": [
+    "Xavfli / tergovdagi targ‘ibot",
+    "Рисковое / расследуемое промо"
+  ],
+  "Highlight a type": [
+    "Turni ajratish",
+    "Выделить тип"
+  ],
   "Highlight type": [
     "Turni ajratish",
     "Выделить тип"
+  ],
+  "Historical offer. Availability and terms may have changed.": [
+    "Bu avvalgi taklif. Amal qilishi va shartlari o‘zgargan bo‘lishi mumkin.",
+    "Предложение относится к дате публикации. Доступность и условия могли измениться."
   ],
   "Home": [
     "Bosh sahifa",
     "Главная"
   ],
+  "IT course": [
+    "IT kurs",
+    "IT-курс"
+  ],
+  "Identity / account": [
+    "Shaxs / akkaunt",
+    "Личность / аккаунт"
+  ],
+  "Image": [
+    "Rasm",
+    "Изображение"
+  ],
+  "Include undated records": [
+    "Sanasi noma’lum yozuvlar ham",
+    "Включить записи без даты"
+  ],
+  "Index": [
+    "Ro‘yxat",
+    "Указатель"
+  ],
+  "Inspect record": [
+    "Yozuvni ko‘rish",
+    "Открыть запись"
+  ],
   "Instagram posts, campaign decks, and websites checked manually retain their review date.": [
     "Qo‘lda tekshirilgan Instagram postlari, taqdimotlar va saytlar tekshiruv sanasini saqlab qoladi.",
     "Посты в Instagram, презентации кампаний и сайты, проверенные вручную, сохраняют дату проверки."
+  ],
+  "Instagram profile": [
+    "Instagram profili",
+    "Профиль Instagram"
   ],
   "Interval": [
     "Oraliq",
     "Интервал"
   ],
+  "Investigated / High-risk": [
+    "Tergovdagi / yuqori xavf",
+    "Под расследованием / высокий риск"
+  ],
+  "Investigated entity": [
+    "Tergovdagi subyekt",
+    "Расследуемый субъект"
+  ],
+  "Items checked": [
+    "Tekshirilgan materiallar",
+    "Проверено материалов"
+  ],
   "Items reviewed": [
     "Tekshirilgan postlar",
     "Проверено записей"
+  ],
+  "Key": [
+    "Asosiy",
+    "Основные"
   ],
   "Labels": [
     "Nomlar",
     "Подписи"
   ],
+  "Language": [
+    "Til",
+    "Язык"
+  ],
+  "Last attempt": [
+    "Oxirgi urinish",
+    "Последняя попытка"
+  ],
   "Last check": [
     "So‘nggi tekshiruv",
     "Последняя проверка"
+  ],
+  "Last successful check": [
+    "Oxirgi muvaffaqiyatli tekshiruv",
+    "Последняя успешная проверка"
   ],
   "Latest verified entries": [
     "So‘nggi tasdiqlangan yozuvlar",
     "Последние проверенные записи"
   ],
+  "Latest verified records": [
+    "So‘nggi tasdiqlangan dalillar",
+    "Последние подтверждённые факты"
+  ],
+  "Learning center": [
+    "O‘quv markazi",
+    "Учебный центр"
+  ],
   "Lines group repeated observations between the same two entities. Select a line for exact dates and sources.": [
     "Chiziqlar bir xil ikki tomon o‘rtasidagi takroriy yozuvlarni birlashtiradi. Sana va havolalar uchun chiziqni bosing.",
     "Линии объединяют повторные записи между теми же сторонами. Нажмите на линию, чтобы увидеть даты и ссылки."
+  ],
+  "Linked profile": [
+    "Bog‘langan profil",
+    "Связанный профиль"
+  ],
+  "List": [
+    "Ro‘yxat",
+    "Список"
   ],
   "Live": [
     "Mavjud",
     "Доступен"
   ],
+  "Live map over time (2024 — 2026)": [
+    "Vaqt bo‘yicha jonli xarita (2024 — 2026)",
+    "Живая карта во времени (2024 — 2026)"
+  ],
   "Look up a creator, brand, developer, or school to see its documented public history.": [
     "Bloger, brend, quruvchi yoki o‘quv markazining ochiq reklama tarixini izlang.",
     "Найдите блогера, бренд, застройщика или учебный центр, чтобы увидеть публичную историю рекламы."
+  ],
+  "Manual check": [
+    "Qo‘lda tekshirish",
+    "Ручная проверка"
   ],
   "Manual check only": [
     "Faqat qo‘lda tekshiriladi",
@@ -1839,25 +1151,105 @@
     "Qo‘lda tekshirilgan manbalar",
     "Источники ручной проверки"
   ],
+  "Map": [
+    "Xarita",
+    "Карта"
+  ],
+  "Map & evidence clicks": [
+    "Xarita va dalil bosishlari",
+    "Клики по карте и источникам"
+  ],
+  "Media": [
+    "Media",
+    "Медиа"
+  ],
   "Media & agencies": [
     "OAV va agentliklar",
     "Медиа и агентства"
+  ],
+  "Media needs inspection": [
+    "Media tekshirilishi kerak",
+    "Медиа требует просмотра"
+  ],
+  "Media not reviewed": [
+    "Media tekshirilmagan",
+    "Медиа не просмотрены"
+  ],
+  "Media partly reviewed": [
+    "Media qisman tekshirilgan",
+    "Медиа просмотрены частично"
+  ],
+  "Media review": [
+    "Media tekshiruvi",
+    "Проверка медиа"
+  ],
+  "Media review needed": [
+    "Media tekshiruvi kerak",
+    "Нужна проверка медиа"
+  ],
+  "Media review not recorded": [
+    "Media tekshiruvi qayd etilmagan",
+    "Проверка медиа не зафиксирована"
+  ],
+  "Media review recorded": [
+    "Media tekshiruvi qayd etilgan",
+    "Проверка медиа зафиксирована"
+  ],
+  "Meta branded content search": [
+    "Meta hamkorlik qidiruvi",
+    "Поиск партнёрств Meta"
+  ],
+  "Methodology": [
+    "Metodologiya",
+    "Методология"
+  ],
+  "Model check needs attention": [
+    "Model tekshiruvini ko‘rib chiqing",
+    "Проверка моделью требует внимания"
   ],
   "Monitored sources": [
     "Kuzatilayotgan manbalar",
     "Отслеживаемые источники"
   ],
+  "Most-viewed connections": [
+    "Eng ko‘p ko‘rilgan aloqalar",
+    "Самые просматриваемые связи"
+  ],
   "Most-viewed records": [
     "Eng ko‘p ko‘rilgan yozuvlar",
     "Самые просматриваемые записи"
+  ],
+  "Multi-creator ad waves": [
+    "Ommaviy reklama to‘lqinlari",
+    "Массовые рекламные волны"
   ],
   "Multi-creator campaigns": [
     "Ko‘p blogerli kampaniyalar",
     "Массовые кампании"
   ],
+  "Name or @handle": [
+    "Ism yoki @foydalanuvchi",
+    "Имя или @аккаунт"
+  ],
+  "Names": [
+    "Nomlar",
+    "Названия"
+  ],
   "Names, brands, handles, promo codes…": [
     "Ism, brend, @username yoki promokod…",
     "Имя, бренд, @аккаунт или промокод…"
+  ],
+  "Names, brands, products…": [
+    "Ismlar, brendlar, mahsulotlar…",
+    "Имена, бренды, продукты…"
+  ],
+  "Needs review": [
+    "Tekshirish kerak",
+    "Требует проверки"
+  ],
+  "Network": [
+    "Tarmoq",
+    "Сеть"
   ],
   "Network map": [
     "Aloqalar xaritasi",
@@ -1879,37 +1271,89 @@
     "Keyingi tekshiruv",
     "Следующая проверка"
   ],
+  "Next check due": [
+    "Keyingi tekshiruv muddati",
+    "Следующая проверка"
+  ],
+  "Next page": [
+    "Keyingi sahifa",
+    "Следующая страница"
+  ],
   "No ad label recorded": [
-    "Reklama belgisi qayd etilmagan",
-    "Пометка рекламы не найдена"
+    "Reklama belgisisiz",
+    "Без пометки рекламы"
+  ],
+  "No broader relationship is established beyond this documented scope.": [
+    "Hujjatli doiradan tashqari boshqa aloqa tasdiqlanmagan.",
+    "Более широкая связь за пределами документированной области не установлена."
+  ],
+  "No creators match these filters.": [
+    "Bu filtrlarga mos blogerlar topilmadi.",
+    "По этим фильтрам авторы не найдены."
+  ],
+  "No cue in supplied material": [
+    "Taqdim etilgan materialda belgi topilmadi",
+    "В предоставленном материале признаки не найдены"
   ],
   "No disclosure recorded": [
     "Reklama belgisisiz",
     "Без пометки рекламы"
   ],
+  "No documented link between these two.": [
+    "Bu ikki tomon orasida qayd etilgan yo‘l topilmadi.",
+    "Между этими участниками не найдено зафиксированной связи."
+  ],
   "No documented offers match this search.": [
     "Bu so‘rov bo‘yicha promokod yoki taklif topilmadi.",
     "По этому запросу промокоды и акции не найдены."
+  ],
+  "No explicit disclosure recorded": [
+    "Aniq oshkor qilish matni qayd etilmagan",
+    "Явное раскрытие не зафиксировано"
   ],
   "No flag": [
     "Belgi yo‘q",
     "Без флага"
   ],
+  "No matching published records": [
+    "Mos e’lon qilingan yozuvlar yo‘q",
+    "Подходящих опубликованных записей нет"
+  ],
   "No matching records in this view.": [
     "Bu ko‘rinishda mos yozuvlar yo‘q.",
     "В этом представлении нет подходящих записей."
   ],
+  "No new candidates awaiting review.": [
+    "Tekshiruvni kutayotgan yangi nomzodlar yo‘q.",
+    "Новых кандидатов на проверку нет."
+  ],
+  "No observations match these filters.": [
+    "Bu filtrlarga mos qaydlar topilmadi.",
+    "Наблюдений по этим фильтрам нет."
+  ],
   "No public records are currently flagged as unavailable or changed.": [
     "Hozircha o‘zgargan yoki o‘chirilgan ochiq manbalar qayd etilmagan.",
     "На данный момент нет публичных записей с изменённым или недоступным источником."
+  ],
+  "No real accounts monitored": [
+    "Haqiqiy akkauntlar kuzatilmagan",
+    "Реальные аккаунты не отслеживались"
   ],
   "No records match these filters.": [
     "Bu filtrlarga mos yozuvlar topilmadi.",
     "Записей по этим фильтрам нет."
   ],
   "No relationship is implied beyond the cited records.": [
-    "Ko‘rsatilgan yozuvlardan tashqari boshqa bog‘liqlik nazarda tutilmaydi.",
-    "Никаких других связей за пределами приведённых записей не предполагается."
+    "Faqat keltirilgan manbalardagi faktlar ko‘rsatilgan.",
+    "Показаны только факты из указанных источников."
+  ],
+  "No risk flag": [
+    "Xavf belgisi yo‘q",
+    "Флаг риска отсутствует"
+  ],
+  "No sourced connections in this view.": [
+    "Bu ko‘rinishda manbali aloqalar yo‘q.",
+    "Здесь нет связей с источниками."
   ],
   "No verified public connections recorded for this profile yet.": [
     "Bu profil bo‘yicha tasdiqlangan ochiq yozuvlar hali kiritilmagan.",
@@ -1919,13 +1363,41 @@
     "Hozircha o‘chirilgan yoki o‘zgargan deb belgilangan yozuvlar yo‘q.",
     "Сейчас нет записей со статусом «недоступен» или «изменён»."
   ],
+  "Non-cash": [
+    "Pulsiz manfaat",
+    "Неденежное вознаграждение"
+  ],
+  "Not in the archive yet — submit this post for review →": [
+    "Bu post hali arxivda yo‘q — tekshirishga yuborish →",
+    "Поста ещё нет в архиве — отправить на проверку →"
+  ],
   "Not re-checked": [
     "Qayta tekshirilmagan",
     "Не перепроверено"
   ],
+  "Now click second node…": [
+    "Endi ikkinchi nuqtani bosing…",
+    "Теперь выберите вторую точку…"
+  ],
+  "Observations": [
+    "Qaydlar",
+    "Наблюдения"
+  ],
+  "Off": [
+    "Yashirish",
+    "Скрыть"
+  ],
   "Offer / promo details": [
     "Taklif va aksiya tafsiloti",
     "Условия акции / предложения"
+  ],
+  "Offer described in the source": [
+    "Manbada tavsiflangan taklif",
+    "Предложение в источнике"
+  ],
+  "Offers course": [
+    "Kurs taklif qiladi",
+    "Предлагает курс"
   ],
   "Official response from creator / brand": [
     "Bloger yoki brendning rasmiy javobi",
@@ -1935,6 +1407,14 @@
     "Rasmiy javoblar va izohlar",
     "Официальные ответы и примечания"
   ],
+  "On-screen text or visual": [
+    "Ekrandagi matn yoki tasvir",
+    "Текст или изображение на экране"
+  ],
+  "One step at a time. Position and proximity do not establish payment, control, or wrongdoing.": [
+    "Har safar bir qadam. Joylashuv va yaqinlik to‘lov, nazorat yoki qonunbuzarlikni isbotlamaydi.",
+    "По одному шагу. Положение и близость не доказывают оплату, контроль или нарушение."
+  ],
   "Only in first": [
     "Faqat birinchisida",
     "Только у первого"
@@ -1943,9 +1423,17 @@
     "Faqat ikkinchisida",
     "Только у второго"
   ],
+  "Open account": [
+    "Profilni ochish",
+    "Открыть аккаунт"
+  ],
   "Open dossier": [
     "Sahifani ochish",
-    "Открыть досье"
+    "Открыть страницу"
+  ],
+  "Open map": [
+    "Xaritani ochish",
+    "Открыть карту"
   ],
   "Open network map": [
     "Xaritani ochish",
@@ -1955,9 +1443,33 @@
     "Asl postni ochish",
     "Открыть первоисточник"
   ],
+  "Open profile": [
+    "Profilni ochish",
+    "Открыть профиль"
+  ],
   "Open receipt": [
     "Dalilni ochish",
+    "Открыть факт"
+  ],
+  "Open record": [
+    "Qaydni ochish",
     "Открыть запись"
+  ],
+  "Open record of creator promotions, own businesses, and promo codes in Uzbekistan.": [
+    "O‘zbekistondagi blogerlar, brendlar, o‘z bizneslari va promokodlar bo‘yicha ochiq dalillar.",
+    "Открытые факты о рекламе блогеров, собственных проектах и промокодах в Узбекистане."
+  ],
+  "Orbit": [
+    "Orbita",
+    "Орбита"
+  ],
+  "Organization": [
+    "Tashkilot",
+    "Организация"
+  ],
+  "Original source": [
+    "Asl manba",
+    "Первоисточник"
   ],
   "Original source could not be reached on the latest check.": [
     "Oxirgi tekshiruvda asl manbaga kirib bo‘lmadi — post o‘chirilgan yoki yopilgan bo‘lishi mumkin.",
@@ -1975,6 +1487,22 @@
     "Ortida O‘zbekistonga bog‘liq ochiq reklamalar, kampaniyalar, promokodlar, hamkorliklar va asoschilik qaydlarini sanasi hamda asl manbasi bilan yuritadi.",
     "Ortida ведёт датированный архив публичной рекламы, кампаний, промокодов, коллабораций и ролей основателей в Узбекистане со ссылками на первоисточники."
   ],
+  "Ortida records public commercial activity by selected creators and organizations. Promotions, campaign roles, founder credits and award listings have separate meanings. Each observation points to a specific source.": [
+    "Ortida tanlangan ijodkor va tashkilotlarning ochiq tijoriy faoliyatini qayd etadi. Targ‘ibot, kampaniyadagi rol, asoschilik va mukofot ro‘yxati turlicha ma’noga ega. Har bir qayd muayyan manbaga bog‘langan.",
+    "Ortida фиксирует публичную коммерческую деятельность выбранных авторов и организаций. Продвижение, роль в кампании, упоминание в качестве основателя и запись о награде имеют разные значения. Каждое наблюдение ссылается на конкретный источник."
+  ],
+  "Other": [
+    "Boshqa",
+    "Другое"
+  ],
+  "Other documented offers (no code)": [
+    "Promokodsiz boshqa takliflar",
+    "Другие предложения без промокода"
+  ],
+  "Overview": [
+    "Umumiy ko‘rinish",
+    "Обзор"
+  ],
   "Own businesses": [
     "O‘z bizneslari",
     "Свои проекты"
@@ -1983,29 +1511,141 @@
     "O‘z bizneslari va asoschilik",
     "Свои бизнесы и доли"
   ],
+  "Own ventures": [
+    "O‘z biznesi",
+    "Свой бизнес"
+  ],
+  "Ownership basis": [
+    "Egalik asosi",
+    "Основание владения"
+  ],
+  "Ownership · 02": [
+    "Mulkiy bog‘liqlik · 02",
+    "Собственный бизнес · 02"
+  ],
+  "Page views": [
+    "Sahifa ko‘rishlar",
+    "Просмотры страниц"
+  ],
   "Parent & related entities": [
     "Asosiy kompaniya va bog‘liq tuzilmalar",
     "Материнская компания и связанные структуры"
+  ],
+  "Partially checked": [
+    "Qisman tekshirildi",
+    "Проверено частично"
   ],
   "Paste a public Telegram, YouTube, Instagram, or news URL showing a promotion or partnership. Editors review every tip before publishing.": [
     "Reklama yoki hamkorlik ko‘ringan ochiq Telegram, YouTube, Instagram yoki OAV havolasini yuboring. Har bir xabar muharrir tekshiruvidan o‘tadi.",
     "Отправьте публичную ссылку на пост в Telegram, YouTube, Instagram или СМИ с рекламой или партнёрством. Редакторы проверяют каждую заявку."
   ],
+  "Pause": [
+    "Pauza",
+    "Пауза"
+  ],
+  "Payment not established": [
+    "To‘lov tasdiqlanmagan",
+    "Оплата не установлена"
+  ],
+  "Payment recorded": [
+    "To‘lov hujjatda qayd etilgan",
+    "Платёж зафиксирован"
+  ],
   "Pending review": [
     "Tekshiruvda",
     "На проверке"
+  ],
+  "People & organizations": [
+    "Odamlar va tashkilotlar",
+    "Люди и организации"
+  ],
+  "Person": [
+    "Shaxs",
+    "Человек"
+  ],
+  "Pipeline Status": [
+    "Konveyer holati",
+    "Статус пайплайна"
+  ],
+  "Platform": [
+    "Platforma",
+    "Платформа"
+  ],
+  "Play": [
+    "Ijro",
+    "Старт"
+  ],
+  "Please check the filters": [
+    "Filtrlarni tekshiring",
+    "Проверьте фильтры"
   ],
   "Please check your input": [
     "Kiritilgan ma’lumotni tekshiring",
     "Проверьте введённые данные"
   ],
+  "Possible cue": [
+    "Ehtimoliy belgi",
+    "Возможный признак"
+  ],
+  "Possible match": [
+    "Ehtimoliy moslik",
+    "Возможное совпадение"
+  ],
+  "Preview · Public profile references": [
+    "Sinov ko‘rinishi · Ochiq profillar",
+    "Предпросмотр · Открытые профили"
+  ],
   "Previous": [
     "Oldingi",
     "Назад"
   ],
+  "Previous page": [
+    "Oldingi sahifa",
+    "Предыдущая страница"
+  ],
+  "Primary account content review pending": [
+    "Asosiy akkaunt kontenti hali tekshirilmagan",
+    "Публикации основного аккаунта ещё не проверены"
+  ],
+  "Primary document": [
+    "Birlamchi hujjat",
+    "Первичный документ"
+  ],
+  "Primary documentation": [
+    "Birlamchi hujjat",
+    "Первичная документация"
+  ],
   "Primary feed not fully reviewed yet": [
     "Asosiy kanal to‘liq tekshirilmagan",
     "Основной канал проверен не полностью"
+  ],
+  "Procurement stage": [
+    "Xarid bosqichi",
+    "Стадия закупки"
+  ],
+  "Product": [
+    "Mahsulot",
+    "Продукт"
+  ],
+  "Product placement": [
+    "Mahsulot tasviri",
+    "Появление продукта в кадре"
+  ],
+  "Profile": [
+    "Profil",
+    "Профиль"
+  ],
+  "Profile bio": [
+    "Profil tavsifi",
+    "Описание профиля"
+  ],
+  "Profile overview": [
+    "Profil haqida",
+    "Обзор профиля"
+  ],
+  "Profile reference": [
+    "Profil manbasi",
+    "Источник профиля"
   ],
   "Profile verification source": [
     "Profil tasdiqlangan manba",
@@ -2015,6 +1655,10 @@
     "Profil tekshirilgan",
     "Профиль проверен"
   ],
+  "Promo code": [
+    "Promokod",
+    "Промокод"
+  ],
   "Promo codes": [
     "Promokodlar",
     "Промокоды"
@@ -2022,6 +1666,18 @@
   "Promo codes & offers": [
     "Promokodlar va aksiyalar",
     "Промокоды и предложения"
+  ],
+  "Promo network": [
+    "Reklama tarmog‘i",
+    "Промо-сеть"
+  ],
+  "Promo network member": [
+    "Reklama tarmog‘i a’zosi",
+    "Участник промо-сети"
+  ],
+  "Promotion": [
+    "Targ‘ibot",
+    "Промо"
   ],
   "Public Archive · Uzbekistan": [
     "Ochiq arxiv · O‘zbekiston",
@@ -2039,21 +1695,45 @@
     "Qayta tekshiruvda matni o‘zgargan yoki ochilmay qolgan ochiq yozuvlar ro‘yxati.",
     "Список публичных записей, исходные ссылки которых изменились или перестали открываться."
   ],
+  "Public figure": [
+    "Jamoat arbobi",
+    "Публичная фигура"
+  ],
   "Public post URL (HTTPS)": [
     "Ochiq post havolasi (HTTPS)",
     "Ссылка на публичный пост (HTTPS)"
+  ],
+  "Public promotions, campaigns and credits. Select a point or a line to open its sources.": [
+    "Ochiq targ‘ibotlar, kampaniyalar va ishtirok yozuvlari. Manbani ochish uchun nuqta yoki chiziqni tanlang.",
+    "Публичные промо, кампании и сведения об участии. Выберите точку или линию, чтобы открыть источники."
   ],
   "Publication date, editorial review date, and automated availability check are tracked separately. If a source later changes or disappears, Ortida records that status without inventing claims.": [
     "E’lon qilingan sana, muharrir tekshiruvi va avtomatik mavjudlik nazorati alohida yuritiladi. Manba o‘zgarsa yoki o‘chirilsa, Ortida faqat shu holatni qayd etadi.",
     "Дата публикации, дата редакционной проверки и статус доступности фиксируются отдельно. Если источник изменён или удалён, Ortida отмечает это без домыслов."
   ],
+  "Published in Ortida": [
+    "Ortida’da e’lon qilingan",
+    "Опубликовано в Ortida"
+  ],
   "Published on": [
     "E’lon sanasi",
     "Опубликовано"
   ],
+  "Publisher evidence": [
+    "Noshir dalili",
+    "Свидетельство издателя"
+  ],
+  "Publisher listing": [
+    "Noshir ro‘yxati",
+    "Список издателя"
+  ],
   "Quick comparisons": [
     "Tezkor taqqoslashlar",
     "Быстрые сравнения"
+  ],
+  "Quick filters:": [
+    "Tez filtrlar:",
+    "Быстрые фильтры:"
   ],
   "Quote from source": [
     "Manbadan iqtibos",
@@ -2067,6 +1747,18 @@
     "Iqtibos tasdiqlangan",
     "Цитата подтверждена"
   ],
+  "Rate limited": [
+    "So‘rovlar cheklangan",
+    "Лимит запросов"
+  ],
+  "Read the observation before the pattern": [
+    "Avval qaydni o‘qing",
+    "Сначала изучите наблюдение"
+  ],
+  "Real creator promo codes": [
+    "Blogerlar bergan promokodlar",
+    "Промокоды от блогеров"
+  ],
   "Real estate & developers": [
     "Ko‘chmas mulk va quruvchilar",
     "Недвижимость и застройщики"
@@ -2075,13 +1767,57 @@
     "Qabul qilindi. O‘zgartirish kiritishdan oldin muharrir xabaringizni tekshiradi.",
     "Получено. Редактор проверит ваше сообщение перед внесением изменений."
   ],
+  "Recent drafts": [
+    "So‘nggi qoralamalar",
+    "Последние черновики"
+  ],
+  "Record": [
+    "Yozuv",
+    "Запись"
+  ],
+  "Record inspector": [
+    "Yozuv tafsilotlari",
+    "Детали записи"
+  ],
   "Recorded from the original post; current availability may differ.": [
     "Asl postdan qayd etilgan; hozirgi shartlar va muddat o‘zgargan bo‘lishi mumkin.",
     "Зафиксировано по исходному посту; текущие условия могли измениться."
   ],
+  "Records": [
+    "Dalillar",
+    "Записи"
+  ],
+  "Records in this preview were checked during source research. Independent editorial review and formal release acceptance remain pending.": [
+    "Ushbu sinov ko‘rinishidagi qaydlar manbalar tadqiqotida tekshirilgan. Mustaqil tahririy tekshiruv va rasmiy chiqarish qabuli hali yakunlanmagan.",
+    "Записи в этом предпросмотре проверены при изучении источников. Независимая редакционная проверка и формальная приёмка выпуска ещё предстоят."
+  ],
+  "Redirect · manual check": [
+    "Yo‘naltirish · qo‘lda tekshirish",
+    "Перенаправление · ручная проверка"
+  ],
   "Redirected": [
     "Yo‘naltirilgan",
     "Перенаправлено"
+  ],
+  "Registered shareholder": [
+    "Ro‘yxatdan o‘tgan ulush egasi",
+    "Зарегистрированный акционер"
+  ],
+  "Rejected": [
+    "Rad etilgan",
+    "Отклонено"
+  ],
+  "Related courses, centers & affiliates": [
+    "Bog‘liq kurslar, markazlar va kompaniyalar",
+    "Связанные курсы, центры и компании"
+  ],
+  "Relationship": [
+    "Aloqa",
+    "Связь"
+  ],
+  "Relationship / compensation": [
+    "Aloqa / haq",
+    "Связь / вознаграждение"
   ],
   "Report a factual error": [
     "Faktik xato haqida xabar berish",
@@ -2091,41 +1827,101 @@
     "Xato haqida xabar berish yoki rasmiy javob yuborish",
     "Сообщить об ошибке или дать официальный ответ"
   ],
+  "Reported listing": [
+    "Xabardagi ro‘yxat",
+    "Список в публикации СМИ"
+  ],
+  "Request correction": [
+    "Tuzatish so‘rash",
+    "Запросить исправление"
+  ],
+  "Request received": [
+    "So‘rov qabul qilindi",
+    "Запрос получен"
+  ],
   "Retail & delivery": [
     "Savdo va yetkazib berish",
     "Ритейл и доставка"
+  ],
+  "Review commercial cues from captions, source notes, images and clips before adding a connection.": [
+    "Aloqa qo‘shishdan avval izohlar, manba qaydlari, rasmlar va videolardagi tijoriy belgilarni tekshiring.",
+    "Перед добавлением связи проверьте коммерческие признаки в подписях, заметках, изображениях и видео."
   ],
   "Review coverage": [
     "Tekshiruv qamrovi",
     "Охват проверки"
   ],
+  "Review first": [
+    "Avval tekshiring",
+    "Проверить в первую очередь"
+  ],
+  "Review priority": [
+    "Tekshiruv ustuvorligi",
+    "Приоритет проверки"
+  ],
   "Review queue": [
     "Tekshiruv navbati",
     "Очередь проверки"
+  ],
+  "Reviewed": [
+    "Tekshirilgan",
+    "Проверено"
   ],
   "Reviewed on": [
     "Tekshirilgan sana",
     "Дата проверки"
   ],
+  "Revision history": [
+    "O‘zgarishlar tarixi",
+    "История изменений"
+  ],
   "Role (e.g. Creator, PR representative)": [
     "Lavozim yoki rol (masalan, Bloger, PR vakili)",
     "Роль (например, блогер, PR-представитель)"
+  ],
+  "Role stated in the source": [
+    "Manbada ko‘rsatilgan rol",
+    "Роль, указанная в источнике"
+  ],
+  "Run pipeline batch": [
+    "Konveyer partiyasini ishga tushirish",
+    "Запустить пайплайн"
   ],
   "Saw an ad? Submit the link": [
     "Reklama ko‘rdingizmi? Havolani yuboring",
     "Видели рекламу? Пришлите ссылку"
   ],
+  "Scope": [
+    "Chegara",
+    "Охват"
+  ],
   "Scoped review recorded": [
     "Tekshiruv qayd etilgan",
     "Проверка зафиксирована"
+  ],
+  "Search": [
+    "Qidirish",
+    "Поиск"
   ],
   "Search a creator, brand, course, or promo code…": [
     "Bloger, brend, kurs yoki promokod qidiring…",
     "Ищите блогера, бренд, курс или промокод…"
   ],
+  "Search a creator, brand, promo code, or paste a t.me/ / instagram.com/ link…": [
+    "Bloger, brend, promokod yoki Telegram / Instagram post havolasini kiriting…",
+    "Блогер, бренд, промокод или ссылка на пост t.me/ / instagram.com/…"
+  ],
   "Search creators, brands, promo codes…": [
     "Bloger, brend yoki promokod qidirish…",
     "Поиск блогеров, брендов, промокодов…"
+  ],
+  "Search creators, brands, shows…": [
+    "Bloger, brend yoki ko‘rsatuvni izlash…",
+    "Поиск авторов, брендов, шоу…"
+  ],
+  "Search queries": [
+    "Qidiruv so‘rovlari",
+    "Поисковые запросы"
   ],
   "Second entity": [
     "Ikkinchi tomon",
@@ -2135,13 +1931,41 @@
     "Soha",
     "Отрасль"
   ],
+  "See which sources were checked for each creator, their query dates and the gaps that remain.": [
+    "Har bir ijodkor bo‘yicha tekshirilgan manbalar, so‘rov davri va qamrovdagi bo‘shliqlarni ko‘ring.",
+    "Посмотрите, какие источники проверены по каждому автору, за какой период и где остались пробелы."
+  ],
   "Selected entries": [
+    "Tanlangan yozuvlar",
+    "Избранные записи"
+  ],
+  "Selected public creator and publisher pages. Counts describe the imported evidence and do not measure total activity or spending.": [
+    "Tanlangan ochiq ijodkor va noshir sahifalari. Sonlar kiritilgan dalillarni ifodalaydi, umumiy faoliyat yoki xarajatlarni o‘lchamaydi.",
+    "Выбранные публичные страницы авторов и издателей. Числа описывают импортированные свидетельства, а не общий объём деятельности или расходов."
+  ],
+  "Selected records": [
     "Tanlangan yozuvlar",
     "Избранные записи"
   ],
   "Send for review": [
     "Tekshiruvga yuborish",
     "Отправить на проверку"
+  ],
+  "Share": [
+    "Ulush",
+    "Доля"
+  ],
+  "Share class": [
+    "Ulush yoki aksiya turi",
+    "Класс долей или акций"
+  ],
+  "Share not established": [
+    "Ulush miqdori aniqlanmagan",
+    "Размер доли не установлен"
+  ],
+  "Share on Telegram": [
+    "Telegramda ulashish",
+    "Поделиться в Telegram"
   ],
   "Shared connections": [
     "Umumiy bog‘liqliklar",
@@ -2155,6 +1979,30 @@
     "Butun xaritani ko‘rsatish",
     "Показать всю карту"
   ],
+  "Show on map": [
+    "Xaritada ko‘rsatish",
+    "Показать на карте"
+  ],
+  "Show whole network": [
+    "Butun tarmoqni ko‘rsatish",
+    "Показать всю сеть"
+  ],
+  "Sign in": [
+    "Kirish",
+    "Войти"
+  ],
+  "Sign out": [
+    "Chiqish",
+    "Выйти"
+  ],
+  "Skip to main content": [
+    "Asosiy mazmunga o‘tish",
+    "Перейти к основному содержанию"
+  ],
+  "Source": [
+    "Manba",
+    "Источник"
+  ],
   "Source availability": [
     "Manba holati",
     "Доступность источника"
@@ -2163,29 +2011,81 @@
     "Dastlabki tekshiruvdan keyin manba matni o‘zgargan. Asl postni bevosita tekshiring.",
     "Источник изменился после первичной проверки. Проверьте оригинальную публикацию напрямую."
   ],
+  "Source checked": [
+    "Manba tekshirilgan sana",
+    "Дата проверки источника"
+  ],
   "Source date": [
     "Manba sanasi",
     "Дата источника"
+  ],
+  "Source dates": [
+    "Manba sanalari",
+    "Даты источников"
   ],
   "Source live": [
     "Manba mavjud",
     "Источник доступен"
   ],
+  "Source publication date": [
+    "Manba e’lon qilingan sana",
+    "Дата публикации источника"
+  ],
+  "Source publication period": [
+    "Manbalar e’lon qilingan davr",
+    "Период публикации источников"
+  ],
+  "Source refresh": [
+    "Manbalarni yangilash",
+    "Обновление источников"
+  ],
+  "Source text is shown in its original language.": [
+    "Manba matni asl tilida berilgan.",
+    "Текст источника приведён на языке оригинала."
+  ],
   "Source type": [
     "Manba turi",
     "Тип источника"
+  ],
+  "Sources": [
+    "Manbalar",
+    "Источники"
+  ],
+  "Sources checked manually": [
+    "Qo‘lda tekshiriladigan manbalar",
+    "Источники с ручной проверкой"
   ],
   "Sources reviewed for each creator, date windows checked, and remaining gaps.": [
     "Har bir bloger bo‘yicha tekshirilgan manbalar, davrlar va hali qamrab olinmagan joylar.",
     "Проверенные источники по каждому блогеру, даты и оставшиеся пробелы."
   ],
+  "Spoken cue": [
+    "Nutqdagi belgi",
+    "Признак в речи"
+  ],
   "Spotted an error, or representing this creator or brand? Submit a note for editorial review. Nothing is published automatically.": [
     "Xato topdingizmi yoki ushbu bloger yoxud brend vakilimisiz? Tahririyat tekshiruvi uchun yozing — hech narsa avtomatik chiqmaydi.",
     "Нашли неточность или представляете этого блогера или бренд? Напишите редакции — ничто не публикуется автоматически."
   ],
+  "Staff sign-in": [
+    "Xodimlar uchun kirish",
+    "Вход для сотрудников"
+  ],
+  "Status": [
+    "Holat",
+    "Статус"
+  ],
   "Sub-brands & courses": [
     "Sho‘ba brendlar va kurslar",
     "Дочерние бренды и курсы"
+  ],
+  "Subject": [
+    "Subyekt",
+    "Субъект"
+  ],
+  "Submit a link": [
+    "Havola yuborish",
+    "Отправить ссылку"
   ],
   "Submit a post": [
     "Havola yuborish",
@@ -2195,41 +2095,213 @@
     "Ochiq post havolasini yuborish",
     "Отправить ссылку на пост"
   ],
+  "Submit for review": [
+    "Ko‘rib chiqishga yuborish",
+    "Отправить на рассмотрение"
+  ],
+  "Submit post": [
+    "Post yuborish",
+    "Отправить пост"
+  ],
+  "Submitted": [
+    "Yuborilgan",
+    "Отправлено"
+  ],
+  "Supplied public post references": [
+    "Taqdim etilgan ochiq post havolalari",
+    "Предоставленные ссылки на публичные публикации"
+  ],
+  "Supporting evidence": [
+    "Tasdiqlovchi dalil",
+    "Подтверждающее свидетельство"
+  ],
   "Supporting link (optional, HTTPS)": [
     "Tasdiqlovchi havola (ixtiyoriy, HTTPS)",
     "Подтверждающая ссылка (необязательно, HTTPS)"
+  ],
+  "Sync expanded network": [
+    "Kengaytirilgan tarmoqni sinxronlash",
+    "Синхронизировать расширенную сеть"
   ],
   "Sync snapshot": [
     "Arxivni sinxronlash",
     "Синхронизировать снимок"
   ],
+  "Synthetic rehearsal only. Do not include personal data or confidential documents. This is not a secure whistleblower channel. No real editorial response time is promised.": [
+    "Faqat to‘qima sinov. Shaxsiy ma’lumot yoki maxfiy hujjat kiritmang. Bu maxfiy xabarlar uchun himoyalangan kanal emas. Haqiqiy tahririy javob muddati va’da qilinmaydi.",
+    "Только учебный пример. Не вводите персональные данные или конфиденциальные документы. Это не защищённый канал для информаторов. Реальный срок редакционного ответа не обещается."
+  ],
+  "Synthetic rehearsal. This private receipt is accessible only in the browser session that submitted it.": [
+    "To‘qima sinov. Bu shaxsiy kvitansiya faqat so‘rov yuborilgan brauzer seansida ochiladi.",
+    "Учебный пример. Эта личная квитанция доступна только в сеансе браузера, отправившем запрос."
+  ],
+  "Target": [
+    "Obyekt",
+    "Объект"
+  ],
+  "Teaches / Specialty": [
+    "Yo‘nalish / mutaxassislik",
+    "Преподаёт / специализация"
+  ],
+  "Teaches at": [
+    "Dars beradi",
+    "Преподаёт в"
+  ],
   "Telecom & digital": [
     "Aloqa va raqamli xizmatlar",
     "Телеком и цифровые сервисы"
+  ],
+  "Telegram channel": [
+    "Telegram kanali",
+    "Канал Telegram"
+  ],
+  "Text rules": [
+    "Matn qoidalari",
+    "Правила анализа текста"
+  ],
+  "Text source": [
+    "Matnli manba",
+    "Текстовый источник"
   ],
   "Thank you. Your link is in the editorial review queue.": [
     "Rahmat. Havolangiz tahririyat tekshiruvi navbatiga qo‘shildi.",
     "Спасибо. Ваша ссылка добавлена в очередь редакторской проверки."
   ],
+  "The amount is not established.": [
+    "Summa tasdiqlanmagan.",
+    "Сумма не установлена."
+  ],
+  "The latest automatic check could not verify this source. The recorded observation needs a manual check.": [
+    "Oxirgi avtomatik tekshiruv manbani tasdiqlay olmadi. Qaydni qo‘lda tekshirish kerak.",
+    "Последняя автоматическая проверка не подтвердила доступность источника. Запись требует ручной проверки."
+  ],
+  "The refresh worker checks due sources. Due dates remain visible if it stops.": [
+    "Yangilash jarayoni muddati kelgan manbalarni tekshiradi. U to‘xtasa ham, rejalashtirilgan muddatlar ko‘rinadi.",
+    "Процесс обновления проверяет источники по расписанию. При его остановке сроки остаются видимыми."
+  ],
+  "The source and the cited moment are the evidence. Confirm the account, commercial cue and counterpart before recording a connection.": [
+    "Manba va ko‘rsatilgan lahza dalil bo‘ladi. Aloqani qayd etishdan avval akkaunt, tijoriy belgi va ikkinchi tomonni tasdiqlang.",
+    "Доказательством служат источник и указанный момент. Проверьте аккаунт, коммерческий признак и вторую сторону перед записью связи."
+  ],
+  "The source has changed since its baseline check. Review the original before relying on this record.": [
+    "Manba dastlabki tekshiruvdan keyin o‘zgargan. Qaydga tayanishdan oldin asl manbani tekshiring.",
+    "Источник изменился с момента исходной проверки. Проверьте оригинал, прежде чем использовать запись."
+  ],
+  "There are no drafts for your role.": [
+    "Sizning rolingiz uchun qoralamalar yo‘q.",
+    "Для вашей роли нет черновиков."
+  ],
+  "These windows illustrate coverage states. They are not collection results.": [
+    "Bu davrlar qamrov holatlarini namoyish etadi. Ular yig‘ilgan ma’lumot natijalari emas.",
+    "Эти периоды иллюстрируют состояния охвата. Это не результаты сбора данных."
+  ],
+  "Third-party ad vs. own business": [
+    "Tashqi reklama vs O‘z biznesi",
+    "Чужая реклама и свой бизнес"
+  ],
+  "This collection is partial. Discovery candidates enter a review queue, and imported observations retain their original scope. A missing connection gives no conclusion about activity outside the reviewed sources. Source changes are flagged for rechecking.": [
+    "Bu to‘plam to‘liq emas. Yangi nomzodlar tekshiruv navbatiga tushadi, kiritilgan qaydlar esa asl doirasini saqlaydi. Aloqaning yo‘qligi tekshirilgan manbalardan tashqaridagi faoliyat haqida xulosa bermaydi. Manba o‘zgarsa, qayta tekshirish belgisi qo‘yiladi.",
+    "Коллекция неполная. Новые кандидаты попадают в очередь проверки, а импортированные наблюдения сохраняют исходные границы. Отсутствие связи не даёт выводов о деятельности за пределами проверенных источников. Изменения источников отмечаются для повторной проверки."
+  ],
+  "This draft needs complete evidence before submission.": [
+    "Yuborishdan oldin qoralama dalillarini to‘ldiring.",
+    "Перед отправкой добавьте все необходимые доказательства."
+  ],
+  "This profile has no sourced connections yet.": [
+    "Bu profil bo‘yicha manbali aloqa yozuvlari hali yo‘q.",
+    "Для этого профиля пока нет связей с источниками."
+  ],
+  "This record is currently unavailable": [
+    "Bu yozuv hozir mavjud emas",
+    "Эта запись сейчас недоступна"
+  ],
   "This selection is outside the active filters.": [
     "Tanlangan yozuv joriy filtrlardan tashqarida.",
     "Выбранная запись не попадает под текущие фильтры."
+  ],
+  "This selection is outside the current filters.": [
+    "Tanlangan qayd joriy filtrlardan tashqarida.",
+    "Выбранная запись находится вне текущих фильтров."
+  ],
+  "Timeline": [
+    "Vaqt chizig‘i",
+    "Хронология"
+  ],
+  "To": [
+    "Tugash",
+    "По"
+  ],
+  "Token usage": [
+    "Token sarfi",
+    "Расход токенов"
   ],
   "Too many submissions this hour. Please try again later.": [
     "Bu soatda juda ko‘p so‘rov yuborildi. Birozdan so‘ng qayta urinib ko‘ring.",
     "Слишком много отправок за этот час. Попробуйте позже."
   ],
+  "Translation not yet available": [
+    "Tarjima hali mavjud emas",
+    "Перевод пока недоступен"
+  ],
   "Type": [
     "Tur",
     "Тип"
+  ],
+  "Unavailable": [
+    "Mavjud emas",
+    "Недоступен"
   ],
   "Unavailable sources": [
     "O‘chirilgan manbalar",
     "Недоступные источники"
   ],
+  "Unchecked": [
+    "Tekshirilmagan",
+    "Не проверено"
+  ],
+  "Undated": [
+    "Sana noma’lum",
+    "Без даты"
+  ],
   "Under scrutiny": [
     "Kuzatuvda",
     "Под наблюдением"
+  ],
+  "User Analytics": [
+    "Foydalanuvchi tahlili",
+    "Аналитика пользователей"
+  ],
+  "Uzbekistan’s creator network": [
+    "O‘zbekiston blogerlari aloqalari",
+    "Сеть авторов Узбекистана"
+  ],
+  "VAT excluded": [
+    "QQS kiritilmagan",
+    "НДС не включён"
+  ],
+  "VAT included": [
+    "QQS kiritilgan",
+    "НДС включён"
+  ],
+  "VAT not applicable": [
+    "QQS qo‘llanilmaydi",
+    "НДС не применяется"
+  ],
+  "VAT not established": [
+    "QQS holati aniqlanmagan",
+    "Учёт НДС не установлен"
+  ],
+  "Verified promo codes": [
+    "Tasdiqlangan promokodlar",
+    "Проверенные промокоды"
+  ],
+  "Video": [
+    "Video",
+    "Видео"
+  ],
+  "View evidence": [
+    "Dalilni ko‘rish",
+    "Открыть доказательство"
   ],
   "View full ledger": [
     "Barcha yozuvlarni ko‘rish",
@@ -2239,9 +2311,25 @@
     "Xaritada ko‘rish",
     "Показать на карте"
   ],
+  "Watch major creator ad waves light up month by month in animation": [
+    "Oylar davomida yirik reklama to‘lqinlari qanday yoqilganini animatsiyada ko‘ring",
+    "Смотрите в анимации, как по месяцам вспыхивали крупные рекламные волны"
+  ],
+  "Watchlist": [
+    "Kuzatuv ro‘yxati",
+    "В списке наблюдения"
+  ],
   "Watchlist / flagged only": [
     "Faqat kuzatuvdagilar",
     "Только под наблюдением"
+  ],
+  "Wave · 01": [
+    "To‘lqin · 01",
+    "Волна · 01"
+  ],
+  "Websites, video descriptions and documents requiring manual inspection retain their evidence-check date.": [
+    "Qo‘lda ko‘rib chiqishni talab qiladigan saytlar, video tavsiflari va hujjatlar dalil tekshirilgan sanani saqlaydi.",
+    "Сайты, описания видео и документы, требующие ручного просмотра, сохраняют дату проверки содержания."
   ],
   "What Ortida covers, when sources were last checked, and where gaps remain.": [
     "Ortida qaysi manbalarni qamrab olgani, qachon tekshirgani va qayerda bo‘shliqlar borligi.",
@@ -2255,9 +2343,45 @@
     "Postda nima ko‘rsatilgan? (ixtiyoriy)",
     "Что показано в посте? (необязательно)"
   ],
+  "What is in this network": [
+    "Ushbu tarmoqda nimalar bor",
+    "Что содержит эта сеть"
+  ],
+  "What remains unknown": [
+    "Nima noma’lum qolmoqda",
+    "Что остаётся неизвестным"
+  ],
+  "What the source shows": [
+    "Manba nimani ko‘rsatadi",
+    "Что показывает источник"
+  ],
+  "What this collection covers, how recently it was checked, and where gaps remain.": [
+    "To‘plam qamrovi, oxirgi tekshiruvlar va mavjud bo‘shliqlar.",
+    "Охват коллекции, актуальность проверок и пробелы в данных."
+  ],
+  "What this supports": [
+    "Bu nimani tasdiqlaydi",
+    "Что это подтверждает"
+  ],
+  "When Ortida published it": [
+    "Ortida e’lon qilgan vaqt",
+    "Когда опубликовано в Ortida"
+  ],
+  "When it happened": [
+    "Voqea sodir bo‘lgan vaqt",
+    "Когда произошло"
+  ],
   "Where in the source": [
     "Manbadagi joyi",
     "Место в источнике"
+  ],
+  "Whether cash compensation was received is not established.": [
+    "Pul shaklida haq olingani tasdiqlanmagan.",
+    "Получение денежного вознаграждения не установлено."
+  ],
+  "Whether compensation was received is not established.": [
+    "Haq olingani tasdiqlanmagan.",
+    "Получение вознаграждения не установлено."
   ],
   "Whether payment took place is not established from this source alone.": [
     "Faqat shu manbadan pul to‘langani tasdiqlanmaydi.",
@@ -2267,20 +2391,140 @@
     "Reklama ortida kim turibdi?",
     "Кто стоит за рекламой?"
   ],
+  "Who promotes their own business?": [
+    "Kim o‘z biznesini targ‘ib qiladi?",
+    "Кто продвигает свой бизнес?"
+  ],
+  "Window checked": [
+    "Davr tekshirildi",
+    "Период проверен"
+  ],
+  "YouTube channel": [
+    "YouTube kanali",
+    "Канал YouTube"
+  ],
   "Your name or organization (optional for error reports)": [
     "Ismingiz yoki tashkilotingiz (xato xabari uchun ixtiyoriy)",
     "Ваше имя или организация (для ошибки необязательно)"
   ],
+  "Zoom in": [
+    "Yaqinlashtirish",
+    "Увеличить"
+  ],
+  "Zoom out": [
+    "Uzoqlashtirish",
+    "Уменьшить"
+  ],
+  "advertising contract with": [
+    "bilan reklama shartnomasi",
+    "рекламный контракт с"
+  ],
+  "brand": [
+    "brend",
+    "брендов"
+  ],
+  "campaign services for": [
+    "uchun kampaniya xizmatlari",
+    "услуги для кампании"
+  ],
+  "commercial engagement with": [
+    "bilan tijoriy kelishuv",
+    "коммерческое сотрудничество с"
+  ],
+  "creator": [
+    "bloger",
+    "блогеров"
+  ],
+  "creators in one wave": [
+    "bloger bir to‘lqinda",
+    "блогеров в одной волне"
+  ],
+  "documented equity in": [
+    "hujjatli ulushga ega",
+    "документированная доля в"
+  ],
+  "entities shown": [
+    "subyekt ko‘rsatilgan",
+    "субъектов показано"
+  ],
   "entries": [
     "ta yozuv",
+    "записей"
+  ],
+  "founder records": [
+    "asoschilik qaydi",
+    "записей об основателях"
+  ],
+  "hours": [
+    "soat",
+    "ч."
+  ],
+  "matching records": [
+    "mos yozuv",
+    "подходящих записей"
+  ],
+  "observations in view": [
+    "qayd ko‘rsatilmoqda",
+    "наблюдений в представлении"
+  ],
+  "operated by": [
+    "operatori",
+    "оператор"
+  ],
+  "partner": [
+    "hamkor",
+    "связей"
+  ],
+  "post": [
+    "post",
+    "постов"
+  ],
+  "product of": [
+    "brendiga tegishli mahsulot",
+    "продукт бренда"
+  ],
+  "profiles shown": [
+    "ta profil ko‘rsatildi",
+    "профилей в списке"
+  ],
+  "promo code": [
+    "promokod",
+    "промокодов"
+  ],
+  "promoted": [
+    "targ‘ib qilgan",
+    "продвигал(а)"
+  ],
+  "record": [
+    "dalil",
     "записей"
   ],
   "records shown": [
     "ta yozuv ko‘rsatilgan",
     "записей показано"
   ],
+  "represents": [
+    "vakillik qiladi",
+    "представляет"
+  ],
   "shared creators": [
     "umumiy bloger",
     "общих блогеров"
+  ],
+  "source": [
+    "manba",
+    "источников"
+  ],
+  "sponsors media": [
+    "OAV homiysi",
+    "спонсирует СМИ"
+  ],
+  "steps": [
+    "qadam",
+    "шага"
+  ],
+  "total": [
+    "jami",
+    "всего"
   ]
 }

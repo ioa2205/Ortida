@@ -27,9 +27,9 @@
 
       {% if page.has_other_pages %}
       <div class="masthead-actions mt-20">
-        {% if page.has_previous %}<a class="btn btn-outline btn-small" href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
+        {% if page.has_previous %}<a class="btn btn-soft btn-small" href="?page={{ page.previous_page_number }}">← {{ t.lead_previous }}</a>{% endif %}
         <span class="mono muted text-sm2">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}<a class="btn btn-outline btn-small" href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
+        {% if page.has_next %}<a class="btn btn-soft btn-small" href="?page={{ page.next_page_number }}">{{ t.lead_next }} →</a>{% endif %}
       </div>
       {% endif %}
     </section>

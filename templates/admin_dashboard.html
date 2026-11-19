@@ -5,18 +5,18 @@
   <header class="editorial-header">
     <div class="masthead-row">
       <div>
-        <p class="kicker">Ortida · Operations</p>
+        <p class="eyebrow">Ortida · Operations</p>
         <h1>{{ t.admin_dashboard }}</h1>
       </div>
       <div class="masthead-actions">
         <a class="btn btn-primary btn-small" href="{% url 'admin_review' locale=locale %}">Open review queue ({{ metrics.review_counts.candidate }})</a>
         {% for key, label in ranges %}
-        <a class="btn {% if metrics.range == key %}btn-primary{% else %}btn-outline{% endif %} btn-small" href="?range={{ key }}">{{ label }}</a>
+        <a class="btn {% if metrics.range == key %}btn-primary{% else %}btn-soft{% endif %} btn-small" href="?range={{ key }}">{{ label }}</a>
         {% endfor %}
         {% if request.user.is_authenticated %}
         <form method="post" action="{% url 'admin_logout' locale=locale %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn-outline btn-small">Sign out</button>
+          <button type="submit" class="btn btn-soft btn-small">Sign out</button>
         </form>
         {% endif %}
       </div>
@@ -36,7 +36,7 @@
 
   <div class="admin-panel-grid">
     <section class="admin-box">
-      <p class="kicker">{{ t.ai_metrics }}</p>
+      <p class="eyebrow">{{ t.ai_metrics }}</p>
       <h2>Gemini 3.5 Flash Lite / Gemini Flash 3.8</h2>
       <p class="mono muted text-sm mb-10">{{ metrics.ai.primary_model }} · {{ metrics.ai.fallback_model }}</p>
       <dl class="facts-table">
@@ -50,7 +50,7 @@
     </section>
 
     <section class="admin-box">
-      <p class="kicker">{{ t.user_analytics }} ({{ metrics.range }})</p>
+      <p class="eyebrow">{{ t.user_analytics }} ({{ metrics.range }})</p>
       <h2>Reader engagement</h2>
       <dl class="facts-table">
         <div><dt>{{ t.active_visitors }}</dt><dd class="mono">{{ metrics.analytics.active_visitors_window }} (15m: {{ metrics.analytics.active_visitors_15m }})</dd></div>
@@ -62,7 +62,7 @@
   </div>
 
   <section class="admin-box mb-28">
-    <p class="kicker">Coverage timeline</p>
+    <p class="eyebrow">Coverage timeline</p>
     <h2>Multi-Year Temporal Coverage (2021–2026)</h2>
     <div class="admin-year-grid">
       {% for row in metrics.pipeline.year_breakdown %}
@@ -76,7 +76,7 @@
 
   <div class="admin-panel-grid">
     <section class="admin-box">
-      <p class="kicker">{{ t.pipeline_status }}</p>
+      <p class="eyebrow">{{ t.pipeline_status }}</p>
       <h2>Pipeline controls</h2>
       <form method="post" class="masthead-actions mb-14">
         {% csrf_token %}
@@ -87,7 +87,7 @@
         {% for run in metrics.pipeline.recent_runs %}
         <li>
           <span class="mono">{{ run.started_at|date:'Y-m-d H:i' }} · {{ run.trigger }}</span>
-          <span class="stamp">{{ run.status }} · +{{ run.connections_mapped }}</span>
+          <span class="pill">{{ run.status }} · +{{ run.connections_mapped }}</span>
         </li>
         {% empty %}
         <li class="muted">No runs recorded yet.</li>
@@ -96,7 +96,7 @@
     </section>
 
     <section class="admin-box">
-      <p class="kicker">Watchlist &amp; top records</p>
+      <p class="eyebrow">Watchlist &amp; top records</p>
       <h2>{{ t.top_connections }}</h2>
       <ul class="plain-link-list mb-14">
         {% for item in metrics.analytics.top_connections %}
@@ -106,12 +106,12 @@
         {% endfor %}
       </ul>
       {% if metrics.risk.watchlist %}
-      <p class="kicker kicker-vermilion">Reviewed watchlist</p>
+      <p class="eyebrow eyebrow-crimson">Reviewed watchlist</p>
       <ul class="plain-link-list">
         {% for target in metrics.risk.watchlist %}
         <li>
           <a href="{% url 'brand' locale=locale slug=target.slug %}"><strong>{{ target.display_name }}</strong></a>
-          <span class="stamp stamp-vermilion">{{ target.risk_label }} · {{ target.creator_links }}</span>
+          <span class="pill pill-crimson">{{ target.risk_label }} · {{ target.creator_links }}</span>
         </li>
         {% endfor %}
       </ul>

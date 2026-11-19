@@ -2,32 +2,32 @@
 
 Ortida (*"behind it"*) is Uzbekistan's public, evidence-led archive of creator promotions, disclosures, promo codes, and business ties. Every public claim must trace directly to an identifiable source.
 
-## 1. Visual Constitution (Zero AI Templates)
+## 1. Visual Constitution (Signal Lab — Zero Borders, Zero AI Templates)
 
-Ortida follows an **editorial newspaper & archival ledger** aesthetic ("Tashkent Archival Gazette"). Never drift into generic AI SaaS or cyberpunk templates.
+Ortida follows a **borderless graphic-editorial** visual system ("Signal Lab"): crisp gallery surfaces, a bold obsidian search monolith, saturated borderless visual story frames, and a living 60fps Canvas network observatory.
 
-- **Palette (warm archival paper, light mode by default):**
-  - `--paper: #F6F3EC` (page canvas)
-  - `--surface: #FFFDF9` (cards, dossiers, ledger sheets)
-  - `--surface-tint: #ECE7DC` (subtle shaded bands, table headers, quote wells)
-  - `--ink: #161614` (primary text & strong rules)
-  - `--ink-muted: #5C584F` (metadata, dates, secondary labels)
-  - `--rule: #D7D0C2` (1px hairline dividers)
-  - `--cobalt: #1B436E` (editorial accent: links, active tabs, focal nodes)
-  - `--vermilion: #B53D24` (stamp alert: changed/removed source, missing disclosure notice, disputed item)
-  - `--botanical: #1F5E3B` (verification: explicit ad disclosure, live quote confirmed)
-  - `--ochre: #8F6214` (founder/ownership ties & historical offers)
-- **Typography:**
-  - Headlines & pull-quotes: `"IBM Plex Serif", "PT Serif", Georgia, serif`
-  - UI & body: `"IBM Plex Sans", "PT Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`
-  - Dates, counts, URLs, promo codes: `"IBM Plex Mono", "Cascadia Mono", Consolas, monospace` with `tabular-nums`
-- **Geometry:** `border-radius: 2px` max, `box-shadow: none`, no `backdrop-filter` blur, no gradients, no glowing dots. Use hairline rules, typographic hierarchy, and whitespace.
+- **Strict Rule — Never use borderlines around boxes:**
+  - Do not draw `1px solid` borders around cards, KPI panels, pills, chips, inputs, tables, or drawers.
+  - Create structure exclusively through tonal surface layering, negative space, saturated graphic accents, and bold type scale.
+- **Palette:**
+  - `--bg: #F6F7F9` (cool-neutral gallery canvas)
+  - `--surface: #FFFFFF` (borderless content islands & dossiers)
+  - `--surface-soft: #ECEEF2` (recessed inputs, soft pills, hover targets)
+  - `--slab: #12141A` (obsidian search monolith & full-screen living map stage)
+  - `--ink: #111318`, `--ink-muted: #555D6B`, `--ink-subtle: #808897`
+  - `--cobalt: #1C4ED8` (campaigns, primary actions, active links)
+  - `--crimson: #C9352B` (action button, founder/ownership signals, alerts)
+  - `--ochre: #C98216` (promo codes & commercial offers)
+  - `--emerald: #12805C` (verified explicit ad disclosure)
+- **Self-Hosted Typography (bundled locally via `@fontsource-variable`, zero OS fallback):**
+  - Display headlines, wordmark, story titles, promo tickets: `"Unbounded Variable", "Onest Variable", sans-serif`
+  - Body, navigation, UI, tables, dossiers: `"Onest Variable", sans-serif` with `tabular-nums` for numbers/dates
 - **Hard bans:**
-  - Never use neon lime/cyan/crimson-on-black dark themes or purple/indigo gradients.
-  - Never add spy/terminal cosplay (`FILES // 01`, `CRE-0001`, `SCANDAL & WATCHLIST`).
-  - Never ship AI copywriting clichés (*"Unlock"*, *"Empower"*, *"Seamless"*, *"Dive deep"*, *"Comprehensive"*, *"AI-powered"*, *"Actionable insights"*). Write short, plain, factual Uzbek, Russian, and English.
-  - Never render filter buttons or preset chips that match 0 public records.
-  - Never display English-only hardcoded UI strings on `/uz/` or `/ru/` pages.
+  - Never use `1px solid` borders around boxes or beige archival newspaper templates (`Georgia`/`Consolas` fallback).
+  - Never add inline `style=` attributes or inline `<script>` tags (strict CSP `style-src 'self'; script-src 'self'`).
+  - Never ship AI copywriting clichés or broken Uzbek numeral plurals (`8 bloger`, never `8 Blogerlar`).
+  - Never leak raw English pipeline stubs (`"published telegram content connecting to"`) onto `/uz/` or `/ru/`.
+  - Never display empty `0`-count nav tabs or giant zero-metric cards.
 
 ## 2. Non-Negotiable Evidentiary Rules
 
@@ -39,9 +39,9 @@ Ortida follows an **editorial newspaper & archival ledger** aesthetic ("Tashkent
 
 ## 3. Architecture Rules
 
-- Single Django application (`ortida/core/`) serving the real Uzbekistan archive directly—no synthetic/fictional parallel explorer.
+- Single Django application (`ortida/core/`) serving the real Uzbekistan archive directly.
 - All user-visible UI strings live in `ortida/core/i18n.py` and `locale/messages.json` (compiled via `python tools/compile_catalogs.py`).
-- All public records store localized `summary_uz`, `summary_ru`, `summary_en` (falling back to `summary`), and expose dynamic Open Graph cards via `ortida/core/og_cards.py`.
+- Interactive full-screen map (`frontend/creator-map.ts`) and dossier ego-maps (`frontend/ego-map.ts`) use custom zero-dependency 60fps HTML5 Canvas physics (zero Cytoscape CSP issues).
 - Public pages must be indexable (`X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store` apply only to `/admin-dashboard*` and error pages).
 
 ## 4. Verification Gate (Run Before Finishing Any Change)
@@ -49,9 +49,11 @@ Ortida follows an **editorial newspaper & archival ledger** aesthetic ("Tashkent
 ```powershell
 uv run --frozen python tools/compile_catalogs.py
 npm run build
+uv run --frozen python manage.py collectstatic --noinput
 uv run --frozen python manage.py check
 uv run --frozen python manage.py makemigrations --check --dry-run
 uv run --frozen ruff check ortida tests tools manage.py
+uv run --frozen mypy ortida/domain
 uv run --frozen pytest -q
 uv run --frozen python manage.py audit_preview
 ```

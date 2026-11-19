@@ -138,17 +138,56 @@ def test_homepage_localized_briefing_waves_and_sectors(client):
     uz = client.get("/uz/")
     assert uz.status_code == 200
     uz_html = uz.content.decode("utf-8")
-    assert "Reklama ortida kim turibdi?" in uz_html
+    assert "Reklama ortidagi aloqalar" in uz_html
     assert "NRG Tower" in uz_html
     assert "Alpha NRG Tower majmuasini reklama qildi." in uz_html
     assert "ALPHA10" in uz_html
+    assert 'id="home-signal-data"' in uz_html
+    assert "style=" not in uz_html
     assert 'property="og:image"' in uz_html
     assert "noindex" not in uz.get("X-Robots-Tag", "")
 
     ru = client.get("/ru/")
     assert ru.status_code == 200
-    assert "Кто стоит за рекламой?" in ru.content.decode("utf-8")
-    assert "Alpha прорекламировал ЖК NRG Tower." in ru.content.decode("utf-8")
+    ru_html = ru.content.decode("utf-8")
+    assert "Связи за рекламой" in ru_html
+    assert "Alpha прорекламировал ЖК NRG Tower." in ru_html
+
+
+@pytest.mark.django_db
+def test_bot_summary_localization_and_submit_url_prefill(client):
+    c1, _c2, _b1, b2, _b_own, _recs = _seed_two_creators_and_brands()
+    stub = CreatorPreviewConnection.objects.create(
+        slug="bot-stub-row",
+        creator=c1,
+        target=b2,
+        kind="promotion",
+        status="reviewed",
+        provenance="model",
+        summary="Alpha Creator published telegram content connecting to Fast Pay.",
+        summary_en="Alpha Creator published telegram content connecting to Fast Pay.",
+        summary_uz="",
+        summary_ru="",
+        source_title="Stub post",
+        source_url="https://t.me/alphacreator/999",
+        source_date=dt.date(2026, 11, 10),
+    )
+    uz_text, uz_lang = stub.localized_summary("uz")
+    ru_text, ru_lang = stub.localized_summary("ru")
+    assert uz_lang == "uz-Latn"
+    assert "published telegram content" not in uz_text
+    assert "Fast Pay" in uz_text
+    assert ru_lang == "ru"
+    assert "Fast Pay" in ru_text
+
+    sub = client.get("/uz/submit?url=https://t.me/alphacreator/555")
+    assert sub.status_code == 200
+    assert "https://t.me/alphacreator/555" in sub.content.decode("utf-8")
+
+    for route in ("/uz/map", "/uz/offers", f"/uz/creators/{c1.slug}", f"/uz/brands/{b2.slug}"):
+        resp = client.get(route)
+        assert resp.status_code == 200
+        assert "style=" not in resp.content.decode("utf-8")
 
 
 @pytest.mark.django_db

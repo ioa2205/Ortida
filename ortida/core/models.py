@@ -155,17 +155,73 @@ class LocalizedSummaryMixin:
     summary_ru: str
     summary_en: str
 
+    @staticmethod
+    def _is_generic_bot_summary(text: str) -> bool:
+        low = (text or "").strip().lower()
+        return "published " in low and " content connecting to " in low
+
+    def _synthesized_summary(self, locale: str) -> str:
+        """Build a clean, factual localized summary when a pipeline row only has a raw English stub."""
+        src = getattr(self, "creator", None) or getattr(self, "source_target", None)
+        dst = getattr(self, "target", None)
+        src_name = getattr(src, "display_name", "") or ""
+        dst_name = getattr(dst, "display_name", "") or ""
+        platform = getattr(src, "platform", "") or ""
+        plat_map = {
+            "telegram": ("Telegram kanalda", "в Telegram-канале", "on Telegram"),
+            "instagram": ("Instagram sahifada", "в Instagram", "on Instagram"),
+            "youtube": ("YouTube kanalda", "на YouTube", "on YouTube"),
+            "tiktok": ("TikTok sahifada", "в TikTok", "on TikTok"),
+        }
+        p_uz, p_ru, p_en = plat_map.get(platform, ("Ochiq manbada", "в открытом источнике", "in a public post"))
+        kind = getattr(self, "kind", "promotion")
+        disclosure = bool((getattr(self, "disclosure", "") or "").strip())
+        promo = (getattr(self, "promo_code", "") or "").strip()
+
+        if locale == "uz":
+            if kind == "founding":
+                return f"{src_name} ochiq manbada {dst_name} asoschisi yoki rahbari sifatida ko‘rsatilgan."
+            if kind == "collaboration":
+                return f"{src_name} va {dst_name} o‘rtasida {p_uz.lower()} hamkorlik posti qayd etilgan."
+            if kind == "award":
+                return f"{src_name} {dst_name} mukofoti yoki ro‘yxatida qayd etilgan."
+            if kind == "credit":
+                return f"{src_name} {dst_name} loyihasida ishtirokchi sifatida ko‘rsatilgan."
+            extra = f" Promokod: {promo}." if promo else (" Reklama belgisi qayd etilgan." if disclosure else "")
+            return f"{src_name} {p_uz.lower()} {dst_name} haqida targ‘ibot materialini joylagan.{extra}"
+
+        if locale == "ru":
+            if kind == "founding":
+                return f"{src_name} указан(а) в открытом источнике как основатель или руководитель {dst_name}."
+            if kind == "collaboration":
+                return f"Зафиксирована совместная публикация {src_name} и {dst_name} {p_ru}."
+            if kind == "award":
+                return f"{src_name} упоминается в списке или номинации {dst_name}."
+            if kind == "credit":
+                return f"{src_name} указан(а) как участник проекта {dst_name}."
+            extra = f" Промокод: {promo}." if promo else (" Есть пометка рекламы." if disclosure else "")
+            return f"{src_name} опубликовал(а) рекламный материал о {dst_name} {p_ru}.{extra}"
+
+        if kind == "founding":
+            return f"{src_name} is credited in a public source as founder or operator of {dst_name}."
+        if kind == "collaboration":
+            return f"Joint publication between {src_name} and {dst_name} recorded {p_en}."
+        extra = f" Promo code: {promo}." if promo else (" Ad disclosure recorded." if disclosure else "")
+        return f"{src_name} published promotional content referencing {dst_name} {p_en}.{extra}"
+
     def localized_summary(self, locale: str = "uz") -> tuple[str, str]:
-        """Return (text, lang_code) preferring the active locale and falling back cleanly."""
-        if locale == "uz" and self.summary_uz:
+        """Return (text, lang_code) preferring the active locale and avoiding raw English scraper stubs."""
+        if locale == "uz" and self.summary_uz and not self._is_generic_bot_summary(self.summary_uz):
             return self.summary_uz, "uz-Latn"
-        if locale == "ru" and self.summary_ru:
+        if locale == "ru" and self.summary_ru and not self._is_generic_bot_summary(self.summary_ru):
             return self.summary_ru, "ru"
-        if locale == "en" and self.summary_en:
+        if locale == "en" and self.summary_en and not self._is_generic_bot_summary(self.summary_en):
             return self.summary_en, "en"
-        if self.summary_en:
-            return self.summary_en, "en"
-        return self.summary, "en"
+        fallback = self.summary_en or self.summary
+        if self._is_generic_bot_summary(fallback) or not fallback:
+            lang_code = "uz-Latn" if locale == "uz" else ("ru" if locale == "ru" else "en")
+            return self._synthesized_summary(locale), lang_code
+        return fallback, "en"
 
 
 class CreatorPreviewConnection(LocalizedSummaryMixin, models.Model):

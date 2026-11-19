@@ -5,14 +5,14 @@
   <header class="editorial-header">
     <div class="masthead-row">
       <div>
-        <p class="kicker">{{ t.records_nav }}</p>
+        <p class="eyebrow">{{ t.records_nav }}</p>
         <h1>{{ t.evidence_ledger }}</h1>
         <p class="editorial-deck">{{ t.ledger_intro }}</p>
       </div>
       <div class="masthead-actions">
-        <a class="btn btn-outline btn-small" href="{% url 'records_csv' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.export_csv }}</a>
-        <a class="btn btn-outline btn-small" href="{% url 'records_json' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.export_json }}</a>
-        <a class="btn btn-outline btn-small" href="{% url 'creator_map' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.map_open }} →</a>
+        <a class="btn btn-soft btn-small" href="{% url 'records_csv' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.export_csv }}</a>
+        <a class="btn btn-soft btn-small" href="{% url 'records_json' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.export_json }}</a>
+        <a class="btn btn-soft btn-small" href="{% url 'creator_map' locale=locale %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">{{ t.map_open }} →</a>
       </div>
     </div>
   </header>
@@ -53,7 +53,7 @@
         <label class="check-label"><input type="checkbox" name="undated" value="1"{% if preview_query.undated %} checked{% endif %}>{{ t.include_undated }}</label>
         <div class="masthead-actions">
           <button class="btn btn-primary btn-small" type="submit">{{ t.apply }}</button>
-          <a class="btn btn-outline btn-small" href="{% url 'records' locale=locale %}">{{ t.clear }}</a>
+          <a class="btn btn-soft btn-small" href="{% url 'records' locale=locale %}">{{ t.clear }}</a>
         </div>
       </form>
     </aside>

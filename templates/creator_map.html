@@ -1,138 +1,108 @@
 {% extends 'base.html' %}
 {% block title %}{{ t.map_title }} · Ortida{% endblock %}
+{% block body_class %}map-body{% endblock %}
 {% block site_footer %}{% endblock %}
 {% block content %}
 <div class="map-workspace" data-creator-map>
   <h1 class="sr-only">{{ t.map_heading }}</h1>
 
-  <aside class="map-filters" aria-label="{{ t.map_filter }}">
-    <div class="map-filter-group">
-      <h2 class="kicker">{{ t.relationship }}</h2>
-      <div class="map-filter-list">
-        <button type="button" data-filter-relation="" aria-pressed="true"><span>{{ t.all_relationships }}</span><small>{{ records|length }}</small></button>
-        {% for kind, label, count in relation_counts %}
-        <button type="button" data-filter-relation="{{ kind }}" aria-pressed="false"><i class="map-dot" data-relation="{{ kind }}" aria-hidden="true"></i><span>{{ label }}</span><small>{{ count }}</small></button>
-        {% endfor %}
-      </div>
-    </div>
-
-    {% if sector_counts %}
-    <div class="map-filter-group">
-      <h2 class="kicker">{{ t.sector }}</h2>
-      <div class="map-filter-list">
-        {% for sec in sector_counts %}
-        <button type="button" data-filter-sector="{{ sec.slug }}" aria-pressed="false"><span>{{ sec.label }}</span><small>{{ sec.record_count }}</small></button>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
-
-    <form class="map-dates" data-map-dates>
-      <span class="kicker mb-2">{{ t.map_date_filter }}</span>
-      <label>{{ t.from }}<input id="map-from" type="date" name="from" value="{{ preview_query.from }}"></label>
-      <label>{{ t.to }}<input id="map-to" type="date" name="to" value="{{ preview_query.to }}"></label>
-      <label class="check-inline"><input type="checkbox" name="undated" value="1"{% if preview_query.undated %} checked{% endif %}>{{ t.include_undated }}</label>
-    </form>
-
-    <p class="mono muted text-sm" role="status"><strong data-visible-count>{{ records|length }}</strong> {{ t.map_visible }}</p>
-    <button type="button" class="btn btn-outline btn-small" data-map-reset-focus hidden>{{ t.map_clear_focus }}</button>
-
-    <div class="map-filter-group mt-16">
-      <h2 class="kicker">{{ t.map_kinds }}</h2>
-      <div class="map-filter-list">
-        {% for kind, label, count in kind_counts %}
-        <button type="button" data-filter-kind="{{ kind }}" aria-pressed="false"><i class="map-dot" data-kind="{{ kind }}" aria-hidden="true"></i><span>{{ label }}</span><small>{{ count }}</small></button>
-        {% endfor %}
-      </div>
-    </div>
-  </aside>
-
   <section class="map-stage" aria-label="{{ t.map_title }}">
-    <div id="creator-network" aria-hidden="true"></div>
+    <canvas id="creator-network"></canvas>
     <p class="map-empty-notice" hidden>{{ t.map_filter_empty }}</p>
 
-    <div class="map-search-bar">
-      <label for="map-search-input" class="sr-only">{{ t.map_search }}</label>
-      <input id="map-search-input" type="search" placeholder="{{ t.map_search }}" autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-results">
-      <ul id="map-search-results" class="lookup-results" role="listbox" hidden>
-        {% for node in nodes %}
-        <li data-search-key="{{ node.lookup }}" hidden>
-          <a id="suggestion-{{ node.id }}" role="option" aria-selected="false" href="{% if node.profile %}{% url 'creator' locale=locale slug=node.profile.slug %}{% else %}{% url 'brand' locale=locale slug=node.target.slug %}{% endif %}" data-map-select="node={{ node.id }}">
-            <span class="lr-name">{{ node.name }}</span>
-            <span class="lr-kind">{{ node.kind_label }}</span>
-          </a>
-        </li>
-        {% endfor %}
-      </ul>
+    <!-- Floating Borderless Top HUD (Zero Overlap!) -->
+    <div class="map-hud-top">
+      <div class="map-search-wrap">
+        <div class="map-search-box">
+          <label for="map-search-input" class="sr-only">{{ t.map_search }}</label>
+          <input id="map-search-input" type="search" placeholder="{{ t.map_search }}" autocomplete="off" maxlength="120" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="map-search-results">
+        </div>
+        <ul id="map-search-results" class="lookup-results" role="listbox" hidden>
+          {% for node in nodes %}
+          <li data-search-key="{{ node.lookup }}" hidden>
+            <a id="suggestion-{{ node.id }}" role="option" aria-selected="false" href="{{ node.url }}" data-map-select="node={{ node.id }}">
+              <span class="lr-name">{{ node.name }}</span>
+              <span class="lr-kind">{{ node.kind_label }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="map-lens-dock" role="group" aria-label="{{ t.map_filter }}">
+        <button type="button" data-map-lens="all" aria-pressed="true">{{ t.lens_all }}</button>
+        <button type="button" data-map-lens="waves" aria-pressed="false">{{ t.lens_waves }}</button>
+        <button type="button" data-map-lens="own" aria-pressed="false">{{ t.lens_own }}</button>
+        <button type="button" data-map-lens="promos" aria-pressed="false">{{ t.lens_promos }}</button>
+        <button type="button" data-map-lens="disclosed" aria-pressed="false">{{ t.lens_disclosed }}</button>
+        {% if sector_counts %}
+        <select class="map-sector-select" data-map-sector aria-label="{{ t.sector }}">
+          <option value="">{{ t.all_sectors }}</option>
+          {% for sec in sector_counts %}
+          <option value="{{ sec.slug }}">{{ sec.label }} ({{ sec.record_count }})</option>
+          {% endfor %}
+        </select>
+        {% endif %}
+      </div>
+
+      <div class="map-actions-right">
+        <button type="button" class="map-tool-btn" data-map-path-toggle aria-pressed="false">{{ t.map_path_btn }}</button>
+        <div class="map-zoom-pill" aria-label="{{ t.map }}">
+          <button type="button" data-map-zoom="in" aria-label="{{ t.zoom_in }}">+</button>
+          <button type="button" data-map-zoom="out" aria-label="{{ t.zoom_out }}">−</button>
+          <button type="button" data-map-zoom="fit" aria-label="{{ t.fit }}">◎</button>
+        </div>
+      </div>
     </div>
 
-    <div class="map-toolbar-top">
-      <button type="button" class="btn btn-outline btn-small" data-map-back hidden>← {{ t.map_back }}</button>
-      <div class="map-pill-group" aria-label="{{ t.map_names }}">
-        <button type="button" data-map-labels="off" aria-pressed="false">{{ t.map_off }}</button>
-        <button type="button" data-map-labels="key" aria-pressed="true">{{ t.map_key }}</button>
-        <button type="button" data-map-labels="all" aria-pressed="false">{{ t.map_all }}</button>
-      </div>
-      <div class="map-pill-group" aria-label="{{ t.map }}">
-        <button type="button" data-map-zoom="in" aria-label="{{ t.zoom_in }}">+</button>
-        <button type="button" data-map-zoom="out" aria-label="{{ t.zoom_out }}">−</button>
-        <button type="button" data-map-zoom="fit" aria-label="{{ t.fit }}">◎</button>
-      </div>
+    <!-- Shortest-Path Bridge Banner -->
+    <div class="map-path-banner" data-map-path-banner
+         data-pick-a-label="{{ t.map_path_pick_a }}"
+         data-pick-b-label="{{ t.map_path_pick_b }}"
+         data-none-label="{{ t.map_path_none }}"
+         data-steps-label="{{ t.map_path_steps }}" hidden>
+      <span data-map-path-status>{{ t.map_path_pick_a }}</span>
+      <button type="button" data-map-path-clear>{{ t.map_path_clear }}</button>
     </div>
 
-    <div class="map-toolbar-bottom">
-      <div class="map-pill-group" aria-label="{{ t.map_title }}">
-        <button type="button" data-map-layout="network" aria-pressed="true">{{ t.map_network }}</button>
-        <button type="button" data-map-layout="orbit" aria-pressed="false">{{ t.map_orbit }}</button>
-        <button type="button" data-map-layout="flow" aria-pressed="false">{{ t.map_flow }}</button>
+    <!-- Bottom Floating Time-Lapse Wave Replay Dock -->
+    <div class="map-hud-bottom">
+      {% if graph.months %}
+      <div class="map-timeline-dock">
+        <button type="button" class="map-play-btn" data-map-play aria-pressed="false" aria-label="{{ t.map_play }}">▶</button>
+        <input type="range" class="map-scrubber" data-map-scrubber min="0" max="{{ graph.months|length|add:'-1' }}" value="{{ graph.months|length|add:'-1' }}" aria-label="{{ t.map_date_filter }}">
+        <span class="map-time-readout" data-map-time-readout data-all-label="{{ t.map_all_time }}">{{ t.map_all_time }}</span>
+        <button type="button" class="map-all-time-btn" data-map-all-time>{{ t.map_all_time }}</button>
       </div>
-      <p class="map-scale-readout" aria-hidden="true"><span data-map-scale></span></p>
+      {% endif %}
+
+      <div class="map-status-pill" role="status">
+        <span><strong data-visible-nodes>{{ nodes|length }}</strong> · <strong data-visible-records>{{ records|length }}</strong> {{ t.count_record }}</span>
+        <span>{{ t.map_hover_hint }}</span>
+      </div>
     </div>
   </section>
 
-  <aside class="map-inspector" aria-label="{{ t.map_panel }}">
-    <div data-map-overview>
-      <p class="kicker kicker-cobalt">{{ t.map_overview }}</p>
-      <h2 class="inspector-title" tabindex="-1">{{ t.map_heading }}</h2>
-      <p class="muted text-body">{{ t.map_intro }}</p>
-      <dl class="inspector-stats">
-        <div><dt>{{ t.map_entities }}</dt><dd data-visible-nodes>{{ nodes|length }}</dd></div>
-        <div><dt>{{ t.map_records }}</dt><dd data-visible-records>{{ records|length }}</dd></div>
-        <div><dt>{{ t.map_sources }}</dt><dd data-visible-sources>{{ source_count }}</dd></div>
-      </dl>
-      <p class="muted text-sm2">{{ t.map_graph_note }}</p>
-      <a class="btn btn-outline btn-small" data-ledger-link href="{% url 'records' locale=locale %}">{{ t.evidence_ledger }} →</a>
-
-      {% if featured %}
-      <h3 class="kicker mt-20">{{ t.map_featured }}</h3>
-      <ul class="inspector-record-list">
-        {% for record in featured %}<li>{% include 'components/preview_record_link.html' with in_map=True %}</li>{% endfor %}
-      </ul>
-      {% endif %}
-    </div>
-    <div data-map-inspector hidden></div>
-  </aside>
+  <!-- Slide-Over Borderless Inspector Drawer -->
+  <aside class="map-inspector" aria-label="{{ t.map_panel }}" data-map-inspector></aside>
 </div>
 
 {% for node in nodes %}
 <template data-map-panel="node={{ node.id }}">
-  <p class="kicker kicker-cobalt">{{ node.kind_label }}{% if node.year_span %} · {{ node.year_span }}{% endif %}</p>
+  <span class="eyebrow eyebrow-cobalt">{{ node.kind_label }}{% if node.year_span %} · {{ node.year_span }}{% endif %}</span>
   <h2 class="inspector-title" tabindex="-1">{{ node.name }}</h2>
-  <p class="mono muted text-sm">{{ node.records|length }} {{ t.observations }} · {{ node.counterpart_count }} {{ t.counterparts }}</p>
+  <p class="muted text-sm mb-10">{{ node.records|length }} {{ t.count_record }} · {{ node.counterpart_count }} {{ t.count_partner }}{% if node.disclosed_count %} · {{ node.disclosed_count }} {{ t.ad_disclosure }}{% endif %}</p>
   {% if node.profile %}
-  <p class="muted text-body-sm">{{ node.profile.get_platform_display }} · @{{ node.profile.handle }}{% if node.specialty %} · {{ node.specialty }}{% endif %}</p>
-  <div class="masthead-actions mb-16">
-    <a class="btn btn-primary btn-small" href="{% url 'creator' locale=locale slug=node.profile.slug %}">{{ t.open_profile }} →</a>
-    <button class="btn btn-outline btn-small" type="button" data-map-focus="{{ node.id }}">{{ t.focus }}</button>
-  </div>
-  {% else %}
-  {% if node.specialty %}<p class="muted text-body-sm">{{ node.specialty }}</p>{% endif %}
-  <div class="masthead-actions mb-16">
-    <a class="btn btn-primary btn-small" href="{% url 'brand' locale=locale slug=node.target.slug %}">{{ t.open_profile }} →</a>
-    <button class="btn btn-outline btn-small" type="button" data-map-focus="{{ node.id }}">{{ t.focus }}</button>
-  </div>
+  <p class="muted text-body-sm mb-14">{{ node.profile.get_platform_display }} · @{{ node.profile.handle }}{% if node.specialty %} · {{ node.specialty }}{% endif %}</p>
+  {% elif node.specialty %}
+  <p class="muted text-body-sm mb-14">{{ node.specialty }}</p>
   {% endif %}
-  <h3 class="kicker">{{ t.map_count }} ({{ node.records|length }})</h3>
+  <div class="masthead-actions mb-18">
+    <a class="btn btn-primary btn-small" href="{{ node.url }}">{{ t.open_profile }} →</a>
+    <button class="btn btn-soft btn-small" type="button" data-map-focus="{{ node.id }}">{{ t.focus }}</button>
+    <button class="btn btn-soft btn-small" type="button" data-map-path-from="{{ node.id }}">{{ t.map_path_btn }}</button>
+  </div>
+  <p class="text-2xs muted mb-8">{{ t.map_count }} ({{ node.records|length }})</p>
   <ul class="inspector-record-list">
     {% for record in node.records %}
     <li>{% if node.profile %}{% include 'components/preview_record_link.html' with in_map=True counterpart=record.target_name %}{% else %}{% include 'components/preview_record_link.html' with in_map=True counterpart=record.source_name %}{% endif %}</li>
@@ -146,21 +116,21 @@
   {% include 'components/preview_record_body.html' %}
   <div class="endpoints-bar">
     {% if record.source_is_target %}
-    <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.source_slug %}" data-map-select="node={{ record.source }}">{{ record.source_name }}</a>
+    <a class="btn btn-soft btn-small" href="{% url 'brand' locale=locale slug=record.source_slug %}" data-map-select="node={{ record.source }}">{{ record.source_name }}</a>
     {% else %}
-    <a class="btn btn-outline btn-small" href="{% url 'creator' locale=locale slug=record.source_slug %}" data-map-select="node={{ record.source }}">{{ record.source_name }}</a>
+    <a class="btn btn-soft btn-small" href="{% url 'creator' locale=locale slug=record.source_slug %}" data-map-select="node={{ record.source }}">{{ record.source_name }}</a>
     {% endif %}
-    <a class="btn btn-outline btn-small" href="{% url 'brand' locale=locale slug=record.target_slug %}" data-map-select="node={{ record.destination }}">{{ record.target_name }}</a>
-    <a class="btn btn-outline btn-small" href="{% url 'record' locale=locale slug=record.id %}">{{ t.open_record }} ↗</a>
+    <a class="btn btn-soft btn-small" href="{% url 'brand' locale=locale slug=record.target_slug %}" data-map-select="node={{ record.destination }}">{{ record.target_name }}</a>
+    <a class="btn btn-soft btn-small" href="{% url 'record' locale=locale slug=record.id %}">{{ t.open_record }} ↗</a>
   </div>
 </template>
 {% endfor %}
 
 {% for link in links %}
 <template data-map-panel="connection={{ link.id }}">
-  <p class="kicker kicker-cobalt">{{ link.first.kind_label }}</p>
+  <span class="eyebrow eyebrow-cobalt">{{ link.first.kind_label }}</span>
   <h2 class="inspector-title" tabindex="-1">{{ link.first.source_name }} → {{ link.first.target_name }}</h2>
-  <p class="mono muted text-sm">{{ t.observations }}: <span data-group-count="{{ link.id }}">{{ link.records|length }}</span></p>
+  <p class="muted text-sm mb-14">{{ link.records|length }} {{ t.count_record }}</p>
   <ul class="inspector-record-list">
     {% for record in link.records %}<li>{% include 'components/preview_record_link.html' with in_map=True counterpart=record.source_title %}</li>{% endfor %}
   </ul>
@@ -169,7 +139,6 @@
 
 <template id="map-close-control">
   <button type="button" class="map-close-btn" data-map-select="" aria-label="{{ t.map_close }}" title="{{ t.map_close }}">×</button>
-  <p class="callout-sheet is-alert callout-compact" data-selection-outside hidden>{{ t.selection_outside }}</p>
 </template>
 
 {{ graph|json_script:'creator-map-data' }}

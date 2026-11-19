@@ -1,22 +1,25 @@
-import type { ElementDefinition } from 'cytoscape';
-
-type EgoNode = { id: string; label: string; kind: string; focus: boolean; url: string };
-type EgoEdge = { id: string; source: string; target: string; kind: string; label: string; url: string };
-
-const NODE_COLORS: Record<string, string> = {
-  creator: '#1B436E',
-  brand: '#8F6214',
-  company: '#8F6214',
-  organization: '#8F6214',
-  learning_center: '#1F5E3B',
-  it_course: '#1F5E3B',
-  educator: '#1F5E3B',
-  media: '#6D4C7D',
-  event: '#6D4C7D',
-  agency: '#4E5D6C',
-  promo_network: '#4E5D6C',
-  investigated: '#B53D24',
+type EgoNode = {
+  id: string;
+  label: string;
+  initials: string;
+  kind: string;
+  platform?: string;
+  focus: boolean;
+  url: string;
 };
+type EgoEdge = {
+  id: string;
+  source: string;
+  target: string;
+  kind: string;
+  is_own?: boolean;
+  has_disclosure?: boolean;
+  count?: number;
+  label: string;
+  url: string;
+};
+
+type PlacedNode = EgoNode & { x: number; y: number; r: number; phase: number };
 
 export async function mountEgoMap(container: HTMLElement) {
   const scriptId = container.dataset.egoMap;
@@ -25,87 +28,131 @@ export async function mountEgoMap(container: HTMLElement) {
   const data: { nodes: EgoNode[]; edges: EgoEdge[] } = JSON.parse(raw);
   if (!data.nodes.length) return;
 
-  const { default: cytoscape } = await import('cytoscape');
-  const elements: ElementDefinition[] = [
-    ...data.nodes.map(node => ({
-      data: { ...node, color: NODE_COLORS[node.kind] ?? '#5C584F' },
-    })),
-    ...data.edges.map(edge => ({ data: edge })),
-  ];
+  const canvas = document.createElement('canvas');
+  canvas.className = 'ego-canvas';
+  container.replaceChildren(canvas);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
 
-  const cy = cytoscape({
-    container,
-    elements,
-    layout: {
-      name: 'concentric',
-      animate: false,
-      fit: true,
-      padding: 42,
-      minNodeSpacing: 46,
-      concentric: node => (node.data('focus') ? 100 : 10),
-      levelWidth: () => 50,
-    },
-    minZoom: 0.4,
-    maxZoom: 2.2,
-    wheelSensitivity: 0.2,
-    style: [
-      {
-        selector: 'node',
-        style: {
-          'label': 'data(label)',
-          'background-color': 'data(color)',
-          'border-width': 2,
-          'border-color': '#FFFDF9',
-          'width': 24,
-          'height': 24,
-          'font-family': '"IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif',
-          'font-size': 12,
-          'font-weight': 600,
-          'color': '#161614',
-          'text-valign': 'bottom',
-          'text-margin-y': 7,
-          'text-wrap': 'wrap',
-          'text-max-width': '130px',
-          'text-background-color': '#F6F3EC',
-          'text-background-opacity': 0.92,
-          'text-background-padding': '3px',
-        },
-      },
-      {
-        selector: 'node[?focus]',
-        style: {
-          'width': 36,
-          'height': 36,
-          'border-width': 3,
-          'border-color': '#161614',
-          'font-weight': 700,
-          'font-size': 13,
-        },
-      },
-      {
-        selector: 'edge',
-        style: {
-          'curve-style': 'bezier',
-          'line-color': '#A8A092',
-          'target-arrow-color': '#5C584F',
-          'target-arrow-shape': 'triangle',
-          'arrow-scale': 0.75,
-          'width': 1.5,
-          'label': 'data(label)',
-          'font-family': '"IBM Plex Mono", Consolas, monospace',
-          'font-size': 9.5,
-          'color': '#5C584F',
-          'text-background-color': '#F6F3EC',
-          'text-background-opacity': 0.94,
-          'text-background-padding': '2px',
-          'text-rotation': 'autorotate',
-        },
-      },
-    ],
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0;
+  let H = 0;
+  let placed: PlacedNode[] = [];
+  let hovered: PlacedNode | null = null;
+
+  const layout = () => {
+    const rect = container.getBoundingClientRect();
+    W = Math.max(260, rect.width);
+    H = Math.max(280, rect.height);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cx = W / 2;
+    const cy = H / 2;
+    const focus = data.nodes.find(n => n.focus) ?? data.nodes[0];
+    const others = data.nodes.filter(n => n.id !== focus.id);
+    const rx = Math.min(W * 0.36, 260);
+    const ry = Math.min(H * 0.36, 128);
+
+    placed = [
+      { ...focus, x: cx, y: cy, r: 24, phase: 0 },
+      ...others.map((n, i) => {
+        const ang = (i / Math.max(1, others.length)) * Math.PI * 2 - Math.PI / 2;
+        return {
+          ...n,
+          x: cx + Math.cos(ang) * rx,
+          y: cy + Math.sin(ang) * ry,
+          r: 15,
+          phase: i * 0.7,
+        };
+      }),
+    ];
+  };
+
+  layout();
+  new ResizeObserver(layout).observe(container);
+
+  const byId = () => new Map(placed.map(n => [n.id, n]));
+
+  canvas.addEventListener('pointermove', event => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    hovered = placed.find(n => Math.hypot(n.x - x, n.y - y) <= n.r + 10) ?? null;
+    canvas.classList.toggle('is-hovering', Boolean(hovered));
   });
 
-  cy.on('tap', 'node, edge', event => {
-    const url = event.target.data('url') as string | undefined;
-    if (url) location.assign(url);
+  canvas.addEventListener('pointerup', event => {
+    const rect = canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    const hit = placed.find(n => Math.hypot(n.x - x, n.y - y) <= n.r + 10);
+    if (hit && !hit.focus && hit.url) location.assign(hit.url);
   });
+
+  let t = 0;
+  const draw = () => {
+    t += reducedMotion ? 0 : 0.018;
+    ctx.clearRect(0, 0, W, H);
+    const map = byId();
+
+    // Edges + animated directional particles
+    data.edges.forEach((e, i) => {
+      const a = map.get(e.source);
+      const b = map.get(e.target);
+      if (!a || !b) return;
+      const lit = !hovered || hovered.id === a.id || hovered.id === b.id;
+      ctx.save();
+      ctx.globalAlpha = lit ? 0.75 : 0.14;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = e.is_own ? '#F59E0B' : e.has_disclosure ? '#10B981' : '#60A5FA';
+      ctx.lineWidth = e.is_own ? 2.4 : 1.7;
+      ctx.stroke();
+
+      if (!reducedMotion && lit) {
+        const p = e.is_own ? (Math.sin(t * 2 + i) + 1) / 2 : (t * 0.45 + i * 0.19) % 1;
+        ctx.beginPath();
+        ctx.arc(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = e.is_own ? '#FCD34D' : '#BFDBFE';
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Nodes + labels
+    for (const n of placed) {
+      const lit = !hovered || hovered.id === n.id || n.focus;
+      ctx.save();
+      ctx.globalAlpha = lit ? 1 : 0.25;
+      if (n.focus) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r + 7 + (reducedMotion ? 0 : Math.sin(t * 2) * 2), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.24)';
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = n.focus ? '#1C4ED8' : n.kind === 'creator' ? '#FFFFFF' : '#60A5FA';
+      ctx.fill();
+
+      ctx.font = `700 ${n.focus ? 13 : 10}px "Onest Variable", sans-serif`;
+      ctx.fillStyle = !n.focus && n.kind === 'creator' ? '#111318' : '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(n.initials, n.x, n.y + 0.5);
+
+      ctx.font = `${n.focus ? 700 : 600} ${n.focus ? 13 : 11.5}px "Onest Variable", sans-serif`;
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textBaseline = 'top';
+      ctx.fillText(n.label, n.x, n.y + n.r + 6);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
 }

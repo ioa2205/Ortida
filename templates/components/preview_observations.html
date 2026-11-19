@@ -5,10 +5,10 @@
       <time class="obs-date"{% if record.source_date %} datetime="{{ record.source_date|date:'Y-m-d' }}"{% endif %}>{{ record.source_date|date:'Y-m-d'|default:t.undated }}</time>
       <span class="obs-body">
         <span class="obs-badges">
-          <span class="stamp{% if record.kind == 'founding' %} stamp-ochre{% elif record.kind == 'promotion' or record.kind == 'campaign' %} stamp-cobalt{% endif %}">{{ record.kind_label }}</span>
-          {% if record.has_disclosure %}<span class="stamp stamp-botanical">{{ t.disclosed_stamp }}</span>{% endif %}
-          {% if record.promo_code %}<span class="stamp stamp-code">{{ record.promo_code }}</span>{% endif %}
-          {% if record.source_unavailable or record.source_changed %}<span class="stamp stamp-vermilion">{{ record.source_status }}</span>{% endif %}
+          <span class="pill{% if record.kind == 'founding' %} pill-crimson{% elif record.kind == 'promotion' or record.kind == 'campaign' %} pill-cobalt{% endif %}">{{ record.kind_label }}</span>
+          {% if record.has_disclosure %}<span class="pill pill-emerald">{{ t.disclosed_stamp }}</span>{% endif %}
+          {% if record.promo_code %}<span class="pill pill-code">{{ record.promo_code }}</span>{% endif %}
+          {% if record.source_unavailable or record.source_changed %}<span class="pill pill-crimson">{{ record.source_status }}</span>{% endif %}
         </span>
         <strong class="obs-title">
           {% if creator %}{{ record.target_name }}
